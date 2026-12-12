@@ -2,6 +2,7 @@
  "exact": [
   "aspect-of-the-beast",
   "aspect-of-the-cheetah",
+  "aspect-of-the-hawk",
   "aspect-of-the-monkey",
   "aspect-of-the-pack",
   "aspect-of-the-wild",
@@ -223,6 +224,7 @@
   "greater-blessing-of-wisdom",
   "hammer-of-wrath",
   "holy-light",
+  "holy-shock",
   "holy-wrath",
   "lay-on-hands",
   "purify",
@@ -296,11 +298,13 @@
   "abolish-poison",
   "cure-poison",
   "gift-of-the-wild",
+  "healing-touch",
   "innervate",
   "mark-of-the-wild",
   "nature-s-swiftness",
   "rebirth",
   "regrowth",
+  "rejuvenation",
   "swiftmend",
   "remove-curse",
   "revive",
@@ -484,6 +488,7 @@
   "rapid-regeneration",
   "regeneration",
   "cannibalize",
+  "touch-of-the-grave-caster",
   "touch-of-the-grave-martial",
   "underwater-breathing",
   "will-of-the-forsaken",
@@ -546,12 +551,6 @@
  "slug_differs": [],
  "ranks_differ": [
   {
-   "slug": "aspect-of-the-hawk",
-   "everforge": "aspect-of-the-hawk",
-   "rust": "1:13165 2:14318 3:14319 4:14320 5:14321 6:14322",
-   "ours": "1:13165 2:14318 3:14319 4:14320 5:14321 6:14322 7:25296"
-  },
-  {
    "slug": "lava-breath",
    "everforge": "lava-breath",
    "rust": "1:444681",
@@ -562,12 +561,6 @@
    "everforge": "counterattack",
    "rust": "1:19306 2:20909 3:20910",
    "ours": "1:19306 2:1242634 3:20909 4:20910"
-  },
-  {
-   "slug": "holy-shock",
-   "everforge": "holy-shock",
-   "rust": "1:1311606",
-   "ours": "1:1311606 2:20473 3:20929 4:20930"
   },
   {
    "slug": "light-s-vigil",
@@ -598,18 +591,6 @@
    "everforge": "primal-bite",
    "rust": "1:407995 2:1238069 3:1238070 4:1238073",
    "ours": "1:407995 2:1238069 3:1238070"
-  },
-  {
-   "slug": "healing-touch",
-   "everforge": "healing-touch",
-   "rust": "1:5185 2:5186 3:5187 4:5188 5:5189 6:6778 7:8903 8:9758 9:9888 10:9889",
-   "ours": "1:5185 2:5186 3:5187 4:5188 5:5189 6:6778 7:8903 8:9758 9:9888 10:9889 11:25297"
-  },
-  {
-   "slug": "rejuvenation",
-   "everforge": "rejuvenation",
-   "rust": "1:774 2:1058 3:1430 4:2090 5:2091 6:3627 7:8910 8:9839 9:9840 10:9841",
-   "ours": "1:774 2:1058 3:1430 4:2090 5:2091 6:3627 7:8910 8:9839 9:9840 10:9841 11:25299"
   },
   {
    "slug": "mana-tide-totem",
@@ -755,12 +736,6 @@
    "slug": "axe-specialization",
    "spells": [
     20574
-   ]
-  },
-  {
-   "slug": "touch-of-the-grave-caster",
-   "spells": [
-    1260201
    ]
   },
   {

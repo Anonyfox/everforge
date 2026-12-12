@@ -43,6 +43,12 @@ let removed ctx =
   List.iter (fun a -> if a.status = "removed" then Hashtbl.replace h a.spell ()) (availability ctx);
   h
 
+(* Ranks a family must not ship: removed, or quarantined (no learning path shown). *)
+let quarantined ctx =
+  let h = Hashtbl.create 64 in
+  List.iter (fun a -> if a.status = "quarantined" then Hashtbl.replace h a.spell ()) (availability ctx);
+  h
+
 let availability_module ctx b =
   Printf.bprintf b "let all : (int * string * string * string * string) list = [\n";
   List.iter

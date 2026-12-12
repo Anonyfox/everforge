@@ -31,6 +31,7 @@ type row = {
   line : int;
   spell : int;
   class_ : int option;  (** Resolved from the row's mask, else the line's class. *)
+  class_mask : int;  (** The row's own ClassMask; several classes for shared rows. *)
   race_lo : int;
   race_hi : int;
   name : string;
@@ -208,6 +209,7 @@ let generate ctx b =
                 line = l;
                 spell = s;
                 class_ = resolve_class (i32 (g "ClassMask" r)) l;
+                class_mask = i32 (g "ClassMask" r);
                 race_lo = i32 (g "RaceMasks_0" r);
                 race_hi = i32 (g "RaceMasks_1" r);
                 name = name_of s;
@@ -229,6 +231,7 @@ let generate ctx b =
               line = n.line;
               spell = sp;
               class_ = Some n.class_;
+              class_mask = 0;
               race_lo = 0;
               race_hi = 0;
               name = name_of sp;
@@ -269,7 +272,10 @@ let generate ctx b =
       else sprintf "hunterpet:%s%s" base v
     else
       sprintf "line:%d:%s:%s%s" r.line
-        (match r.class_ with Some c -> string_of_int c | None -> "-")
+        (match (r.class_, classes_of_mask r.class_mask) with
+         | Some c, _ -> string_of_int c
+         | None, [] -> "-"
+         | None, cs -> String.concat "+" (List.map string_of_int cs))
         base v
   in
   let families = Hashtbl.create 2048 and order = ref [] in
@@ -290,6 +296,7 @@ let generate ctx b =
     families;
   let overrides = Curation.slug_overrides ctx in
   let removed = Curation.removed ctx in
+  let quarantined = Curation.quarantined ctx in
   (* --- 4. emit ------------------------------------------------------------------------- *)
   let scope_slugs = Hashtbl.create 4096 in
   let conflicts = ref 0 in
@@ -302,8 +309,22 @@ let generate ctx b =
       let members =
         match List.filter (fun r -> r.acquire <> 3) members with [] -> members | l -> l
       in
-      (* Ranks the availability ledger marks removed (curation/availability.tsv) are dropped. *)
+      (* Ranks the availability ledger marks removed are dropped; quarantined ranks too, except
+         the family's first rank, which keeps the family visible with its quarantined status
+         (curation/availability.tsv). *)
       let members = List.filter (fun r -> not (Hashtbl.mem removed r.spell)) members in
+      let lowest =
+        List.fold_left
+          (fun acc r -> match base_and_rank r with _, n, _ -> min acc n)
+          max_int members
+      in
+      let members =
+        List.filter
+          (fun r ->
+            let _, n, _ = base_and_rank r in
+            n = lowest || not (Hashtbl.mem quarantined r.spell))
+          members
+      in
       let by_spell = Hashtbl.create 16 in
       List.iter
         (fun r ->
@@ -335,7 +356,11 @@ let generate ctx b =
       in
       let talent = List.find_map (fun (_, r) -> talent_of r.spell) ranks in
       let races = races_of first.race_lo first.race_hi in
-      let classes = match first.class_ with Some c -> [ c ] | None -> [] in
+      let classes =
+        match (first.class_, classes_of_mask first.class_mask) with
+        | Some c, _ -> [ c ]
+        | None, cs -> cs
+      in
       let cat = Option.value ~default:0 (Hashtbl.find_opt line_cat first.line) in
       let line_slug = rust_slug (line_name_of first.line) in
       let race_scope () =

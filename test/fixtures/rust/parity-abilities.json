@@ -2420,6 +2420,36 @@
   {
    "owner": "Warlock",
    "slug": "drain-life",
+   "rank": 1,
+   "spell": 689,
+   "field": "effect 0.base_points",
+   "rust": 10,
+   "everforge": 12,
+   "note": ""
+  },
+  {
+   "owner": "Warlock",
+   "slug": "drain-life",
+   "rank": 2,
+   "spell": 699,
+   "field": "effect 0.base_points",
+   "rust": 14,
+   "everforge": 17,
+   "note": ""
+  },
+  {
+   "owner": "Warlock",
+   "slug": "drain-life",
+   "rank": 3,
+   "spell": 709,
+   "field": "effect 0.base_points",
+   "rust": 22,
+   "everforge": 26,
+   "note": ""
+  },
+  {
+   "owner": "Warlock",
+   "slug": "drain-life",
    "rank": 4,
    "spell": 7651,
    "field": "description",
@@ -2430,11 +2460,31 @@
   {
    "owner": "Warlock",
    "slug": "drain-life",
+   "rank": 4,
+   "spell": 7651,
+   "field": "effect 0.base_points",
+   "rust": 28,
+   "everforge": 34,
+   "note": ""
+  },
+  {
+   "owner": "Warlock",
+   "slug": "drain-life",
    "rank": 5,
    "spell": 11699,
    "field": "description",
    "rust": "Transfers $s1 health every $t1 second from the target to the caster. Lasts $d.\n",
    "everforge": "Transfers $s1 health every $t1 second from the target to the caster. Lasts $d.\r\n",
+   "note": ""
+  },
+  {
+   "owner": "Warlock",
+   "slug": "drain-life",
+   "rank": 5,
+   "spell": 11699,
+   "field": "effect 0.base_points",
+   "rust": 39,
+   "everforge": 43,
    "note": ""
   },
   {
@@ -3374,6 +3424,56 @@
   },
   {
    "owner": "Mage",
+   "slug": "mana-shield",
+   "rank": 1,
+   "spell": 1463,
+   "field": "effect 0.base_points",
+   "rust": 120,
+   "everforge": 144,
+   "note": ""
+  },
+  {
+   "owner": "Mage",
+   "slug": "mana-shield",
+   "rank": 2,
+   "spell": 8494,
+   "field": "effect 0.base_points",
+   "rust": 210,
+   "everforge": 252,
+   "note": ""
+  },
+  {
+   "owner": "Mage",
+   "slug": "mana-shield",
+   "rank": 3,
+   "spell": 8495,
+   "field": "effect 0.base_points",
+   "rust": 300,
+   "everforge": 360,
+   "note": ""
+  },
+  {
+   "owner": "Mage",
+   "slug": "mana-shield",
+   "rank": 4,
+   "spell": 10191,
+   "field": "effect 0.base_points",
+   "rust": 390,
+   "everforge": 468,
+   "note": ""
+  },
+  {
+   "owner": "Mage",
+   "slug": "mana-shield",
+   "rank": 5,
+   "spell": 10192,
+   "field": "effect 0.base_points",
+   "rust": 480,
+   "everforge": 518,
+   "note": ""
+  },
+  {
+   "owner": "Mage",
    "slug": "presence-of-mind",
    "rank": 1,
    "spell": 12043,
@@ -3384,6 +3484,46 @@
     1,
     0
    ],
+   "note": ""
+  },
+  {
+   "owner": "Mage",
+   "slug": "fire-ward",
+   "rank": 1,
+   "spell": 543,
+   "field": "effect 0.base_points",
+   "rust": 162,
+   "everforge": 211,
+   "note": ""
+  },
+  {
+   "owner": "Mage",
+   "slug": "fire-ward",
+   "rank": 2,
+   "spell": 8457,
+   "field": "effect 0.base_points",
+   "rust": 285,
+   "everforge": 369,
+   "note": ""
+  },
+  {
+   "owner": "Mage",
+   "slug": "fire-ward",
+   "rank": 3,
+   "spell": 8458,
+   "field": "effect 0.base_points",
+   "rust": 463,
+   "everforge": 602,
+   "note": ""
+  },
+  {
+   "owner": "Mage",
+   "slug": "fire-ward",
+   "rank": 4,
+   "spell": 10223,
+   "field": "effect 0.base_points",
+   "rust": 668,
+   "everforge": 768,
    "note": ""
   },
   {
@@ -3505,6 +3645,16 @@
    "slug": "frost-ward",
    "rank": 1,
    "spell": 6143,
+   "field": "effect 0.base_points",
+   "rust": 162,
+   "everforge": 211,
+   "note": ""
+  },
+  {
+   "owner": "Mage",
+   "slug": "frost-ward",
+   "rank": 1,
+   "spell": 6143,
    "field": "effect 1.aura",
    "rust": 74,
    "everforge": 4,
@@ -3545,6 +3695,16 @@
    "slug": "frost-ward",
    "rank": 2,
    "spell": 8461,
+   "field": "effect 0.base_points",
+   "rust": 284,
+   "everforge": 369,
+   "note": ""
+  },
+  {
+   "owner": "Mage",
+   "slug": "frost-ward",
+   "rank": 2,
+   "spell": 8461,
    "field": "effect 1.aura",
    "rust": 74,
    "everforge": 4,
@@ -3585,6 +3745,16 @@
    "slug": "frost-ward",
    "rank": 3,
    "spell": 8462,
+   "field": "effect 0.base_points",
+   "rust": 463,
+   "everforge": 602,
+   "note": ""
+  },
+  {
+   "owner": "Mage",
+   "slug": "frost-ward",
+   "rank": 3,
+   "spell": 8462,
    "field": "effect 1.aura",
    "rust": 74,
    "everforge": 4,
@@ -3618,6 +3788,16 @@
    "field": "aura_description",
    "rust": "Absorbs $w1 Frost damage.$?s11189[ $w2% chance to reflect Frost spells and effects.][]",
    "everforge": "Absorbs $w1 Frost damage.$?$w2!=0[ $w2% chance to negate Frost damage.][]",
+   "note": ""
+  },
+  {
+   "owner": "Mage",
+   "slug": "frost-ward",
+   "rank": 4,
+   "spell": 10177,
+   "field": "effect 0.base_points",
+   "rust": 668,
+   "everforge": 768,
    "note": ""
   },
   {
@@ -3743,6 +3923,26 @@
   {
    "owner": "Mage",
    "slug": "ice-barrier",
+   "rank": 1,
+   "spell": 11426,
+   "field": "effect 0.base_points",
+   "rust": 431,
+   "everforge": 517,
+   "note": ""
+  },
+  {
+   "owner": "Mage",
+   "slug": "ice-barrier",
+   "rank": 1,
+   "spell": 11426,
+   "field": "effect 0.per_level",
+   "rust": 2800,
+   "everforge": 3400,
+   "note": ""
+  },
+  {
+   "owner": "Mage",
+   "slug": "ice-barrier",
    "rank": 2,
    "spell": 13031,
    "field": "description",
@@ -3763,6 +3963,26 @@
   {
    "owner": "Mage",
    "slug": "ice-barrier",
+   "rank": 2,
+   "spell": 13031,
+   "field": "effect 0.base_points",
+   "rust": 542,
+   "everforge": 650,
+   "note": ""
+  },
+  {
+   "owner": "Mage",
+   "slug": "ice-barrier",
+   "rank": 2,
+   "spell": 13031,
+   "field": "effect 0.per_level",
+   "rust": 3200,
+   "everforge": 3800,
+   "note": ""
+  },
+  {
+   "owner": "Mage",
+   "slug": "ice-barrier",
    "rank": 3,
    "spell": 13032,
    "field": "description",
@@ -3778,6 +3998,26 @@
    "field": "aura_description",
    "rust": "Absorbs $w1 damage.",
    "everforge": "Absorbs $w1 damage and increases Frost damage dealt by $w2%.",
+   "note": ""
+  },
+  {
+   "owner": "Mage",
+   "slug": "ice-barrier",
+   "rank": 3,
+   "spell": 13032,
+   "field": "effect 0.base_points",
+   "rust": 671,
+   "everforge": 738,
+   "note": ""
+  },
+  {
+   "owner": "Mage",
+   "slug": "ice-barrier",
+   "rank": 3,
+   "spell": 13032,
+   "field": "effect 0.per_level",
+   "rust": 3600,
+   "everforge": 4000,
    "note": ""
   },
   {
@@ -7358,6 +7598,186 @@
   },
   {
    "owner": "Priest",
+   "slug": "power-word-shield",
+   "rank": 1,
+   "spell": 17,
+   "field": "effect 0.base_points",
+   "rust": 44,
+   "everforge": 57,
+   "note": ""
+  },
+  {
+   "owner": "Priest",
+   "slug": "power-word-shield",
+   "rank": 1,
+   "spell": 17,
+   "field": "effect 0.per_level",
+   "rust": 800,
+   "everforge": 1000,
+   "note": ""
+  },
+  {
+   "owner": "Priest",
+   "slug": "power-word-shield",
+   "rank": 2,
+   "spell": 592,
+   "field": "effect 0.base_points",
+   "rust": 86,
+   "everforge": 112,
+   "note": ""
+  },
+  {
+   "owner": "Priest",
+   "slug": "power-word-shield",
+   "rank": 2,
+   "spell": 592,
+   "field": "effect 0.per_level",
+   "rust": 1200,
+   "everforge": 1600,
+   "note": ""
+  },
+  {
+   "owner": "Priest",
+   "slug": "power-word-shield",
+   "rank": 3,
+   "spell": 600,
+   "field": "effect 0.base_points",
+   "rust": 154,
+   "everforge": 200,
+   "note": ""
+  },
+  {
+   "owner": "Priest",
+   "slug": "power-word-shield",
+   "rank": 3,
+   "spell": 600,
+   "field": "effect 0.per_level",
+   "rust": 1600,
+   "everforge": 2100,
+   "note": ""
+  },
+  {
+   "owner": "Priest",
+   "slug": "power-word-shield",
+   "rank": 4,
+   "spell": 3747,
+   "field": "effect 0.base_points",
+   "rust": 226,
+   "everforge": 294,
+   "note": ""
+  },
+  {
+   "owner": "Priest",
+   "slug": "power-word-shield",
+   "rank": 4,
+   "spell": 3747,
+   "field": "effect 0.per_level",
+   "rust": 2000,
+   "everforge": 2600,
+   "note": ""
+  },
+  {
+   "owner": "Priest",
+   "slug": "power-word-shield",
+   "rank": 5,
+   "spell": 6065,
+   "field": "effect 0.base_points",
+   "rust": 291,
+   "everforge": 378,
+   "note": ""
+  },
+  {
+   "owner": "Priest",
+   "slug": "power-word-shield",
+   "rank": 5,
+   "spell": 6065,
+   "field": "effect 0.per_level",
+   "rust": 2300,
+   "everforge": 3000,
+   "note": ""
+  },
+  {
+   "owner": "Priest",
+   "slug": "power-word-shield",
+   "rank": 6,
+   "spell": 6066,
+   "field": "effect 0.base_points",
+   "rust": 368,
+   "everforge": 478,
+   "note": ""
+  },
+  {
+   "owner": "Priest",
+   "slug": "power-word-shield",
+   "rank": 6,
+   "spell": 6066,
+   "field": "effect 0.per_level",
+   "rust": 2600,
+   "everforge": 3400,
+   "note": ""
+  },
+  {
+   "owner": "Priest",
+   "slug": "power-word-shield",
+   "rank": 7,
+   "spell": 10898,
+   "field": "effect 0.base_points",
+   "rust": 470,
+   "everforge": 564,
+   "note": ""
+  },
+  {
+   "owner": "Priest",
+   "slug": "power-word-shield",
+   "rank": 7,
+   "spell": 10898,
+   "field": "effect 0.per_level",
+   "rust": 3000,
+   "everforge": 3600,
+   "note": ""
+  },
+  {
+   "owner": "Priest",
+   "slug": "power-word-shield",
+   "rank": 8,
+   "spell": 10899,
+   "field": "effect 0.base_points",
+   "rust": 591,
+   "everforge": 680,
+   "note": ""
+  },
+  {
+   "owner": "Priest",
+   "slug": "power-word-shield",
+   "rank": 8,
+   "spell": 10899,
+   "field": "effect 0.per_level",
+   "rust": 3400,
+   "everforge": 3900,
+   "note": ""
+  },
+  {
+   "owner": "Priest",
+   "slug": "power-word-shield",
+   "rank": 9,
+   "spell": 10900,
+   "field": "effect 0.base_points",
+   "rust": 749,
+   "everforge": 801,
+   "note": ""
+  },
+  {
+   "owner": "Priest",
+   "slug": "power-word-shield",
+   "rank": 9,
+   "spell": 10900,
+   "field": "effect 0.per_level",
+   "rust": 3900,
+   "everforge": 4200,
+   "note": ""
+  },
+  {
+   "owner": "Priest",
    "slug": "binding-heal",
    "rank": 2,
    "spell": 1240770,
@@ -8013,6 +8433,26 @@
    "field": "effect 1.base_points",
    "rust": 10,
    "everforge": 20,
+   "note": ""
+  },
+  {
+   "owner": "Racial",
+   "slug": "touch-of-the-grave-caster",
+   "rank": 1,
+   "spell": 1260201,
+   "field": "effect 0.base_points",
+   "rust": 5,
+   "everforge": 4,
+   "note": ""
+  },
+  {
+   "owner": "Racial",
+   "slug": "touch-of-the-grave-martial",
+   "rank": 1,
+   "spell": 1260189,
+   "field": "effect 0.base_points",
+   "rust": 5,
+   "everforge": 4,
    "note": ""
   },
   {

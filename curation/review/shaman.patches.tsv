@@ -1,0 +1,5 @@
+# source	official	https://worldofwarcraft.blizzard.com/en-us/news/24302097/world-of-warcraft-forever-class-deep-dives-mage-and-shaman	2026-10-07
+# title	Shaman class deep dive
+#
+# target	field	values	was	note
+ability:chain-lightning	cast_time_ms	2000,2000,2000,2000	2500,2500,2500,2500	All four ranks; October 7 notes say 2 seconds, but build 71346 SpellMisc points to 2500ms.

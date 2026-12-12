@@ -412,6 +412,48 @@
  {
   "owner": "Warlock",
   "slug": "drain-life",
+  "rank": 1,
+  "spell": 689,
+  "field": "effect 0.base_points",
+  "rust": 10,
+  "everforge": 12,
+  "note": "",
+  "rust_build": "1.60.1.70009",
+  "client_rust_build": 10,
+  "client_71346": 12,
+  "verdict": "client-change"
+ },
+ {
+  "owner": "Warlock",
+  "slug": "drain-life",
+  "rank": 2,
+  "spell": 699,
+  "field": "effect 0.base_points",
+  "rust": 14,
+  "everforge": 17,
+  "note": "",
+  "rust_build": "1.60.1.70009",
+  "client_rust_build": 14,
+  "client_71346": 17,
+  "verdict": "client-change"
+ },
+ {
+  "owner": "Warlock",
+  "slug": "drain-life",
+  "rank": 3,
+  "spell": 709,
+  "field": "effect 0.base_points",
+  "rust": 22,
+  "everforge": 26,
+  "note": "",
+  "rust_build": "1.60.1.70009",
+  "client_rust_build": 22,
+  "client_71346": 26,
+  "verdict": "client-change"
+ },
+ {
+  "owner": "Warlock",
+  "slug": "drain-life",
   "rank": 4,
   "spell": 7651,
   "field": "description",
@@ -426,6 +468,20 @@
  {
   "owner": "Warlock",
   "slug": "drain-life",
+  "rank": 4,
+  "spell": 7651,
+  "field": "effect 0.base_points",
+  "rust": 28,
+  "everforge": 34,
+  "note": "",
+  "rust_build": "1.60.1.70009",
+  "client_rust_build": 28,
+  "client_71346": 34,
+  "verdict": "client-change"
+ },
+ {
+  "owner": "Warlock",
+  "slug": "drain-life",
   "rank": 5,
   "spell": 11699,
   "field": "description",
@@ -436,6 +492,20 @@
   "client_rust_build": "Transfers $s1 health every $t1 second from the target to the caster. Lasts $d.\r\n",
   "client_71346": "Transfers $s1 health every $t1 second from the target to the caster. Lasts $d.\r\n",
   "verdict": "rust-curated"
+ },
+ {
+  "owner": "Warlock",
+  "slug": "drain-life",
+  "rank": 5,
+  "spell": 11699,
+  "field": "effect 0.base_points",
+  "rust": 39,
+  "everforge": 43,
+  "note": "",
+  "rust_build": "1.60.1.70009",
+  "client_rust_build": 39,
+  "client_71346": 43,
+  "verdict": "client-change"
  },
  {
   "owner": "Warlock",
@@ -476,7 +546,7 @@
   "note": "",
   "rust_build": "1.60.1.70009",
   "client_rust_build": 36,
-  "client_71346": 25.20000076294,
+  "client_71346": 25.200000762939453,
   "verdict": "client-change"
  },
  {

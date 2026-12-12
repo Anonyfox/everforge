@@ -1,0 +1,15 @@
+# source	official	https://us.forums.blizzard.com/en/wow/t/wow-forever-hotfixes-december-11-2026/2403040	2026-12-08
+# title	Warlock Health Funnel and Healthstone healing increases
+#
+# target	field	values	was	note
+ability:health-funnel	effect.0.base_points	15,30,54,80,111,149,191	12,24,43,64,89,119,153	Ranks 1-7; 2026-12-08 hotfix increased healing by 25%.
+spell:6262	effect.0.base_points	150	120	Minor Healthstone; healing increased 25%.
+spell:6263	effect.0.base_points	375	300	Lesser Healthstone; healing increased 25%.
+spell:5720	effect.0.base_points	750	600	Healthstone; healing increased 25%.
+spell:5723	effect.0.base_points	1200	960	Greater Healthstone; healing increased 25%.
+spell:11732	effect.0.base_points	1800	1440	Major Healthstone; healing increased 25%.
+# source	official	https://us.forums.blizzard.com/en/wow/t/wow-forever-hotfixes-december-11-2026/2403040	2026-12-11
+# title	Warlock Drain Life lower-rank tuning
+#
+# target	field	values	was	note
+ability:drain-life	effect.0.base_points	12,17,26,34,43,51	10,14,22,28,39,51	Ranks 1-4 +20%, rank 5 +9%, rank 6 unchanged per 2026-12-11 hotfix.

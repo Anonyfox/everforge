@@ -25,3 +25,4 @@ talents/warrior/fury/improved-whirlwind	raging-blows	Published on anonyfox.com (
 talents/rogue/combat/coup-de-grace	improved-eviscerate	Published on anonyfox.com (Rust core talent slug); the client renamed this talent (same spell 14162).
 talents/rogue/combat/efficient-strikes	improved-sinister-strike	Published on anonyfox.com (Rust core talent slug); the client renamed this talent (same spell 13732).
 talents/rogue/subtlety/quick-getaway	quietus	Published on anonyfox.com (Rust core talent slug); the client renamed this talent (same spell 1310728).
+races/undead/touch-of-the-grave-2	touch-of-the-grave-caster	Published on anonyfox.com (Rust core slug); caster version of the racial (class mask 400).
