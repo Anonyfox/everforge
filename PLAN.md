@@ -371,7 +371,7 @@ Also `combat_estimates.rs` (`reference_attributes`, `reference_attack_dps`, `phy
    Exam:
    - every Rust `TalentSpellLink` and `TalentModifierStat` effect is reproduced by data-driven modifiers;
    - the about 14 page-local "sum the talent modifiers" helpers have one replacement.
-5. **Corrections port.** The Rust core's hand-sourced facts the client lacks (deferred from rung 2), as curated rules over this data.
+5. **Corrections port.** The Rust core's hand-sourced facts the client lacks (deferred from rung 2), as curated rules over this data. Census of the 488 (2026-12-12): 345 are talent rank values (`TalentModifierValue`), now read from the client's curves and checked against Forever's tooltips, so nothing to port beyond the 10 whose effects this build dropped; to curate: 62 `SupplementalMechanic`s, 42 per-rank proc chances (`ProcChance::ByTalentRank`), about 40 one-off rules (proc actions, damage models, class facts), plus Barrage's empty client mask. Worker fan-out per class with the review brief; each item becomes a patch line or a `Correction` with its provenance, or is dropped with the client row that supersedes it.
 
 ### Rung 5: tooltips
 
