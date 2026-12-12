@@ -1,0 +1,8482 @@
+{
+ "source": "https://github.com/wowdev/WoWDBDefs",
+ "commit": "d6d39ad49a6974b93d0a87ef4981e8c85695c9fa",
+ "version": "1.60.1.71346",
+ "tables": {
+  "ChrClasses": {
+   "hash": "F5889D8C",
+   "fields": [
+    {
+     "name": "Name_lang",
+     "type": "locstring",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "Filename",
+     "type": "string",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "Name_male_lang",
+     "type": "locstring",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "Name_female_lang",
+     "type": "locstring",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "PetNameToken",
+     "type": "string",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "Description_lang",
+     "type": "locstring",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "RoleInfoString_lang",
+     "type": "locstring",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "DisabledString_lang",
+     "type": "locstring",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "Hyphenated_name_male_lang",
+     "type": "locstring",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "Hyphenated_name_female_lang",
+     "type": "locstring",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "CreateScreenFileDataID",
+     "type": "int",
+     "bits": 32,
+     "unsigned": true,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "SelectScreenFileDataID",
+     "type": "int",
+     "bits": 32,
+     "unsigned": true,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "IconFileDataID",
+     "type": "int",
+     "bits": 32,
+     "unsigned": true,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "LowResScreenFileDataID",
+     "type": "int",
+     "bits": 32,
+     "unsigned": true,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "Flags",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "StartingLevel",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "SpellTextureBlobFileDataID",
+     "type": "int",
+     "bits": 32,
+     "unsigned": true,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "ArmorTypeMask",
+     "type": "int",
+     "bits": 32,
+     "unsigned": true,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "Field_9_0_1_34490_018",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "MaleCharacterCreationVisualFallback",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "MaleCharacterCreationIdleVisualFallback",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "FemaleCharacterCreationVisualFallback",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "FemaleCharacterCreationIdleVisualFallback",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "CharacterCreationIdleGroundVisualFallback",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "CharacterCreationGroundVisualFallback",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "AlteredFormCharacterCreationIdleVisualFallback",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "CharacterCreationAnimLoopWaitTimeMsFallback",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "CinematicSequenceID",
+     "type": "int",
+     "bits": 16,
+     "unsigned": true,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "DefaultSpec",
+     "type": "int",
+     "bits": 16,
+     "unsigned": true,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "ID",
+     "type": "int",
+     "bits": 8,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": true,
+     "relation": false
+    },
+    {
+     "name": "HasStrengthAttackBonus",
+     "type": "int",
+     "bits": 8,
+     "unsigned": true,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "PrimaryStatPriority",
+     "type": "int",
+     "bits": 8,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "DisplayPower",
+     "type": "int",
+     "bits": 8,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "RangedAttackPowerPerAgility",
+     "type": "int",
+     "bits": 8,
+     "unsigned": true,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "AttackPowerPerAgility",
+     "type": "int",
+     "bits": 8,
+     "unsigned": true,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "AttackPowerPerStrength",
+     "type": "int",
+     "bits": 8,
+     "unsigned": true,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "SpellClassSet",
+     "type": "int",
+     "bits": 8,
+     "unsigned": true,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "ClassColorR",
+     "type": "int",
+     "bits": 8,
+     "unsigned": true,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "ClassColorG",
+     "type": "int",
+     "bits": 8,
+     "unsigned": true,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "ClassColorB",
+     "type": "int",
+     "bits": 8,
+     "unsigned": true,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "RolesMask",
+     "type": "int",
+     "bits": 8,
+     "unsigned": true,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "DamageBonusStat",
+     "type": "int",
+     "bits": 8,
+     "unsigned": true,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "HasRelicSlot",
+     "type": "int",
+     "bits": 8,
+     "unsigned": true,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    }
+   ]
+  },
+  "ChrRaces": {
+   "hash": "53F1783C",
+   "fields": [
+    {
+     "name": "ID",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": true,
+     "id": true,
+     "relation": false
+    },
+    {
+     "name": "ClientPrefix",
+     "type": "string",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "ClientFileString",
+     "type": "string",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "Name_lang",
+     "type": "locstring",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "Name_female_lang",
+     "type": "locstring",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "Name_lowercase_lang",
+     "type": "locstring",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "Name_female_lowercase_lang",
+     "type": "locstring",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "Lore_name_lang",
+     "type": "locstring",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "Lore_name_female_lang",
+     "type": "locstring",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "Lore_name_lower_lang",
+     "type": "locstring",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "Lore_name_lower_female_lang",
+     "type": "locstring",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "LoreDescription_lang",
+     "type": "locstring",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "Short_name_lang",
+     "type": "locstring",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "Short_name_female_lang",
+     "type": "locstring",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "Short_name_lower_lang",
+     "type": "locstring",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "Short_name_lower_female_lang",
+     "type": "locstring",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "Flags",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "FactionID",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "CinematicSequenceID",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "ResSicknessSpellID",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "SplashSoundID",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "CreateScreenFileDataID",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "SelectScreenFileDataID",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "LowResScreenFileDataID",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "AlteredFormStartVisualKitID",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 3,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "AlteredFormFinishVisualKitID",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 3,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "HeritageArmorAchievementID",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "StartingLevel",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "UiDisplayOrder",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "PlayableRaceBit",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "TransmogrifyDisabledSlotMask",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "AlteredFormCustomizeOffsetFallback",
+     "type": "float",
+     "bits": 32,
+     "unsigned": false,
+     "count": 3,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "AlteredFormCustomizeRotationFallback",
+     "type": "float",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "Field_9_1_0_38312_030",
+     "type": "float",
+     "bits": 32,
+     "unsigned": false,
+     "count": 3,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "Field_9_1_0_38312_031",
+     "type": "float",
+     "bits": 32,
+     "unsigned": false,
+     "count": 3,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "BaseLanguage",
+     "type": "int",
+     "bits": 8,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "CreatureType",
+     "type": "int",
+     "bits": 8,
+     "unsigned": true,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "Alliance",
+     "type": "int",
+     "bits": 8,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "Race_related",
+     "type": "int",
+     "bits": 8,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "UnalteredVisualRaceID",
+     "type": "int",
+     "bits": 8,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "DefaultClassID",
+     "type": "int",
+     "bits": 8,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "NeutralRaceID",
+     "type": "int",
+     "bits": 8,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "MaleModelFallbackRaceID",
+     "type": "int",
+     "bits": 8,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "MaleModelFallbackSex",
+     "type": "int",
+     "bits": 8,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "FemaleModelFallbackRaceID",
+     "type": "int",
+     "bits": 8,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "FemaleModelFallbackSex",
+     "type": "int",
+     "bits": 8,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "MaleTextureFallbackRaceID",
+     "type": "int",
+     "bits": 8,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "MaleTextureFallbackSex",
+     "type": "int",
+     "bits": 8,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "FemaleTextureFallbackRaceID",
+     "type": "int",
+     "bits": 8,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "FemaleTextureFallbackSex",
+     "type": "int",
+     "bits": 8,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "HelmetAnimScalingRaceID",
+     "type": "int",
+     "bits": 8,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "UnalteredVisualCustomizationRaceID",
+     "type": "int",
+     "bits": 8,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    }
+   ]
+  },
+  "ChrSpecialization": {
+   "hash": "A00F8E60",
+   "fields": [
+    {
+     "name": "Name_lang",
+     "type": "locstring",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "FemaleName_lang",
+     "type": "locstring",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "Description_lang",
+     "type": "locstring",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "ID",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": true,
+     "relation": false
+    },
+    {
+     "name": "ClassID",
+     "type": "int",
+     "bits": 8,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": true
+    },
+    {
+     "name": "OrderIndex",
+     "type": "int",
+     "bits": 8,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "PetTalentType",
+     "type": "int",
+     "bits": 8,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "Role",
+     "type": "int",
+     "bits": 8,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "Flags",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "SpellIconFileID",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "PrimaryStatPriority",
+     "type": "int",
+     "bits": 8,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "AnimReplacements",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "MasterySpellID",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 2,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    }
+   ]
+  },
+  "ChrClassesXPowerTypes": {
+   "hash": "C0315ACF",
+   "fields": [
+    {
+     "name": "ID",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": true,
+     "id": true,
+     "relation": false
+    },
+    {
+     "name": "PowerType",
+     "type": "int",
+     "bits": 8,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "ClassID",
+     "type": "int",
+     "bits": 8,
+     "unsigned": false,
+     "count": 1,
+     "noninline": true,
+     "id": false,
+     "relation": true
+    }
+   ]
+  },
+  "FactionGroup": {
+   "hash": "7A55B55D",
+   "fields": [
+    {
+     "name": "ID",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": true,
+     "id": true,
+     "relation": false
+    },
+    {
+     "name": "InternalName",
+     "type": "string",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "Name_lang",
+     "type": "locstring",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "MaskID",
+     "type": "int",
+     "bits": 8,
+     "unsigned": true,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "HonorCurrencyTextureFileID",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "ConquestCurrencyTextureFileID",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    }
+   ]
+  },
+  "PowerType": {
+   "hash": "8D899A57",
+   "fields": [
+    {
+     "name": "NameGlobalStringTag",
+     "type": "string",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "CostGlobalStringTag",
+     "type": "string",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "ID",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": true,
+     "relation": false
+    },
+    {
+     "name": "PowerTypeEnum",
+     "type": "int",
+     "bits": 8,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "MinPower",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "MaxBasePower",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "CenterPower",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "DefaultPower",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "DisplayModifier",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "RegenInterruptTimeMS",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "RegenPeace",
+     "type": "float",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "RegenCombat",
+     "type": "float",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "Flags",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    }
+   ]
+  },
+  "SkillLine": {
+   "hash": "B53DC9D6",
+   "fields": [
+    {
+     "name": "DisplayName_lang",
+     "type": "locstring",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "AlternateVerb_lang",
+     "type": "locstring",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "Description_lang",
+     "type": "locstring",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "HordeDisplayName_lang",
+     "type": "locstring",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "NeutralDisplayName",
+     "type": "string",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "ID",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": true,
+     "relation": false
+    },
+    {
+     "name": "CategoryID",
+     "type": "int",
+     "bits": 8,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "SpellIconFileID",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "CanLink",
+     "type": "int",
+     "bits": 8,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "ParentSkillLineID",
+     "type": "int",
+     "bits": 32,
+     "unsigned": true,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "ParentTierIndex",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "Flags",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "SpellBookSpellID",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "ExpansionNameSharedStringID",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "HordeExpansionNameSharedStringID",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    }
+   ]
+  },
+  "SkillLineAbility": {
+   "hash": "FF4446F6",
+   "fields": [
+    {
+     "name": "AbilityVerb_lang",
+     "type": "locstring",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "AbilityAllVerb_lang",
+     "type": "locstring",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "ID",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": true,
+     "relation": false
+    },
+    {
+     "name": "SkillLine",
+     "type": "int",
+     "bits": 16,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": true
+    },
+    {
+     "name": "Spell",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "MinSkillLineRank",
+     "type": "int",
+     "bits": 16,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "ClassMask",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "SupercedesSpell",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "AcquireMethod",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "TrivialSkillLineRankHigh",
+     "type": "int",
+     "bits": 16,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "TrivialSkillLineRankLow",
+     "type": "int",
+     "bits": 16,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "Flags",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "NumSkillUps",
+     "type": "int",
+     "bits": 8,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "UniqueBit",
+     "type": "int",
+     "bits": 16,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "TradeSkillCategoryID",
+     "type": "int",
+     "bits": 16,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "SkillupSkillLineID",
+     "type": "int",
+     "bits": 16,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "CharacterPoints",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 2,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "RaceMasks",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 2,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    }
+   ]
+  },
+  "SkillRaceClassInfo": {
+   "hash": "06ADE420",
+   "fields": [
+    {
+     "name": "ID",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": true,
+     "id": true,
+     "relation": false
+    },
+    {
+     "name": "SkillID",
+     "type": "int",
+     "bits": 16,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": true
+    },
+    {
+     "name": "ClassMask",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "Flags",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "Availability",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "MinLevel",
+     "type": "int",
+     "bits": 8,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "SkillTierID",
+     "type": "int",
+     "bits": 16,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "RaceMasks",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 2,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    }
+   ]
+  },
+  "Spell": {
+   "hash": "E111669E",
+   "fields": [
+    {
+     "name": "ID",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": true,
+     "id": true,
+     "relation": false
+    },
+    {
+     "name": "NameSubtext_lang",
+     "type": "locstring",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "Description_lang",
+     "type": "locstring",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "AuraDescription_lang",
+     "type": "locstring",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    }
+   ]
+  },
+  "SpellName": {
+   "hash": "46C66698",
+   "fields": [
+    {
+     "name": "ID",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": true,
+     "id": true,
+     "relation": false
+    },
+    {
+     "name": "Name_lang",
+     "type": "locstring",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    }
+   ]
+  },
+  "SpellMisc": {
+   "hash": "C603EE28",
+   "fields": [
+    {
+     "name": "ID",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": true,
+     "id": true,
+     "relation": false
+    },
+    {
+     "name": "Attributes",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 17,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "DifficultyID",
+     "type": "int",
+     "bits": 16,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "CastingTimeIndex",
+     "type": "int",
+     "bits": 16,
+     "unsigned": true,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "DurationIndex",
+     "type": "int",
+     "bits": 16,
+     "unsigned": true,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "PvPDurationIndex",
+     "type": "int",
+     "bits": 16,
+     "unsigned": true,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "RangeIndex",
+     "type": "int",
+     "bits": 16,
+     "unsigned": true,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "SchoolMask",
+     "type": "int",
+     "bits": 8,
+     "unsigned": true,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "Speed",
+     "type": "float",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "LaunchDelay",
+     "type": "float",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "MinDuration",
+     "type": "float",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "SpellIconFileDataID",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "ActiveIconFileDataID",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "ContentTuningID",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "ShowFutureSpellPlayerConditionID",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "SpellVisualScript",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "ActiveSpellVisualScript",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "SpellID",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": true,
+     "id": false,
+     "relation": true
+    }
+   ]
+  },
+  "SpellEffect": {
+   "hash": "F04238A5",
+   "fields": [
+    {
+     "name": "ID",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": true,
+     "id": true,
+     "relation": false
+    },
+    {
+     "name": "EffectAura",
+     "type": "int",
+     "bits": 16,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "DifficultyID",
+     "type": "int",
+     "bits": 16,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "EffectIndex",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "Effect",
+     "type": "int",
+     "bits": 32,
+     "unsigned": true,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "EffectAmplitude",
+     "type": "float",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "EffectAttributes",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "EffectAuraPeriod",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "EffectBonusCoefficient",
+     "type": "float",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "EffectChainAmplitude",
+     "type": "float",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "EffectChainTargets",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "EffectItemType",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "EffectMechanic",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "EffectPointsPerResource",
+     "type": "float",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "EffectPos_facing",
+     "type": "float",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "EffectRealPointsPerLevel",
+     "type": "float",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "EffectTriggerSpell",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "BonusCoefficientFromAP",
+     "type": "float",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "PvpMultiplier",
+     "type": "float",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "Coefficient",
+     "type": "float",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "Variance",
+     "type": "float",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "ResourceCoefficient",
+     "type": "float",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "GroupSizeBasePointsCoefficient",
+     "type": "float",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "EffectBasePointsF",
+     "type": "float",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "ScalingClass",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "Node__Field_12_0_0_63534_001",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "EffectMiscValue",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 2,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "EffectRadiusIndex",
+     "type": "int",
+     "bits": 32,
+     "unsigned": true,
+     "count": 2,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "EffectSpellClassMask",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 4,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "ImplicitTarget",
+     "type": "int",
+     "bits": 16,
+     "unsigned": false,
+     "count": 2,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "SpellID",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": true,
+     "id": false,
+     "relation": true
+    }
+   ]
+  },
+  "SpellLevels": {
+   "hash": "1DDEC5E6",
+   "fields": [
+    {
+     "name": "ID",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": true,
+     "id": true,
+     "relation": false
+    },
+    {
+     "name": "DifficultyID",
+     "type": "int",
+     "bits": 16,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "MaxLevel",
+     "type": "int",
+     "bits": 16,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "MaxPassiveAuraLevel",
+     "type": "int",
+     "bits": 8,
+     "unsigned": true,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "BaseLevel",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "SpellLevel",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "SpellID",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": true,
+     "id": false,
+     "relation": true
+    }
+   ]
+  },
+  "SpellDuration": {
+   "hash": "B423FA7A",
+   "fields": [
+    {
+     "name": "ID",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": true,
+     "id": true,
+     "relation": false
+    },
+    {
+     "name": "Duration",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "DurationPerLevel",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "MaxDuration",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "DurationPerResource",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    }
+   ]
+  },
+  "SpellRange": {
+   "hash": "E051A69C",
+   "fields": [
+    {
+     "name": "ID",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": true,
+     "id": true,
+     "relation": false
+    },
+    {
+     "name": "DisplayName_lang",
+     "type": "locstring",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "DisplayNameShort_lang",
+     "type": "locstring",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "Flags",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "RangeMin",
+     "type": "float",
+     "bits": 32,
+     "unsigned": false,
+     "count": 2,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "RangeMax",
+     "type": "float",
+     "bits": 32,
+     "unsigned": false,
+     "count": 2,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    }
+   ]
+  },
+  "SpellCastTimes": {
+   "hash": "FDBA5A66",
+   "fields": [
+    {
+     "name": "ID",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": true,
+     "id": true,
+     "relation": false
+    },
+    {
+     "name": "Base",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "Minimum",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    }
+   ]
+  },
+  "SpellPower": {
+   "hash": "A1ACE1DF",
+   "fields": [
+    {
+     "name": "ID",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": true,
+     "relation": false
+    },
+    {
+     "name": "OrderIndex",
+     "type": "int",
+     "bits": 8,
+     "unsigned": true,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "ManaCost",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "ManaCostPerLevel",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "ManaPerSecond",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "PowerDisplayID",
+     "type": "int",
+     "bits": 32,
+     "unsigned": true,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "AltPowerBarID",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "PowerCostPct",
+     "type": "float",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "PowerCostMaxPct",
+     "type": "float",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "OptionalCostPct",
+     "type": "float",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "PowerPctPerSecond",
+     "type": "float",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "PowerType",
+     "type": "int",
+     "bits": 8,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "RequiredAuraSpellID",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "OptionalCost",
+     "type": "int",
+     "bits": 32,
+     "unsigned": true,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "SpellID",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": true,
+     "id": false,
+     "relation": true
+    }
+   ]
+  },
+  "SpellCooldowns": {
+   "hash": "F9F37C57",
+   "fields": [
+    {
+     "name": "ID",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": true,
+     "id": true,
+     "relation": false
+    },
+    {
+     "name": "DifficultyID",
+     "type": "int",
+     "bits": 16,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "CategoryRecoveryTime",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "RecoveryTime",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "StartRecoveryTime",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "AuraSpellID",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "SpellID",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": true,
+     "id": false,
+     "relation": true
+    }
+   ]
+  },
+  "SpellCategories": {
+   "hash": "DBE7F829",
+   "fields": [
+    {
+     "name": "ID",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": true,
+     "id": true,
+     "relation": false
+    },
+    {
+     "name": "DifficultyID",
+     "type": "int",
+     "bits": 16,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "Category",
+     "type": "int",
+     "bits": 16,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "DefenseType",
+     "type": "int",
+     "bits": 8,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "DiminishType",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "DispelType",
+     "type": "int",
+     "bits": 8,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "Mechanic",
+     "type": "int",
+     "bits": 8,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "PreventionType",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "StartRecoveryCategory",
+     "type": "int",
+     "bits": 16,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "ChargeCategory",
+     "type": "int",
+     "bits": 16,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "SpellID",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": true,
+     "id": false,
+     "relation": true
+    }
+   ]
+  },
+  "SpellCategory": {
+   "hash": "D0C3D18E",
+   "fields": [
+    {
+     "name": "ID",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": true,
+     "id": true,
+     "relation": false
+    },
+    {
+     "name": "Name_lang",
+     "type": "locstring",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "Flags",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "UsesPerWeek",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "MaxCharges",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "ChargeRecoveryTime",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "TypeMask",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    }
+   ]
+  },
+  "SpellClassOptions": {
+   "hash": "288EAB81",
+   "fields": [
+    {
+     "name": "ID",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": true,
+     "id": true,
+     "relation": false
+    },
+    {
+     "name": "SpellID",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "ModalNextSpell",
+     "type": "int",
+     "bits": 32,
+     "unsigned": true,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "SpellClassSet",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "SpellClassMask",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 4,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    }
+   ]
+  },
+  "SpellShapeshift": {
+   "hash": "BC91EA17",
+   "fields": [
+    {
+     "name": "ID",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": true,
+     "id": true,
+     "relation": false
+    },
+    {
+     "name": "SpellID",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "StanceBarOrder",
+     "type": "int",
+     "bits": 8,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "ShapeshiftExclude",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 2,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "ShapeshiftMask",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 2,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    }
+   ]
+  },
+  "SpellShapeshiftForm": {
+   "hash": "F952B945",
+   "fields": [
+    {
+     "name": "ID",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": true,
+     "id": true,
+     "relation": false
+    },
+    {
+     "name": "Name_lang",
+     "type": "locstring",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "CreatureDisplayID",
+     "type": "int",
+     "bits": 32,
+     "unsigned": true,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "CreatureType",
+     "type": "int",
+     "bits": 8,
+     "unsigned": true,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "Flags",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "AttackIconFileID",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "BonusActionBar",
+     "type": "int",
+     "bits": 8,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "CombatRoundTime",
+     "type": "int",
+     "bits": 16,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "DamageVariance",
+     "type": "float",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "MountTypeID",
+     "type": "int",
+     "bits": 16,
+     "unsigned": true,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "PresetSpellID",
+     "type": "int",
+     "bits": 32,
+     "unsigned": true,
+     "count": 8,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    }
+   ]
+  },
+  "SpellEquippedItems": {
+   "hash": "E44ABBD4",
+   "fields": [
+    {
+     "name": "ID",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": true,
+     "id": true,
+     "relation": false
+    },
+    {
+     "name": "SpellID",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "EquippedItemClass",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "EquippedItemInvTypes",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "EquippedItemSubclass",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    }
+   ]
+  },
+  "SpellAuraOptions": {
+   "hash": "F42FC065",
+   "fields": [
+    {
+     "name": "ID",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": true,
+     "id": true,
+     "relation": false
+    },
+    {
+     "name": "DifficultyID",
+     "type": "int",
+     "bits": 16,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "CumulativeAura",
+     "type": "int",
+     "bits": 16,
+     "unsigned": true,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "ProcCategoryRecovery",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "ProcChance",
+     "type": "int",
+     "bits": 8,
+     "unsigned": true,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "ProcCharges",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "SpellProcsPerMinuteID",
+     "type": "int",
+     "bits": 16,
+     "unsigned": true,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "ProcTypeMask",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 2,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "SpellID",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": true,
+     "id": false,
+     "relation": true
+    }
+   ]
+  },
+  "SpellAuraRestrictions": {
+   "hash": "BA978F4E",
+   "fields": [
+    {
+     "name": "ID",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": true,
+     "id": true,
+     "relation": false
+    },
+    {
+     "name": "DifficultyID",
+     "type": "int",
+     "bits": 16,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "CasterAuraState",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "TargetAuraState",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "ExcludeCasterAuraState",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "ExcludeTargetAuraState",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "CasterAuraSpell",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "TargetAuraSpell",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "ExcludeCasterAuraSpell",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "ExcludeTargetAuraSpell",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "CasterAuraType",
+     "type": "int",
+     "bits": 16,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "TargetAuraType",
+     "type": "int",
+     "bits": 16,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "ExcludeCasterAuraType",
+     "type": "int",
+     "bits": 16,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "ExcludeTargetAuraType",
+     "type": "int",
+     "bits": 16,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "SpellID",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": true,
+     "id": false,
+     "relation": true
+    }
+   ]
+  },
+  "SpellCastingRequirements": {
+   "hash": "61025756",
+   "fields": [
+    {
+     "name": "ID",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": true,
+     "id": true,
+     "relation": false
+    },
+    {
+     "name": "SpellID",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "FacingCasterFlags",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "MinFactionID",
+     "type": "int",
+     "bits": 16,
+     "unsigned": true,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "MinReputation",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "RequiredAreasID",
+     "type": "int",
+     "bits": 16,
+     "unsigned": true,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "RequiredAuraVision",
+     "type": "int",
+     "bits": 8,
+     "unsigned": true,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "RequiresSpellFocus",
+     "type": "int",
+     "bits": 16,
+     "unsigned": true,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    }
+   ]
+  },
+  "SpellTargetRestrictions": {
+   "hash": "E064A75C",
+   "fields": [
+    {
+     "name": "ID",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": true,
+     "id": true,
+     "relation": false
+    },
+    {
+     "name": "DifficultyID",
+     "type": "int",
+     "bits": 16,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "ConeDegrees",
+     "type": "float",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "MaxTargets",
+     "type": "int",
+     "bits": 8,
+     "unsigned": true,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "MaxTargetLevel",
+     "type": "int",
+     "bits": 32,
+     "unsigned": true,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "TargetCreatureType",
+     "type": "int",
+     "bits": 16,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "Targets",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "Width",
+     "type": "float",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "SpellID",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": true,
+     "id": false,
+     "relation": true
+    }
+   ]
+  },
+  "SpellInterrupts": {
+   "hash": "668FAE03",
+   "fields": [
+    {
+     "name": "ID",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": true,
+     "id": true,
+     "relation": false
+    },
+    {
+     "name": "DifficultyID",
+     "type": "int",
+     "bits": 16,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "InterruptFlags",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "AuraInterruptFlags",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 2,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "ChannelInterruptFlags",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 2,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "SpellID",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": true,
+     "id": false,
+     "relation": true
+    }
+   ]
+  },
+  "SpellRadius": {
+   "hash": "AB7E4841",
+   "fields": [
+    {
+     "name": "ID",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": true,
+     "id": true,
+     "relation": false
+    },
+    {
+     "name": "Radius",
+     "type": "float",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "RadiusPerLevel",
+     "type": "float",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "RadiusMin",
+     "type": "float",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "RadiusMax",
+     "type": "float",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    }
+   ]
+  },
+  "SpellReagents": {
+   "hash": "AB66C99F",
+   "fields": [
+    {
+     "name": "ID",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": true,
+     "id": true,
+     "relation": false
+    },
+    {
+     "name": "SpellID",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "Reagent",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 8,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "ReagentCount",
+     "type": "int",
+     "bits": 16,
+     "unsigned": false,
+     "count": 8,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "ReagentReCraftCount",
+     "type": "int",
+     "bits": 16,
+     "unsigned": false,
+     "count": 8,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "ReagentSource",
+     "type": "int",
+     "bits": 8,
+     "unsigned": true,
+     "count": 8,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    }
+   ]
+  },
+  "SpellProcsPerMinute": {
+   "hash": "D0768C6C",
+   "fields": [
+    {
+     "name": "ID",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": true,
+     "id": true,
+     "relation": false
+    },
+    {
+     "name": "BaseProcRate",
+     "type": "float",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "Flags",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    }
+   ]
+  },
+  "SpellLearnSpell": {
+   "hash": "DBEDF603",
+   "fields": [
+    {
+     "name": "ID",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": true,
+     "id": true,
+     "relation": false
+    },
+    {
+     "name": "SpellID",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": true
+    },
+    {
+     "name": "LearnSpellID",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "OverridesSpellID",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    }
+   ]
+  },
+  "SpellMechanic": {
+   "hash": "726D2B3E",
+   "fields": [
+    {
+     "name": "ID",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": true,
+     "id": true,
+     "relation": false
+    },
+    {
+     "name": "StateName_lang",
+     "type": "locstring",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    }
+   ]
+  },
+  "SpellDescriptionVariables": {
+   "hash": "3CC89C00",
+   "fields": [
+    {
+     "name": "ID",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": true,
+     "id": true,
+     "relation": false
+    },
+    {
+     "name": "Variables",
+     "type": "string",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    }
+   ]
+  },
+  "SpellXDescriptionVariables": {
+   "hash": "F3D99F2D",
+   "fields": [
+    {
+     "name": "ID",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": true,
+     "id": true,
+     "relation": false
+    },
+    {
+     "name": "SpellID",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "SpellDescriptionVariablesID",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    }
+   ]
+  },
+  "SpellItemEnchantment": {
+   "hash": "E05AC589",
+   "fields": [
+    {
+     "name": "ID",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": true,
+     "id": true,
+     "relation": false
+    },
+    {
+     "name": "Name_lang",
+     "type": "locstring",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "HordeName_lang",
+     "type": "locstring",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "Duration",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "Charges",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "Effect",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 3,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "EffectPointsMin",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 3,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "EffectArg",
+     "type": "int",
+     "bits": 32,
+     "unsigned": true,
+     "count": 3,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "Flags",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "EffectScalingPoints",
+     "type": "float",
+     "bits": 32,
+     "unsigned": false,
+     "count": 3,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "ScalingClass",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "ScalingClassRestricted",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "Condition_ID",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "RequiredSkillID",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "RequiredSkillRank",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "MinLevel",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "MaxLevel",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "IconFileDataID",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "ItemLevelMin",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "ItemLevelMax",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "TransmogUseConditionID",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "TransmogCost",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "ItemSquishEraID",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "ItemVisual",
+     "type": "int",
+     "bits": 16,
+     "unsigned": true,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "ItemLevel",
+     "type": "int",
+     "bits": 16,
+     "unsigned": true,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    }
+   ]
+  },
+  "Talent": {
+   "hash": "F9A4265F",
+   "fields": [
+    {
+     "name": "ID",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": true,
+     "id": true,
+     "relation": false
+    },
+    {
+     "name": "Description_lang",
+     "type": "locstring",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "TierID",
+     "type": "int",
+     "bits": 8,
+     "unsigned": true,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "Flags",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "ColumnIndex",
+     "type": "int",
+     "bits": 8,
+     "unsigned": true,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "TabID",
+     "type": "int",
+     "bits": 16,
+     "unsigned": true,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "ClassID",
+     "type": "int",
+     "bits": 8,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "SpecID",
+     "type": "int",
+     "bits": 16,
+     "unsigned": true,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "SpellID",
+     "type": "int",
+     "bits": 32,
+     "unsigned": true,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "OverridesSpellID",
+     "type": "int",
+     "bits": 32,
+     "unsigned": true,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "RequiredSpellID",
+     "type": "int",
+     "bits": 32,
+     "unsigned": true,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "CategoryMask",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 2,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "SpellRank",
+     "type": "int",
+     "bits": 32,
+     "unsigned": true,
+     "count": 9,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "PrereqTalent",
+     "type": "int",
+     "bits": 32,
+     "unsigned": true,
+     "count": 3,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "PrereqRank",
+     "type": "int",
+     "bits": 8,
+     "unsigned": true,
+     "count": 3,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    }
+   ]
+  },
+  "TalentTab": {
+   "hash": "425D88C8",
+   "fields": [
+    {
+     "name": "ID",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": true,
+     "id": true,
+     "relation": false
+    },
+    {
+     "name": "Name_lang",
+     "type": "locstring",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "BackgroundFile",
+     "type": "string",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "Description_lang",
+     "type": "locstring",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "OrderIndex",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "Field_4_4_0_53627_004",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "ClassMask",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "CategoryEnumID",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "SpellIconID",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "RoleMask",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "MasterySpellID",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 2,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    }
+   ]
+  },
+  "TraitTree": {
+   "hash": "964B11D9",
+   "fields": [
+    {
+     "name": "TitleText_lang",
+     "type": "locstring",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "ID",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": true,
+     "relation": false
+    },
+    {
+     "name": "TraitSystemID",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": true
+    },
+    {
+     "name": "TraitTreeID",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "FirstTraitNodeID",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "PlayerConditionID",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "Flags",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "Field_10_0_0_45697_006",
+     "type": "float",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "Field_10_0_0_45697_007",
+     "type": "float",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "UiTextureKitID",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    }
+   ]
+  },
+  "TraitNode": {
+   "hash": "E1432D63",
+   "fields": [
+    {
+     "name": "ID",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": true,
+     "relation": false
+    },
+    {
+     "name": "TraitTreeID",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": true
+    },
+    {
+     "name": "PosX",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "PosY",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "Type",
+     "type": "int",
+     "bits": 8,
+     "unsigned": true,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "Flags",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "TraitSubTreeID",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    }
+   ]
+  },
+  "TraitNodeEntry": {
+   "hash": "82E8D5D6",
+   "fields": [
+    {
+     "name": "ID",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": true,
+     "relation": false
+    },
+    {
+     "name": "TraitDefinitionID",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "MaxRanks",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "NodeEntryType",
+     "type": "int",
+     "bits": 8,
+     "unsigned": true,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "TraitSubTreeID",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    }
+   ]
+  },
+  "TraitNodeXTraitNodeEntry": {
+   "hash": "A4379E4E",
+   "fields": [
+    {
+     "name": "ID",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": true,
+     "relation": false
+    },
+    {
+     "name": "TraitNodeID",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": true
+    },
+    {
+     "name": "TraitNodeEntryID",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "Index",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    }
+   ]
+  },
+  "TraitDefinition": {
+   "hash": "B292AC80",
+   "fields": [
+    {
+     "name": "OverrideName_lang",
+     "type": "locstring",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "OverrideSubtext_lang",
+     "type": "locstring",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "OverrideDescription_lang",
+     "type": "locstring",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "ID",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": true,
+     "relation": false
+    },
+    {
+     "name": "SpellID",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "OverrideIcon",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "OverridesSpellID",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "VisibleSpellID",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    }
+   ]
+  },
+  "TraitEdge": {
+   "hash": "94D0AF81",
+   "fields": [
+    {
+     "name": "ID",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": true,
+     "relation": false
+    },
+    {
+     "name": "VisualStyle",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "LeftTraitNodeID",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": true
+    },
+    {
+     "name": "RightTraitNodeID",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "Type",
+     "type": "int",
+     "bits": 8,
+     "unsigned": true,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    }
+   ]
+  },
+  "TraitCond": {
+   "hash": "8D6A552D",
+   "fields": [
+    {
+     "name": "ID",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": true,
+     "relation": false
+    },
+    {
+     "name": "CondType",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "TraitTreeID",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": true
+    },
+    {
+     "name": "GrantedRanks",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "QuestID",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "AchievementID",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "SpecSetID",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "TraitNodeGroupID",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "TraitNodeID",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "TraitNodeEntryID",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "TraitCurrencyID",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "SpentAmountRequired",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "Flags",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "RequiredLevel",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "FreeSharedStringID",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "SpendMoreSharedStringID",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "TraitCondAccountElementID",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    }
+   ]
+  },
+  "TraitNodeGroup": {
+   "hash": "601B98C1",
+   "fields": [
+    {
+     "name": "ID",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": true,
+     "relation": false
+    },
+    {
+     "name": "TraitTreeID",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": true
+    },
+    {
+     "name": "Flags",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    }
+   ]
+  },
+  "TraitNodeGroupXTraitNode": {
+   "hash": "1AA6B3DB",
+   "fields": [
+    {
+     "name": "ID",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": true,
+     "relation": false
+    },
+    {
+     "name": "TraitNodeGroupID",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": true
+    },
+    {
+     "name": "TraitNodeID",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "Index",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    }
+   ]
+  },
+  "SkillLineXTraitTree": {
+   "hash": "A6E64E40",
+   "fields": [
+    {
+     "name": "ID",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": true,
+     "id": true,
+     "relation": false
+    },
+    {
+     "name": "SkillLineID",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": true
+    },
+    {
+     "name": "TraitTreeID",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "Variant",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    }
+   ]
+  },
+  "Item": {
+   "hash": "50238EC2",
+   "fields": [
+    {
+     "name": "ID",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": true,
+     "id": true,
+     "relation": false
+    },
+    {
+     "name": "ClassID",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "SubclassID",
+     "type": "int",
+     "bits": 8,
+     "unsigned": true,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "Material",
+     "type": "int",
+     "bits": 8,
+     "unsigned": true,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "InventoryType",
+     "type": "int",
+     "bits": 8,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "SheatheType",
+     "type": "int",
+     "bits": 8,
+     "unsigned": true,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "ItemPetFoodID",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "Sound_override_subclassID",
+     "type": "int",
+     "bits": 8,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "IconFileDataID",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "ItemGroupSoundsID",
+     "type": "int",
+     "bits": 32,
+     "unsigned": true,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "ContentTuningID",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "ModifiedCraftingReagentItemID",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "AmmunitionType",
+     "type": "int",
+     "bits": 8,
+     "unsigned": true,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "CraftingQualityID",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "ItemSquishEraID",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "RecraftReagentCountPercentage",
+     "type": "float",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "OrderSource",
+     "type": "int",
+     "bits": 8,
+     "unsigned": true,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    }
+   ]
+  },
+  "ItemSparse": {
+   "hash": "919BE54E",
+   "fields": [
+    {
+     "name": "ID",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": true,
+     "id": true,
+     "relation": false
+    },
+    {
+     "name": "Description_lang",
+     "type": "locstring",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "Display3_lang",
+     "type": "locstring",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "Display2_lang",
+     "type": "locstring",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "Display1_lang",
+     "type": "locstring",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "Display_lang",
+     "type": "locstring",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "ExpansionID",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "DmgVariance",
+     "type": "float",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "LimitCategory",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "DurationInInventory",
+     "type": "int",
+     "bits": 32,
+     "unsigned": true,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "QualityModifier",
+     "type": "float",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "BagFamily",
+     "type": "int",
+     "bits": 32,
+     "unsigned": true,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "StartQuestID",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "LanguageID",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "ItemRange",
+     "type": "float",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "StatPercentageOfSocket",
+     "type": "float",
+     "bits": 32,
+     "unsigned": false,
+     "count": 10,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "StatPercentEditor",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 10,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "StatModifier_bonusStat",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 10,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "Stackable",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "MaxCount",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "MinReputation",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "RequiredAbility",
+     "type": "int",
+     "bits": 32,
+     "unsigned": true,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "AllowableRace",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 2,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "SellPrice",
+     "type": "int",
+     "bits": 32,
+     "unsigned": true,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "BuyPrice",
+     "type": "int",
+     "bits": 32,
+     "unsigned": true,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "VendorStackCount",
+     "type": "int",
+     "bits": 32,
+     "unsigned": true,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "PriceVariance",
+     "type": "float",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "PriceRandomValue",
+     "type": "float",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "Flags",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 5,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "OppositeFactionItemID",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "ModifiedCraftingReagentItemID",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "ContentTuningID",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "PlayerLevelToItemLevelCurveID",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "ItemLevelOffsetCurveID",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "ItemLevelOffsetItemLevel",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "ItemSquishEraID",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "ItemNameDescriptionID",
+     "type": "int",
+     "bits": 16,
+     "unsigned": true,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "RequiredTransmogHoliday",
+     "type": "int",
+     "bits": 16,
+     "unsigned": true,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "RequiredHoliday",
+     "type": "int",
+     "bits": 16,
+     "unsigned": true,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "Gem_properties",
+     "type": "int",
+     "bits": 16,
+     "unsigned": true,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "Socket_match_enchantment_ID",
+     "type": "int",
+     "bits": 16,
+     "unsigned": true,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "TotemCategoryID",
+     "type": "int",
+     "bits": 16,
+     "unsigned": true,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "InstanceBound",
+     "type": "int",
+     "bits": 16,
+     "unsigned": true,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "ZoneBound",
+     "type": "int",
+     "bits": 16,
+     "unsigned": true,
+     "count": 2,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "ItemSet",
+     "type": "int",
+     "bits": 16,
+     "unsigned": true,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "LockID",
+     "type": "int",
+     "bits": 16,
+     "unsigned": true,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "PageID",
+     "type": "int",
+     "bits": 16,
+     "unsigned": true,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "ItemDelay",
+     "type": "int",
+     "bits": 16,
+     "unsigned": true,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "MinFactionID",
+     "type": "int",
+     "bits": 16,
+     "unsigned": true,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "RequiredSkillRank",
+     "type": "int",
+     "bits": 16,
+     "unsigned": true,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "RequiredSkill",
+     "type": "int",
+     "bits": 16,
+     "unsigned": true,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "ItemLevel",
+     "type": "int",
+     "bits": 16,
+     "unsigned": true,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "AllowableClass",
+     "type": "int",
+     "bits": 16,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "ArtifactID",
+     "type": "int",
+     "bits": 8,
+     "unsigned": true,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "SpellWeight",
+     "type": "int",
+     "bits": 8,
+     "unsigned": true,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "SpellWeightCategory",
+     "type": "int",
+     "bits": 8,
+     "unsigned": true,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "SocketType",
+     "type": "int",
+     "bits": 8,
+     "unsigned": true,
+     "count": 3,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "SheatheType",
+     "type": "int",
+     "bits": 8,
+     "unsigned": true,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "Material",
+     "type": "int",
+     "bits": 8,
+     "unsigned": true,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "PageMaterialID",
+     "type": "int",
+     "bits": 8,
+     "unsigned": true,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "Bonding",
+     "type": "int",
+     "bits": 8,
+     "unsigned": true,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "DamageType",
+     "type": "int",
+     "bits": 8,
+     "unsigned": true,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "ContainerSlots",
+     "type": "int",
+     "bits": 8,
+     "unsigned": true,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "RequiredPVPMedal",
+     "type": "int",
+     "bits": 8,
+     "unsigned": true,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "RequiredPVPRank",
+     "type": "int",
+     "bits": 8,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "RequiredLevel",
+     "type": "int",
+     "bits": 8,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "InventoryType",
+     "type": "int",
+     "bits": 8,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "OverallQualityID",
+     "type": "int",
+     "bits": 8,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "AmmunitionType",
+     "type": "int",
+     "bits": 8,
+     "unsigned": true,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    }
+   ]
+  },
+  "ItemEffect": {
+   "hash": "4002A5B1",
+   "fields": [
+    {
+     "name": "ID",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": true,
+     "id": true,
+     "relation": false
+    },
+    {
+     "name": "LegacySlotIndex",
+     "type": "int",
+     "bits": 8,
+     "unsigned": true,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "TriggerType",
+     "type": "int",
+     "bits": 8,
+     "unsigned": true,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "Charges",
+     "type": "int",
+     "bits": 16,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "CoolDownMSec",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "CategoryCoolDownMSec",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "SpellCategoryID",
+     "type": "int",
+     "bits": 16,
+     "unsigned": true,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "SpellID",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "ChrSpecializationID",
+     "type": "int",
+     "bits": 16,
+     "unsigned": true,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "PlayerConditionID",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    }
+   ]
+  },
+  "ItemXItemEffect": {
+   "hash": "00CB674F",
+   "fields": [
+    {
+     "name": "ID",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": true,
+     "id": true,
+     "relation": false
+    },
+    {
+     "name": "ItemEffectID",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "ItemID",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": true,
+     "id": false,
+     "relation": true
+    }
+   ]
+  },
+  "ItemSet": {
+   "hash": "8E741A98",
+   "fields": [
+    {
+     "name": "ID",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": true,
+     "id": true,
+     "relation": false
+    },
+    {
+     "name": "Name_lang",
+     "type": "locstring",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "SetFlags",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "RequiredSkill",
+     "type": "int",
+     "bits": 32,
+     "unsigned": true,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "RequiredSkillRank",
+     "type": "int",
+     "bits": 16,
+     "unsigned": true,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "ItemID",
+     "type": "int",
+     "bits": 32,
+     "unsigned": true,
+     "count": 17,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    }
+   ]
+  },
+  "ItemSetSpell": {
+   "hash": "8645BB79",
+   "fields": [
+    {
+     "name": "ID",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": true,
+     "id": true,
+     "relation": false
+    },
+    {
+     "name": "ChrSpecID",
+     "type": "int",
+     "bits": 16,
+     "unsigned": true,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "SpellID",
+     "type": "int",
+     "bits": 32,
+     "unsigned": true,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "TraitSubTreeID",
+     "type": "int",
+     "bits": 16,
+     "unsigned": true,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "Threshold",
+     "type": "int",
+     "bits": 8,
+     "unsigned": true,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "ItemSetID",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": true,
+     "id": false,
+     "relation": true
+    }
+   ]
+  },
+  "ItemClass": {
+   "hash": "B977271E",
+   "fields": [
+    {
+     "name": "ID",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": true,
+     "id": true,
+     "relation": false
+    },
+    {
+     "name": "ClassName_lang",
+     "type": "locstring",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "ClassID",
+     "type": "int",
+     "bits": 8,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "PriceModifier",
+     "type": "float",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "Flags",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    }
+   ]
+  },
+  "ItemSubClass": {
+   "hash": "95D8638F",
+   "fields": [
+    {
+     "name": "DisplayName_lang",
+     "type": "locstring",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "VerboseName_lang",
+     "type": "locstring",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "ID",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": true,
+     "relation": false
+    },
+    {
+     "name": "ClassID",
+     "type": "int",
+     "bits": 8,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": true
+    },
+    {
+     "name": "SubClassID",
+     "type": "int",
+     "bits": 8,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "AuctionHouseSortOrder",
+     "type": "int",
+     "bits": 8,
+     "unsigned": true,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "PrerequisiteProficiency",
+     "type": "int",
+     "bits": 8,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "Flags",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "DisplayFlags",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "WeaponSwingSize",
+     "type": "int",
+     "bits": 8,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "PostrequisiteProficiency",
+     "type": "int",
+     "bits": 8,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    }
+   ]
+  },
+  "ItemNameDescription": {
+   "hash": "70C2E7FD",
+   "fields": [
+    {
+     "name": "ID",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": true,
+     "id": true,
+     "relation": false
+    },
+    {
+     "name": "Description_lang",
+     "type": "locstring",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "Color",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    }
+   ]
+  },
+  "ItemBonus": {
+   "hash": "8318900A",
+   "fields": [
+    {
+     "name": "ID",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": true,
+     "id": true,
+     "relation": false
+    },
+    {
+     "name": "Value",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 4,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "ParentItemBonusListID",
+     "type": "int",
+     "bits": 16,
+     "unsigned": true,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": true
+    },
+    {
+     "name": "Type",
+     "type": "int",
+     "bits": 8,
+     "unsigned": true,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "OrderIndex",
+     "type": "int",
+     "bits": 8,
+     "unsigned": true,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    }
+   ]
+  },
+  "DurabilityQuality": {
+   "hash": "F7808C05",
+   "fields": [
+    {
+     "name": "ID",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": true,
+     "id": true,
+     "relation": false
+    },
+    {
+     "name": "Data",
+     "type": "float",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    }
+   ]
+  },
+  "RandPropPoints": {
+   "hash": "5D8CEFA6",
+   "fields": [
+    {
+     "name": "ID",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": true,
+     "id": true,
+     "relation": false
+    },
+    {
+     "name": "DamageReplaceStatF",
+     "type": "float",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "DamageSecondaryF",
+     "type": "float",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "DamageReplaceStat",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "DamageSecondary",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "EpicF",
+     "type": "float",
+     "bits": 32,
+     "unsigned": false,
+     "count": 5,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "SuperiorF",
+     "type": "float",
+     "bits": 32,
+     "unsigned": false,
+     "count": 5,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "GoodF",
+     "type": "float",
+     "bits": 32,
+     "unsigned": false,
+     "count": 5,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "Epic",
+     "type": "int",
+     "bits": 32,
+     "unsigned": true,
+     "count": 5,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "Superior",
+     "type": "int",
+     "bits": 32,
+     "unsigned": true,
+     "count": 5,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "Good",
+     "type": "int",
+     "bits": 32,
+     "unsigned": true,
+     "count": 5,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    }
+   ]
+  },
+  "ItemArmorQuality": {
+   "hash": "B94A5807",
+   "fields": [
+    {
+     "name": "ID",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": true,
+     "id": true,
+     "relation": false
+    },
+    {
+     "name": "Qualitymod",
+     "type": "float",
+     "bits": 32,
+     "unsigned": false,
+     "count": 7,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    }
+   ]
+  },
+  "ItemArmorShield": {
+   "hash": "FFBB8DC2",
+   "fields": [
+    {
+     "name": "ID",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": true,
+     "id": true,
+     "relation": false
+    },
+    {
+     "name": "Quality",
+     "type": "float",
+     "bits": 32,
+     "unsigned": false,
+     "count": 7,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "ItemLevel",
+     "type": "int",
+     "bits": 16,
+     "unsigned": true,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    }
+   ]
+  },
+  "ItemArmorTotal": {
+   "hash": "029D50FE",
+   "fields": [
+    {
+     "name": "ID",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": true,
+     "id": true,
+     "relation": false
+    },
+    {
+     "name": "ItemLevel",
+     "type": "int",
+     "bits": 16,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "Cloth",
+     "type": "float",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "Leather",
+     "type": "float",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "Mail",
+     "type": "float",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "Plate",
+     "type": "float",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    }
+   ]
+  },
+  "ArmorLocation": {
+   "hash": "B1911544",
+   "fields": [
+    {
+     "name": "ID",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": true,
+     "id": true,
+     "relation": false
+    },
+    {
+     "name": "Clothmodifier",
+     "type": "float",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "Leathermodifier",
+     "type": "float",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "Chainmodifier",
+     "type": "float",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "Platemodifier",
+     "type": "float",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "Modifier",
+     "type": "float",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    }
+   ]
+  },
+  "ItemDamageOneHand": {
+   "hash": "E0A6BB08",
+   "fields": [
+    {
+     "name": "ID",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": true,
+     "id": true,
+     "relation": false
+    },
+    {
+     "name": "ItemLevel",
+     "type": "int",
+     "bits": 16,
+     "unsigned": true,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "Quality",
+     "type": "float",
+     "bits": 32,
+     "unsigned": false,
+     "count": 7,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    }
+   ]
+  },
+  "ItemDamageOneHandCaster": {
+   "hash": "F2972767",
+   "fields": [
+    {
+     "name": "ID",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": true,
+     "id": true,
+     "relation": false
+    },
+    {
+     "name": "ItemLevel",
+     "type": "int",
+     "bits": 16,
+     "unsigned": true,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "Quality",
+     "type": "float",
+     "bits": 32,
+     "unsigned": false,
+     "count": 7,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    }
+   ]
+  },
+  "ItemDamageTwoHand": {
+   "hash": "D8C5FD43",
+   "fields": [
+    {
+     "name": "ID",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": true,
+     "id": true,
+     "relation": false
+    },
+    {
+     "name": "ItemLevel",
+     "type": "int",
+     "bits": 16,
+     "unsigned": true,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "Quality",
+     "type": "float",
+     "bits": 32,
+     "unsigned": false,
+     "count": 7,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    }
+   ]
+  },
+  "ItemDamageTwoHandCaster": {
+   "hash": "80A1A0FA",
+   "fields": [
+    {
+     "name": "ID",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": true,
+     "id": true,
+     "relation": false
+    },
+    {
+     "name": "ItemLevel",
+     "type": "int",
+     "bits": 16,
+     "unsigned": true,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "Quality",
+     "type": "float",
+     "bits": 32,
+     "unsigned": false,
+     "count": 7,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    }
+   ]
+  },
+  "ItemDamageAmmo": {
+   "hash": "9790C2EE",
+   "fields": [
+    {
+     "name": "ID",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": true,
+     "id": true,
+     "relation": false
+    },
+    {
+     "name": "ItemLevel",
+     "type": "int",
+     "bits": 16,
+     "unsigned": true,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "Quality",
+     "type": "float",
+     "bits": 32,
+     "unsigned": false,
+     "count": 7,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    }
+   ]
+  },
+  "ItemDamageRanged": {
+   "hash": "30E32F7A",
+   "fields": [
+    {
+     "name": "ID",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": true,
+     "id": true,
+     "relation": false
+    },
+    {
+     "name": "ItemLevel",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "Quality",
+     "type": "float",
+     "bits": 32,
+     "unsigned": false,
+     "count": 7,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    }
+   ]
+  },
+  "ItemDamageThrown": {
+   "hash": "72FD7ADB",
+   "fields": [
+    {
+     "name": "ID",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": true,
+     "id": true,
+     "relation": false
+    },
+    {
+     "name": "ItemLevel",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "Quality",
+     "type": "float",
+     "bits": 32,
+     "unsigned": false,
+     "count": 7,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    }
+   ]
+  },
+  "ItemDamageWand": {
+   "hash": "C2C866AF",
+   "fields": [
+    {
+     "name": "ID",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": true,
+     "id": true,
+     "relation": false
+    },
+    {
+     "name": "ItemLevel",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "Quality",
+     "type": "float",
+     "bits": 32,
+     "unsigned": false,
+     "count": 7,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    }
+   ]
+  },
+  "Curve": {
+   "hash": "4BD9DF7A",
+   "fields": [
+    {
+     "name": "ID",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": true,
+     "relation": false
+    },
+    {
+     "name": "Type",
+     "type": "int",
+     "bits": 8,
+     "unsigned": true,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "Flags",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    }
+   ]
+  },
+  "CurvePoint": {
+   "hash": "700ECA3A",
+   "fields": [
+    {
+     "name": "Pos",
+     "type": "float",
+     "bits": 32,
+     "unsigned": false,
+     "count": 2,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "PosPreSquish",
+     "type": "float",
+     "bits": 32,
+     "unsigned": false,
+     "count": 2,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "ID",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": true,
+     "relation": false
+    },
+    {
+     "name": "CurveID",
+     "type": "int",
+     "bits": 32,
+     "unsigned": true,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": true
+    },
+    {
+     "name": "OrderIndex",
+     "type": "int",
+     "bits": 32,
+     "unsigned": true,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    }
+   ]
+  },
+  "PlayerCondition": {
+   "hash": "B94C2807",
+   "fields": [
+    {
+     "name": "ID",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": true,
+     "id": true,
+     "relation": false
+    },
+    {
+     "name": "Failure_description_lang",
+     "type": "locstring",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "MinLevel",
+     "type": "int",
+     "bits": 16,
+     "unsigned": true,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "MaxLevel",
+     "type": "int",
+     "bits": 16,
+     "unsigned": true,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "ClassMask",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "SkillLogic",
+     "type": "int",
+     "bits": 32,
+     "unsigned": true,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "LanguageID",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "MinLanguage",
+     "type": "int",
+     "bits": 8,
+     "unsigned": true,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "MaxLanguage",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "MaxFactionID",
+     "type": "int",
+     "bits": 16,
+     "unsigned": true,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "MaxReputation",
+     "type": "int",
+     "bits": 8,
+     "unsigned": true,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "ReputationLogic",
+     "type": "int",
+     "bits": 32,
+     "unsigned": true,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "CurrentPvpFaction",
+     "type": "int",
+     "bits": 8,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "PvpMedal",
+     "type": "int",
+     "bits": 8,
+     "unsigned": true,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "PrevQuestLogic",
+     "type": "int",
+     "bits": 32,
+     "unsigned": true,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "CurrQuestLogic",
+     "type": "int",
+     "bits": 32,
+     "unsigned": true,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "CurrentCompletedQuestLogic",
+     "type": "int",
+     "bits": 32,
+     "unsigned": true,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "SpellLogic",
+     "type": "int",
+     "bits": 32,
+     "unsigned": true,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "ItemLogic",
+     "type": "int",
+     "bits": 32,
+     "unsigned": true,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "ItemFlags",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "AuraSpellLogic",
+     "type": "int",
+     "bits": 32,
+     "unsigned": true,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "WorldStateExpressionID",
+     "type": "int",
+     "bits": 16,
+     "unsigned": true,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "WeatherID",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "PartyStatus",
+     "type": "int",
+     "bits": 8,
+     "unsigned": true,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "LifetimeMaxPVPRank",
+     "type": "int",
+     "bits": 8,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "AchievementLogic",
+     "type": "int",
+     "bits": 32,
+     "unsigned": true,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "Gender",
+     "type": "int",
+     "bits": 8,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "NativeGender",
+     "type": "int",
+     "bits": 8,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "AreaLogic",
+     "type": "int",
+     "bits": 32,
+     "unsigned": true,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "LfgLogic",
+     "type": "int",
+     "bits": 32,
+     "unsigned": true,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "CurrencyLogic",
+     "type": "int",
+     "bits": 32,
+     "unsigned": true,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "QuestKillID",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "QuestKillLogic",
+     "type": "int",
+     "bits": 32,
+     "unsigned": true,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "MinExpansionLevel",
+     "type": "int",
+     "bits": 8,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "MaxExpansionLevel",
+     "type": "int",
+     "bits": 8,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "MinAvgItemLevel",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "MaxAvgItemLevel",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "MinAvgEquippedItemLevel",
+     "type": "int",
+     "bits": 16,
+     "unsigned": true,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "MaxAvgEquippedItemLevel",
+     "type": "int",
+     "bits": 16,
+     "unsigned": true,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "PhaseUseFlags",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "PhaseID",
+     "type": "int",
+     "bits": 16,
+     "unsigned": true,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "PhaseGroupID",
+     "type": "int",
+     "bits": 32,
+     "unsigned": true,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "Flags",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "ChrSpecializationIndex",
+     "type": "int",
+     "bits": 8,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "ChrSpecializationRole",
+     "type": "int",
+     "bits": 8,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "ModifierTreeID",
+     "type": "int",
+     "bits": 32,
+     "unsigned": true,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "PowerType",
+     "type": "int",
+     "bits": 8,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "PowerTypeComp",
+     "type": "int",
+     "bits": 8,
+     "unsigned": true,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "PowerTypeValue",
+     "type": "int",
+     "bits": 8,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "MovementFlags",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "WeaponSubclassMask",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "MaxGuildLevel",
+     "type": "int",
+     "bits": 8,
+     "unsigned": true,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "MinGuildLevel",
+     "type": "int",
+     "bits": 8,
+     "unsigned": true,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "MaxExpansionTier",
+     "type": "int",
+     "bits": 8,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "MinExpansionTier",
+     "type": "int",
+     "bits": 8,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "MinPVPRank",
+     "type": "int",
+     "bits": 8,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "MaxPVPRank",
+     "type": "int",
+     "bits": 8,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "ContentTuningID",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "CovenantID",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "TraitNodeEntryLogic",
+     "type": "int",
+     "bits": 32,
+     "unsigned": true,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "SkillID",
+     "type": "int",
+     "bits": 16,
+     "unsigned": true,
+     "count": 4,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "MinSkill",
+     "type": "int",
+     "bits": 16,
+     "unsigned": true,
+     "count": 4,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "MaxSkill",
+     "type": "int",
+     "bits": 16,
+     "unsigned": true,
+     "count": 4,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "MinFactionID",
+     "type": "int",
+     "bits": 32,
+     "unsigned": true,
+     "count": 3,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "MinReputation",
+     "type": "int",
+     "bits": 8,
+     "unsigned": true,
+     "count": 3,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "PrevQuestID",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 4,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "CurrQuestID",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 4,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "CurrentCompletedQuestID",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 4,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "SpellID",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 4,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "ItemID",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 4,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "ItemCount",
+     "type": "int",
+     "bits": 32,
+     "unsigned": true,
+     "count": 4,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "Explored",
+     "type": "int",
+     "bits": 16,
+     "unsigned": true,
+     "count": 2,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "Time",
+     "type": "int",
+     "bits": 32,
+     "unsigned": true,
+     "count": 2,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "AuraSpellID",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 4,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "AuraStacks",
+     "type": "int",
+     "bits": 8,
+     "unsigned": true,
+     "count": 4,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "Achievement",
+     "type": "int",
+     "bits": 32,
+     "unsigned": true,
+     "count": 4,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "AreaID",
+     "type": "int",
+     "bits": 16,
+     "unsigned": true,
+     "count": 4,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "LfgStatus",
+     "type": "int",
+     "bits": 8,
+     "unsigned": true,
+     "count": 4,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "LfgCompare",
+     "type": "int",
+     "bits": 8,
+     "unsigned": true,
+     "count": 4,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "LfgValue",
+     "type": "int",
+     "bits": 32,
+     "unsigned": true,
+     "count": 4,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "CurrencyID",
+     "type": "int",
+     "bits": 32,
+     "unsigned": true,
+     "count": 4,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "CurrencyCount",
+     "type": "int",
+     "bits": 32,
+     "unsigned": true,
+     "count": 4,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "QuestKillMonster",
+     "type": "int",
+     "bits": 32,
+     "unsigned": true,
+     "count": 6,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "RaceMasks",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 2,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "TraitNodeEntryID",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 4,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "TraitNodeEntryMinRank",
+     "type": "int",
+     "bits": 16,
+     "unsigned": true,
+     "count": 4,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "TraitNodeEntryMaxRank",
+     "type": "int",
+     "bits": 16,
+     "unsigned": true,
+     "count": 4,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    }
+   ]
+  },
+  "SpellLabel": {
+   "hash": "30769020",
+   "fields": [
+    {
+     "name": "ID",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": true,
+     "id": true,
+     "relation": false
+    },
+    {
+     "name": "LabelID",
+     "type": "int",
+     "bits": 32,
+     "unsigned": true,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "SpellID",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": true,
+     "id": false,
+     "relation": true
+    }
+   ]
+  },
+  "CreatureFamily": {
+   "hash": "369F469F",
+   "fields": [
+    {
+     "name": "ID",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": true,
+     "id": true,
+     "relation": false
+    },
+    {
+     "name": "Name_lang",
+     "type": "locstring",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "MinScale",
+     "type": "float",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "MinScaleLevel",
+     "type": "int",
+     "bits": 8,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "MaxScale",
+     "type": "float",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "MaxScaleLevel",
+     "type": "int",
+     "bits": 8,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "PetFoodMask",
+     "type": "int",
+     "bits": 16,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "PetTalentType",
+     "type": "int",
+     "bits": 8,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "CategoryEnumID",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "IconFileID",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "SkillLine",
+     "type": "int",
+     "bits": 16,
+     "unsigned": false,
+     "count": 2,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    }
+   ]
+  },
+  "CreatureType": {
+   "hash": "1F80AD3F",
+   "fields": [
+    {
+     "name": "ID",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": true,
+     "id": true,
+     "relation": false
+    },
+    {
+     "name": "Name_lang",
+     "type": "locstring",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "Flags",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    }
+   ]
+  },
+  "ManifestInterfaceData": {
+   "hash": "FEBBA57C",
+   "fields": [
+    {
+     "name": "ID",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": true,
+     "id": true,
+     "relation": false
+    },
+    {
+     "name": "FilePath",
+     "type": "string",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "FileName",
+     "type": "string",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    }
+   ]
+  }
+ }
+}

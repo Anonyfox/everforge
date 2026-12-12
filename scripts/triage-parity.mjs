@@ -10,7 +10,7 @@
 //   everforge-read  Neither build's raw value matches everforge: everforge reads it wrong.
 //   other           Could not be decided mechanically (text, missing spells, composite fields).
 // Writes curation/review/<owner>.diffs.json, the input for the review workers.
-import { readFileSync, writeFileSync, mkdirSync, readdirSync, statSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdirSync, readdirSync, statSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { gunzipSync } from 'node:zlib';
 
@@ -31,9 +31,25 @@ const parseCsv = (text) => {
   const [h, ...rest] = rows;
   return rest.map((r) => Object.fromEntries(h.map((k, i) => [k, r[i] ?? ''])));
 };
-const load = (build, t) => parseCsv(gunzipSync(readFileSync(build === 'new'
-  ? `inputs/wowf-1.60.1.71346/${t}.csv.gz`
-  : `.cache/reference/wowf-1.60.1.${build}/${t}.csv.gz`)).toString('utf8'));
+// Build 71346 is read with the client's hotfixes applied, as the generator does (D15).
+const withHotfixes = (rows, t) => {
+  const path = `inputs/wowf-1.60.1.71346/hotfixes/${t}.csv.gz`;
+  if (!existsSync(path)) return rows;
+  const byId = new Map(rows.map((r) => [r.ID, r]));
+  for (const h of parseCsv(gunzipSync(readFileSync(path)).toString('utf8'))) {
+    if (h.HotfixStatus === '2') byId.delete(h.ID);
+    else if (h.HotfixStatus === '1') {
+      const base = byId.get(h.ID) ?? {};
+      const merged = { ...base };
+      for (const k of Object.keys(h)) if (!k.endsWith('_lang') && !k.startsWith('_') && !k.startsWith('Hotfix')) merged[k] = h[k];
+      byId.set(h.ID, merged);
+    }
+  }
+  return [...byId.values()];
+};
+const load = (build, t) => build === 'new'
+  ? withHotfixes(parseCsv(gunzipSync(readFileSync(`inputs/wowf-1.60.1.71346/${t}.csv.gz`)).toString('utf8')), t)
+  : parseCsv(gunzipSync(readFileSync(`.cache/reference/wowf-1.60.1.${build}/${t}.csv.gz`)).toString('utf8'));
 
 // Each Rust ability file names the client build it was taken from ("Exact client build
 // 1.60.1.70291"); compare against that build, not a single one.

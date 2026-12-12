@@ -20,3 +20,32 @@ let slug_overrides ctx =
   |> List.map (function
     | _, generated :: slug :: _ -> (generated, slug)
     | where, _ -> failwith (where ^ ": expected generated_path, slug, note"))
+
+type availability = { spell : int; status : string; date : string; source : string; note : string }
+
+(* curation/availability.tsv: per-spell evidence that a player can (or cannot) learn it. *)
+let availability ctx =
+  rows ctx "availability.tsv"
+  |> List.map (function
+    | where, spell :: status :: date :: source :: rest ->
+        let spell =
+          match int_of_string_opt spell with
+          | Some n -> n
+          | None -> failwith (where ^ ": spell must be a client spell ID")
+        in
+        if not (List.mem status [ "verified"; "unverified"; "quarantined"; "removed" ]) then
+          failwith (where ^ ": status must be verified, unverified, quarantined or removed");
+        { spell; status; date; source; note = String.concat " " rest }
+    | where, _ -> failwith (where ^ ": expected spell, status, date, source, note"))
+
+let removed ctx =
+  let h = Hashtbl.create 64 in
+  List.iter (fun a -> if a.status = "removed" then Hashtbl.replace h a.spell ()) (availability ctx);
+  h
+
+let availability_module ctx b =
+  Printf.bprintf b "let all : (int * string * string * string * string) list = [\n";
+  List.iter
+    (fun a -> Printf.bprintf b "  (%d, %S, %S, %S, %S);\n" a.spell a.status a.date a.source a.note)
+    (availability ctx);
+  Printf.bprintf b "]\n"

@@ -79,7 +79,11 @@ anything outside the two output files.** Other workers run at the same time.
    `client-change` group (e.g. "Lightning Bolt ranks rebalanced"), cite the note that announced it
    if one exists. Flag any note that announces a value the client does **not** have: that is a
    server-side change everforge needs as a patch line.
-4. **Patch lines.** When the live game differs from build 71346 with evidence, write lines in the
+4. **Patch lines.** First check the client's hotfixes: `inputs/wowf-1.60.1.71346/hotfixes/<Table>.csv.gz`
+   holds every row Blizzard hotfixed after the build (decoded from the installed client's
+   cache, same columns as the base table plus `HotfixStatus`, 1 = valid, 2 = removed). everforge
+   already applies them, so a note whose values are in that file needs no patch line; say
+   `client-change (hotfix)` and cite the row. When the live game differs from build 71346 with evidence, write lines in the
    format of `curation/README.md` (section patches/) into `curation/review/<class>.patches.tsv`.
    Never invent values; every line carries its source. **Build 71346 is newer than any preview or
    beta note.** A note that predates it never overrides the client: Blizzard often changes values

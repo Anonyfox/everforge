@@ -289,6 +289,7 @@ let generate ctx b =
       Hashtbl.replace siblings bk (1 + Option.value ~default:0 (Hashtbl.find_opt siblings bk)))
     families;
   let overrides = Curation.slug_overrides ctx in
+  let removed = Curation.removed ctx in
   (* --- 4. emit ------------------------------------------------------------------------- *)
   let scope_slugs = Hashtbl.create 4096 in
   let conflicts = ref 0 in
@@ -297,9 +298,12 @@ let generate ctx b =
   List.iter
     (fun k ->
       let members = List.rev (Hashtbl.find families k) in
+      if List.for_all (fun r -> Hashtbl.mem removed r.spell) members then () else
       let members =
         match List.filter (fun r -> r.acquire <> 3) members with [] -> members | l -> l
       in
+      (* Ranks the availability ledger marks removed (curation/availability.tsv) are dropped. *)
+      let members = List.filter (fun r -> not (Hashtbl.mem removed r.spell)) members in
       let by_spell = Hashtbl.create 16 in
       List.iter
         (fun r ->

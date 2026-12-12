@@ -53,7 +53,7 @@ to its own site built on everforge (decision O5).
 
 Listed in order of precedence. Every value in the library is traceable to one of them.
 
-1. **The pinned client build.**
+1. **The pinned client build plus its hotfixes** (D15).
    - Product `wowf`, version `1.60.1.71346`, enUS. The library is English only (O4). This is exactly the installed client (`/Applications/World of Warcraft/_forever_/.build.info`).
    - Tables come from wago.tools' DB2 CSV exports for that build. The response's attachment filename proves the build. They are snapshotted in `inputs/` with SHA-256 hashes.
    - 81 tables, about 4.5 MB gzipped.
@@ -167,6 +167,17 @@ lib/curated (hand-written, with provenance) ─┐
   `NOTICE.md` credits Blizzard, disclaims affiliation and links to the game; the code is MIT.
   Both npm names were free on 2026-12-12.
 - **D14: English only.** No locale tables, no locale parameter.
+- **D15: the installed client's hotfixes are data (2026-12-12).** Blizzard changes live values
+  between client builds by pushing hotfix records; the client keeps them in
+  `Cache/ADB/<locale>/DBCache.bin` (114,448 entries on 2026-12-12). `ingest/hotfixes.mjs` decodes
+  it with WoWDBDefs layouts pinned in `ingest/layouts.json` into
+  `inputs/<build>/hotfixes/<Table>.csv.gz` (committed, hashed). The generator overlays them:
+  numeric and non-localized columns replace the base row, status 2 removes it, localized text
+  stays English (the cache is deDE). Verified against Blizzard's 2026-12-08 and 2026-12-11 notes:
+  Health Funnel, Healthstone and Drain Life values in the cache equal the announced changes
+  exactly (Health Funnel rank 7 is 191.25, not a rounded guess). So D11 patch lines are only for
+  what no client data carries (server-side mechanics, values never hotfixed); a patch line for a
+  value the hotfix cache has is rejected.
 
 ### 4.5 Measured facts
 

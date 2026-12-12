@@ -13,8 +13,18 @@ type status =
   | Quarantined of evidence  (** Excluded until a learning path is shown. *)
   | Removed of evidence  (** Confirmed absent; kept only as a tombstone. *)
 
-let ledger : (int * status) list = []
-(* PLAN rung 2.6: generated from curated/availability.tsv. *)
+(* Generated from curation/availability.tsv. *)
+let ledger : (int * status) list =
+  List.map
+    (fun (spell, status, date, source, note) ->
+      let ev = { date; source = Basics.Provenance.Measured { date; note = source }; note } in
+      ( spell,
+        match status with
+        | "verified" -> Verified ev
+        | "quarantined" -> Quarantined ev
+        | "removed" -> Removed ev
+        | _ -> Unverified ))
+    Data.Availability_data.all
 
 let status (first_rank : Basics.Id.Spell.t) =
   match List.assoc_opt (Basics.Id.Spell.to_int first_rank) ledger with
