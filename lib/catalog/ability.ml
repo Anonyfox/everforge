@@ -9,7 +9,7 @@ type owner = Schema.ability_owner =
   | Class_utility of { class_ : Id.Class.t; skill_line : Id.Skill_line.t }
   | Racial of { skill_line : Id.Skill_line.t }
   | Hunter_pet of Id.Creature_family.t list
-  | Demon of Id.Creature_family.t
+  | Demon of Id.Skill_line.t  (** The demon's skill line; see [Demon]. *)
   | General of Id.Skill_line.t
 
 type rank = Schema.ability_rank = {
@@ -86,7 +86,8 @@ let of_race r =
 let skill_line_of = function
   | Class_tab { skill_line; _ } | Class_utility { skill_line; _ } -> Some skill_line
   | Racial { skill_line } | General skill_line -> Some skill_line
-  | Hunter_pet _ | Demon _ -> None
+  | Demon l -> Some l
+  | Hunter_pet _ -> None
 
 let of_skill_line l =
   List.filter
@@ -102,7 +103,10 @@ let pet_abilities f =
       match a.family.owner with
       | Hunter_pet [] -> true
       | Hunter_pet fs -> List.exists (Id.Creature_family.equal f) fs
-      | Demon f' -> Id.Creature_family.equal f f'
+      | Demon line -> (
+          match Creature_family.find f with
+          | Some fam -> List.exists (Id.Skill_line.equal line) fam.skill_lines
+          | None -> false)
       | _ -> false)
     all
 

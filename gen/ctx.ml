@@ -22,11 +22,39 @@ let i32 n = Int32.to_int (Int32.of_int n)
 
 type ctx = { dir : string; tables : (string, Table.t) Hashtbl.t }
 
+(* English text the client does not provide: rows that exist only through hotfixes carry the
+   client's locale (deDE), so their *_lang columns are empty. curation/text.tsv fills them:
+   table, ID, column, English text, source. A line whose cell already has text is an error, so
+   stale lines surface when an export starts carrying the row. *)
+let text_overrides dir =
+  let path = Filename.concat (Filename.dirname (Filename.dirname dir)) "curation/text.tsv" in
+  if not (Sys.file_exists path) then []
+  else
+    In_channel.with_open_text path In_channel.input_lines
+    |> List.mapi (fun i l -> (i + 1, l))
+    |> List.filter (fun (i, l) -> i > 1 && l <> "" && l.[0] <> '#')
+    |> List.map (fun (i, l) ->
+        match String.split_on_char '\t' l with
+        | t :: id :: col :: text :: _ -> (t, int_of_string id, col, text, i)
+        | _ -> failwith (sprintf "curation/text.tsv:%d: expected table, id, column, text, source" i))
+
 let table ctx name =
   match Hashtbl.find_opt ctx.tables name with
   | Some t -> t
   | None ->
       let t = Table.load ~dir:ctx.dir name in
+      List.iter
+        (fun (tn, id, col, text, line) ->
+          if String.equal tn name then begin
+            let ci = Table.col t col and ii = Table.col t "ID" in
+            match Array.find_opt (fun r -> int_of_string r.(ii) = id) t.rows with
+            | None -> failwith (sprintf "curation/text.tsv:%d: %s has no row %d" line name id)
+            | Some r ->
+                if r.(ci) <> "" then
+                  failwith (sprintf "curation/text.tsv:%d: %s %d %s already has text %S; delete the line" line name id col r.(ci));
+                r.(ci) <- text
+          end)
+        (text_overrides ctx.dir);
       Hashtbl.replace ctx.tables name t;
       t
 

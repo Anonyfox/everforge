@@ -62,6 +62,8 @@ SkillLineXTraitTree
 # Items
 Item
 ItemSparse
+ItemModifiedAppearance
+ItemAppearance
 ItemEffect
 ItemXItemEffect
 ItemSet

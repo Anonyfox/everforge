@@ -557,11 +557,56 @@ let rendered = ref None
 let closure_memo = ref None
 
 (* The spell closure, computed once per generator run. *)
+(* Enchantments the closure's spells apply (SPELL_EFFECT_ENCHANT_ITEM 53, _TEMPORARY 54,
+   _PRISMATIC 156; the misc value is the enchantment) plus the scoped ones. *)
+let enchants_of ctx ids =
+  let tb = load ctx in
+  let et, _ = tb.effects in
+  let found = Hashtbl.create 256 in
+  List.iter
+    (fun id ->
+      List.iter
+        (fun r ->
+          if List.mem (Table.int et "Effect" r) [ 53; 54; 156 ] then
+            let e = Table.int et "EffectMiscValue_0" r in
+            if e > 0 then Hashtbl.replace found e ())
+        (all_rows tb.effects id))
+    ids;
+  let _, _, scoped, _ = Scope.load ctx in
+  List.iter (fun e -> Hashtbl.replace found e ()) scoped;
+  Hashtbl.fold (fun k () acc -> k :: acc) found [] |> List.sort compare
+
+(* Spells an enchantment casts: proc (1), equip (3) and use (7) effects name a spell. *)
+let enchant_spells ctx enchants =
+  let t = table ctx "SpellItemEnchantment" in
+  let idx = Table.index t "ID" in
+  List.concat_map
+    (fun e ->
+      match Hashtbl.find_opt idx e with
+      | None -> []
+      | Some r ->
+          List.filter_map
+            (fun i ->
+              let kind = Table.int t (sprintf "Effect_%d" i) r in
+              let arg = Table.int t (sprintf "EffectArg_%d" i) r in
+              if List.mem kind [ 1; 3; 7 ] && arg > 0 then Some arg else None)
+            [ 0; 1; 2 ])
+    enchants
+
+(* The closure: player roots plus the scope's spells, then the spells of every enchantment the
+   closure applies, until nothing new appears. *)
 let closure_ids ctx =
   match !closure_memo with
   | Some ids -> ids
   | None ->
-      let ids = closure ctx (load ctx) [] in
+      let tb = load ctx in
+      let rec fix extra =
+        let ids = closure ctx tb extra in
+        let more = enchant_spells ctx (enchants_of ctx ids) in
+        let extra' = List.sort_uniq compare (extra @ more) in
+        if List.length extra' = List.length extra then ids else fix extra'
+      in
+      let ids = fix (List.sort_uniq compare (Scope.spell_roots ctx)) in
       closure_memo := Some ids;
       ids
 

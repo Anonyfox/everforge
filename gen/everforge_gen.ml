@@ -177,6 +177,12 @@ let generators =
     ("abilities_data", Abilities.generate);
     ("talents_data", Talents.generate);
     ("availability_data", Curation.availability_module);
+    ("items_data", Items.items);
+    ("enchants_data", Items.enchants);
+    ("creature_families_data", Items.creature_families);
+    ("item_tables_data", Items.item_tables);
+    ("demons_data", Items.demons);
+    ("legacy_data", Talents.legacy);
   ]
   @ Spells.generators
 

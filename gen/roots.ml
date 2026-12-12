@@ -33,5 +33,26 @@ let talent_tab_lines =
 let excluded_lines = [ 778 (* Companions *); 183 (* GENERIC (DND) *) ]
 
 (* Warlock demon families (CreatureFamily.ID); every other pet family with a "Pet - " line is a
-   Hunter pet. The Infernal and Doomguard lines have no Hunter use. *)
+   Hunter pet. *)
 let demon_families = [ 15; 16; 17; 19; 23; 302; 310 ]
+
+(* Warlock demons: slug, name, the demon's "Pet - " skill line, its creature family if the
+   client has one, and how the Warlock summons it: (player spell, spell whose SUMMON effect
+   creates the demon). The two differ when a game object or a server script stands between them:
+   Ritual of Doom (18540) places a portal whose spell 18541 summons, and Curse of Doom (603,
+   renamed Bane of Doom) ends in 18662. Demons are not creature families: the Infernal has none,
+   and the Sayaad line (205) serves the Succubus (17) and the Incubus (302). Evidence:
+   anonyfox.com warlock/model.rs (WARLOCK_PETS, source effect 696031 for Ritual of Doom) and the
+   SpellEffect rows of build 1.60.1.71346. The Felguard is the rune demon the client carries. *)
+let demons =
+  [
+    ("imp", "Imp", 188, Some 23, [ (688, 688) ]);
+    ("voidwalker", "Voidwalker", 204, Some 16, [ (697, 697) ]);
+    ("sayaad", "Sayaad", 205, Some 17, [ (712, 712); (713, 713) ]);
+    ("felhunter", "Felhunter", 189, Some 15, [ (691, 691) ]);
+    ("infernal", "Infernal", 206, None, [ (1122, 1122) ]);
+    ("doomguard", "Doomguard", 207, Some 19, [ (18540, 18541); (603, 18662) ]);
+    ("felguard", "Felguard", 2887, Some 310, [ (427733, 427733) ]);
+  ]
+
+let demon_lines = List.map (fun (_, _, l, _, _) -> l) demons

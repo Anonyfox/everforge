@@ -45,11 +45,18 @@
   skill_line_abilities_data.ml
   abilities_data.ml
   talents_data.ml
-  availability_data.ml)
+  availability_data.ml
+  items_data.ml
+  enchants_data.ml
+  creature_families_data.ml
+  item_tables_data.ml
+  demons_data.ml
+  legacy_data.ml)
  (deps
   (glob_files %{project_root}/inputs/wowf-1.60.1.71346/*)
   (glob_files %{project_root}/inputs/wowf-1.60.1.71346/hotfixes/*)
-  (glob_files %{project_root}/curation/*.tsv))
+  (glob_files %{project_root}/curation/*.tsv)
+  (glob_files %{project_root}/curation/scope/*.tsv))
  (action
   (run
    %{exe:../gen/everforge_gen.exe}

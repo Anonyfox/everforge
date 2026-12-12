@@ -67,3 +67,19 @@ item:19019	delay_ms	1900	1900	unchanged speed, listed for the note
 - **`was`** (optional): the client value the override was written against. When a new client
   build changes that value, `npm run patches:check` says so, and it lists every override the
   client now carries itself, so it can be deleted.
+
+## text.tsv
+
+English text the client does not provide. Rows that exist only through the client's hotfixes
+(D15) carry the client's locale (German on the owner's machine), and wago.tools has no export
+of them (they are encrypted in the build), so their `*_lang` columns are empty. One line fills
+one cell:
+
+```
+table	id	column	text	source
+ItemSparse	280931	Display_lang	Justice Gloves	https://www.60.tools/items/280931-justice-gloves
+```
+
+The generator fails when a line targets a missing row, or a cell that already has text (an export
+started carrying it: delete the line). Every scoped item must end up with an English name;
+`test/catalog_test.ml` checks it.

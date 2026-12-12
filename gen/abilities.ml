@@ -121,11 +121,7 @@ let generate ctx b =
     let n = line_name_of l in
     (String.length n > 6 && String.sub n 0 6 = "Pet - ") || l = 270 (* Pet - Generic *)
   in
-  let is_demon_line l =
-    List.exists
-      (fun f -> List.mem f Roots.demon_families)
-      (Option.value ~default:[] (Hashtbl.find_opt line_family l))
-  in
+  let is_demon_line l = List.mem l Roots.demon_lines in
   let names = Table.index (table ctx "SpellName") "ID" in
   let texts = Table.index (table ctx "Spell") "ID" in
   let name_of s =
@@ -382,9 +378,7 @@ let generate ctx b =
           ( sprintf "Hunter_pet %s" (Emit.list (sprintf "Id.Creature_family.Creature_family %d") fams),
             "hunter/pets" )
         else if String.length k > 6 && String.sub k 0 6 = "demon:" then
-          match Hashtbl.find_opt line_family first.line with
-          | Some (f :: _) -> (sprintf "Demon (Id.Creature_family.Creature_family %d)" f, "warlock/pets")
-          | _ -> failwith ("no family for " ^ k)
+          (sprintf "Demon (Id.Skill_line.Skill_line %d)" first.line, "warlock/pets")
         else
           let line = first.line in
           match (List.assoc_opt line Roots.talent_tab_lines, first.class_) with

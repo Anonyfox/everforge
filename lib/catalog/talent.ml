@@ -54,9 +54,7 @@ let points_required (n : node) = 5 * n.row
 let first_level = 10
 let point_cap = 51
 
-(* Legacy "Talented" ranks 1 to 5 move the first point to levels 9 to 5 (anonyfox.com
-   legacy.rs, trait definitions 141615 and 142131-142134, build 1.60.1.70338). *)
-let talented_first_level = [| 10; 9; 8; 7; 6; 5 |]
+let talented_first_level = Curated.Legacy.talented_first_level
 
 let points_at_level ?(talented = 0) level =
   if level < 1 || level > 60 || talented < 0 || talented > 5 then 0

@@ -1,0 +1,55 @@
+[
+ {
+  "id": 13503,
+  "slug": "alchemists-stone",
+  "field": "name",
+  "rust": "Alchemists' Stone",
+  "everforge": "Alchemist's Stone"
+ },
+ {
+  "id": 249871,
+  "slug": "venomous-smoothie",
+  "field": "use_cooldown_ms",
+  "rust": 0,
+  "everforge": 1000
+ },
+ {
+  "id": 249875,
+  "slug": "spicy-smoothie",
+  "field": "use_cooldown_ms",
+  "rust": 0,
+  "everforge": 1000
+ },
+ {
+  "id": 249876,
+  "slug": "wicked-smoothie",
+  "field": "use_cooldown_ms",
+  "rust": 0,
+  "everforge": 1000
+ },
+ {
+  "id": 263411,
+  "slug": "idol-of-shifting-tides",
+  "field": "required_level",
+  "rust": 16,
+  "everforge": 0
+ },
+ {
+  "id": 272427,
+  "slug": "howling-idol",
+  "field": "icon",
+  "rust": 454045,
+  "everforge": 134912
+ },
+ {
+  "pet": "fox",
+  "field": "skill_lines",
+  "rust": [
+   3016
+  ],
+  "everforge": [
+   3016,
+   270
+  ]
+ }
+]

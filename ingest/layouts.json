@@ -6153,6 +6153,146 @@
     }
    ]
   },
+  "ItemModifiedAppearance": {
+   "hash": "E491AC55",
+   "fields": [
+    {
+     "name": "ID",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": true,
+     "relation": false
+    },
+    {
+     "name": "ItemID",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": true
+    },
+    {
+     "name": "ItemAppearanceModifierID",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "ItemAppearanceID",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "OrderIndex",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "TransmogSourceTypeEnum",
+     "type": "int",
+     "bits": 8,
+     "unsigned": true,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "Flags",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    }
+   ]
+  },
+  "ItemAppearance": {
+   "hash": "42261B89",
+   "fields": [
+    {
+     "name": "ID",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": true,
+     "id": true,
+     "relation": false
+    },
+    {
+     "name": "DisplayType",
+     "type": "int",
+     "bits": 8,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "ItemDisplayInfoID",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "DefaultIconFileDataID",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "UiOrder",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "TransmogPlayerConditionID",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    }
+   ]
+  },
   "ItemEffect": {
    "hash": "4002A5B1",
    "fields": [

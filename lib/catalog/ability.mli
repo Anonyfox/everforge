@@ -23,7 +23,7 @@ type owner = Schema.ability_owner =
       (** Racial traits; [family.races] says whose. *)
   | Hunter_pet of Id.Creature_family.t list
       (** Taught to these Hunter pet families; empty for every family. *)
-  | Demon of Id.Creature_family.t
+  | Demon of Id.Skill_line.t  (** The demon's skill line; see [Demon]. *)
   | General of Id.Skill_line.t
       (** Weapon, armor, language, riding and other shared lines. *)
 

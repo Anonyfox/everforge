@@ -256,7 +256,7 @@ type ability_owner =
       (** Racial traits; [ability.races] says whose. *)
   | Hunter_pet of Id.Creature_family.t list
       (** Taught to these Hunter pet families; empty for every family. *)
-  | Demon of Id.Creature_family.t
+  | Demon of Id.Skill_line.t  (** The demon's "Pet - " line; see [Demon]. *)
   | General of Id.Skill_line.t
       (** Weapon, armor, language, riding and other shared lines. *)
 
@@ -335,6 +335,26 @@ type talent_tree = {
       (** [TalentTab.ID], its skill line, its name; in client order. *)
 }
 
+(** {1 Legacy perks} *)
+
+(** A Forever Legacy perk: a node of the account-wide Legacy trait trees
+    (TraitSystem 45: professions, adventure, utility). *)
+type legacy_perk = {
+  node : Id.Talent_node.t;  (** [TraitNode.ID]. *)
+  tree : Id.Talent_tree.t;
+  slug : string;
+  name : string;
+  spell : Id.Spell.t;
+  icon : icon;
+  max_ranks : int;
+      (** The entry's maximum, or the number of entries when each rank is its own
+          entry (Talented: five definitions, one rank each). *)
+  definitions : int list;  (** [TraitDefinition.ID]s, in entry order. *)
+  requires : Id.Talent_node.t list;  (** Incoming [TraitEdge] parents. *)
+  x : int;
+  y : int;
+}
+
 (** {1 Items} *)
 
 type item_effect = {
@@ -350,6 +370,10 @@ type item_effect = {
 
 type item = {
   id : Id.Item.t;
+  slug : string;  (** From [curation/scope/items.tsv]; stable once published. *)
+  group : string;
+      (** The scope's listing group: [weapon], [armor], [relic], [potion],
+          [elixir], [reagent], ... *)
   name : string;
   description : string;
   icon : icon;
@@ -361,8 +385,8 @@ type item = {
   inventory_type : int;
   material : int;
   bonding : int;
-  allowable_class : int;
-  allowable_race : int;
+  allowable_class : int;  (** Class bit mask; -1 or 0 for every class. *)
+  allowable_races : Id.Race.t list;  (** Empty for every race. *)
   stat_alloc : (Stat.item * int) list;
       (** [StatModifier_bonusStat_N] with [StatPercentEditor_N]: budget shares,
           not values. [Rules.Item_scaling] turns them into stat values. *)
@@ -376,20 +400,58 @@ type item = {
   max_stack : int;
   sell_price : int;
   flags : int array;
+  pet_food : int;  (** [Item.ItemPetFoodID]: which pet diets accept it, 0 none. *)
 }
 
 type item_set = {
   id : Id.Item_set.t;
+  slug : string;
   name : string;
   items : Id.Item.t list;
   bonuses : (int * Id.Spell.t) list;  (** Pieces required, granted spell. *)
 }
 
+(** One effect of an enchantment: [kind] is [SpellItemEnchantment.Effect_N]
+    (1 proc spell, 2 damage, 3 equip spell, 4 resistance, 5 stat, 6 totem,
+    7 use spell, 8 prismatic socket); [arg] is the spell, school or stat code. *)
+type enchant_effect = { kind : int; points : int; arg : int }
+
 type enchant = {
   id : Id.Enchant.t;
   name : string;
-  effects : (int * int * int) list;  (** Effect type, points, argument. *)
+  effects : enchant_effect list;
   charges : int;
   duration_s : int;
+  min_level : int;
+  required_skill : int * int;
   icon : icon option;
+}
+
+(** {1 Pets} *)
+
+(** A creature family: Hunter pets and Warlock demons. *)
+type creature_family = {
+  id : Id.Creature_family.t;
+  slug : string;
+  name : string;
+  icon : icon;
+  skill_lines : Id.Skill_line.t list;  (** The family's own line, then shared ones. *)
+  diet_mask : int;
+      (** [CreatureFamily.PetFoodMask]: bit (food - 1) for 1 meat, 2 fish, 3
+          cheese, 4 bread, 5 fungus, 6 fruit, 7 raw meat, 8 raw fish. *)
+  pet_talent_type : int;
+  demon : bool;  (** A Warlock demon family (curated in gen/roots.ml). *)
+}
+
+(** A Warlock demon: what the Warlock summons, with the skill line its abilities
+    come from. Not a creature family: the Infernal has none and the Sayaad
+    line serves the Succubus and the Incubus. *)
+type demon = {
+  slug : string;
+  name : string;
+  skill_line : Id.Skill_line.t;
+  family : Id.Creature_family.t option;
+  summons : (Id.Spell.t * int) list;
+      (** Summon spells and the creature each creates ([SPELL_EFFECT_SUMMON]
+          misc value). *)
 }

@@ -321,3 +321,69 @@ let generate ctx b =
     (List.sort compare tree_class);
   bprintf b "]\n";
   eprintf "talents: %d nodes in %d trees\n%!" (List.length nodes) (List.length tree_class)
+
+(* Legacy perks: nodes of the trait trees of TraitSystem 45. Nodes whose spell is the client's
+   placeholder "Unknown" (1317256, two per tree) are left out. *)
+let legacy ctx b =
+  let tt = table ctx "TraitTree" in
+  let trees =
+    Array.to_list tt.rows
+    |> List.filter (fun r -> Table.int tt "TraitSystemID" r = 45)
+    |> List.map (fun r -> Table.int tt "ID" r)
+  in
+  let tn = table ctx "TraitNode" and xe = table ctx "TraitNodeXTraitNodeEntry" in
+  let et = table ctx "TraitNodeEntry" and dt = table ctx "TraitDefinition" in
+  let entries = Table.index et "ID" and defs = Table.index dt "ID" in
+  let node_entries = Table.group xe "TraitNodeID" in
+  let names = Table.index (table ctx "SpellName") "ID" in
+  let spell_name s =
+    match Hashtbl.find_opt names s with Some r -> Table.str (table ctx "SpellName") "Name_lang" r | None -> ""
+  in
+  let misc = Spells.by_spell ctx "SpellMisc" in
+  let spell_icon s =
+    match Spells.one misc s with Some r -> Table.int (fst misc) "SpellIconFileDataID" r | None -> 0
+  in
+  let te = table ctx "TraitEdge" in
+  let incoming = Table.group te "RightTraitNodeID" in
+  let placeholder = 1317256 in
+  bprintf b "let perks : Schema.legacy_perk array = [|\n";
+  let n = ref 0 in
+  Array.iter
+    (fun r ->
+      let tree = Table.int tn "TraitTreeID" r and id = Table.int tn "ID" r in
+      if List.mem tree trees then
+        let xs =
+          Option.value ~default:[] (Hashtbl.find_opt node_entries id)
+          |> List.sort (fun a c -> compare (Table.int xe "_Index" a) (Table.int xe "_Index" c))
+          |> List.filter_map (fun x -> Hashtbl.find_opt entries (Table.int xe "TraitNodeEntryID" x))
+        in
+        let ds = List.filter_map (fun e -> Hashtbl.find_opt defs (Table.int et "TraitDefinitionID" e)) xs in
+        match ds with
+        | [] -> ()
+        | d :: _ ->
+            let spell = Table.int dt "SpellID" d in
+            if spell <> placeholder then begin
+              incr n;
+              let name = match Table.str dt "OverrideName_lang" d with "" -> spell_name spell | x -> x in
+              let max_ranks =
+                if List.length xs > 1 then List.length xs else Table.int et "MaxRanks" (List.hd xs)
+              in
+              let requires =
+                Option.value ~default:[] (Hashtbl.find_opt incoming id)
+                |> List.map (fun e -> Table.int te "LeftTraitNodeID" e)
+                |> List.sort_uniq compare
+              in
+              bprintf b
+                "  { node = Id.Talent_node.Talent_node %d; tree = Id.Talent_tree.Talent_tree %d; slug = %S; \
+                 name = %S; spell = Id.Spell.Spell %d; icon = %s; max_ranks = %d; definitions = %s; \
+                 requires = %s; x = %d; y = %d };\n"
+                id tree (rust_slug name) name spell
+                (icon ctx (match Table.int dt "OverrideIcon" d with 0 -> spell_icon spell | i -> i))
+                max_ranks
+                (Emit.list string_of_int (List.map (fun d -> Table.int dt "ID" d) ds))
+                (Emit.list (sprintf "Id.Talent_node.Talent_node %d") requires)
+                (Table.int tn "PosX" r) (Table.int tn "PosY" r)
+            end)
+    tn.rows;
+  bprintf b "|]\n";
+  eprintf "legacy perks: %d\n%!" !n

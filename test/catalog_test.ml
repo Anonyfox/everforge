@@ -81,4 +81,33 @@ let () =
     (let ps = Array.to_list (Array.map (fun (n : Talent.node) -> n.path) Talent.nodes) in
      List.length (List.sort_uniq String.compare ps) = List.length ps)
 
+(* Items, pets, demons, Legacy (rungs 2.6 to 2.8). *)
+let () =
+  check "curated items" (Item.count () >= 49);
+  let mace = Option.get (Item.by_slug "giant-mace") in
+  (match Rules.Item_scaling.weapon_damage mace with
+  | Some (lo, hi) ->
+      check "giant mace min 25" (Float.equal lo 25.);
+      check "giant mace max 38" (Float.equal hi 38.)
+  | None -> check "giant mace has damage" false);
+  let reaper = Option.get (Item.by_slug "arcanite-reaper") in
+  (match Rules.Item_scaling.weapon_damage reaper with
+  | Some (lo, hi) -> check "arcanite reaper 153-256" (Float.equal lo 153. && Float.equal hi 256.)
+  | None -> check "arcanite reaper has damage" false);
+  let hs = Option.get (Item.by_slug "hearthstone") in
+  eq_int "hearthstone cooldown from its spell"
+    (Item.effect_cooldown_ms (List.hd hs.effects)) 3_600_000;
+  check "justice armor set" (Option.is_some (Item.set_by_slug "justice-armor"));
+  eq_int "pet families" (List.length Creature_family.hunter_pets) 19;
+  let dg = Option.get (Creature_family.Demon.by_slug "doomguard") in
+  check "doomguard summoned by ritual of doom"
+    (List.exists (fun (s, c) -> Id.Spell.to_int s = 18540 && c = 11859) dg.summons);
+  let talented = Option.get (Curated.Legacy.by_slug "talented") in
+  eq_int "talented ranks" talented.max_ranks 5;
+  check "enchants" (Array.length Enchant.all > 100);
+  check "every item has an English name"
+    (List.for_all (fun (i : Item.t) -> not (String.equal i.name "")) Item.all);
+  check "every family has a name"
+    (List.for_all (fun (a : Ability.t) -> not (String.equal a.family.name "")) Ability.all)
+
 let () = finish ()

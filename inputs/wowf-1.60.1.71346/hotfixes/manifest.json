@@ -38,6 +38,11 @@
    "undecodable": 0,
    "sha256": "43a2322484875de6e9a119fd054d5937b67709a3136e513950f5e031ace9f67f"
   },
+  "ItemAppearance": {
+   "rows": 343,
+   "undecodable": 0,
+   "sha256": "6581deb3dbbf8041355ade2c1f3a181548c3c234c5f7228fd1b6dab2c5ef3674"
+  },
   "ItemBonus": {
    "rows": 2,
    "undecodable": 0,
@@ -47,6 +52,11 @@
    "rows": 72,
    "undecodable": 0,
    "sha256": "e58d2c48c530e495aeb22f2805f6f235e29e892ddc25ca6244a17cec5a184ac6"
+  },
+  "ItemModifiedAppearance": {
+   "rows": 279,
+   "undecodable": 0,
+   "sha256": "6fa99597acf02b45c74a39c0f4f2f93de9beb55c9b916e7fe02281800e6503ce"
   },
   "ItemSet": {
    "rows": 9,

@@ -19,7 +19,7 @@ type t = {
   talents : Talents.t;
   gear : Loadout.t;
   buffs : (Id.Spell.t * int) list;  (** Aura spell and stacks. *)
-  legacy : Curated.Legacy.perk list;
+  legacy : Curated.Legacy.ranks;  (** Legacy perks with the rank taken. *)
   form : int option;
       (** Active shapeshift form, client [SpellShapeshiftForm.ID]. *)
   extra : (Stat.item * float) list;
@@ -33,7 +33,7 @@ val make :
   ?talents:Talents.t ->
   ?gear:Loadout.t ->
   ?buffs:Id.Spell.t list ->
-  ?legacy:Curated.Legacy.perk list ->
+  ?legacy:Curated.Legacy.ranks ->
   ?form:int ->
   ?extra:(Stat.item * float) list ->
   unit ->

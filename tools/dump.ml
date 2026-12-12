@@ -63,7 +63,7 @@ let ability (a : Ability.t) =
     | Racial { skill_line } -> Printf.sprintf "racial:%d" (Id.Skill_line.to_int skill_line)
     | Hunter_pet fs ->
         "hunter-pet:" ^ String.concat "," (List.map (fun f -> string_of_int (Id.Creature_family.to_int f)) fs)
-    | Demon f -> Printf.sprintf "demon:%d" (Id.Creature_family.to_int f)
+    | Demon l -> Printf.sprintf "demon:%d" (Id.Skill_line.to_int l)
     | General l -> Printf.sprintf "general:%d" (Id.Skill_line.to_int l)
   in
   Printf.printf
@@ -94,11 +94,46 @@ let talent (n : Talent.node) =
             Printf.sprintf "[%d,%d,%d]" (Id.Talent_node.to_int node) ranks edge)
           n.edges))
 
+let item (i : Item.t) =
+  let dmg =
+    match Rules.Item_scaling.weapon_damage i with
+    | Some (lo, hi) -> Printf.sprintf "[%.0f,%.0f,%d]" lo hi i.delay_ms
+    | None -> "null"
+  in
+  Printf.printf
+    "{\"id\":%d,\"slug\":%s,\"group\":%s,\"name\":%s,\"icon\":%d,\"quality\":%d,\"item_level\":%d,\"required_level\":%d,\"class\":%d,\"subclass\":%d,\"inventory_type\":%d,\"weapon\":%s,\"set\":%s,\"effects\":[%s]}\n"
+    (Id.Item.to_int i.id) (js i.slug) (js i.group) (js i.name)
+    (Id.File_data.to_int i.icon.file_data_id) i.quality i.item_level i.required_level i.class_id i.subclass_id
+    i.inventory_type dmg
+    (match i.item_set with Some s -> string_of_int (Id.Item_set.to_int s) | None -> "null")
+    (String.concat ","
+       (List.map
+          (fun (e : Schema.item_effect) ->
+            Printf.sprintf "{\"trigger\":%d,\"spell\":%d,\"charges\":%d,\"cooldown_ms\":%d,\"category_cooldown_ms\":%d,\"category\":%d}"
+              e.trigger (Id.Spell.to_int e.spell) e.charges (Item.effect_cooldown_ms e) e.category_cooldown_ms e.category)
+          i.effects))
+
+let pet (f : Creature_family.t) =
+  Printf.printf
+    "{\"id\":%d,\"slug\":%s,\"name\":%s,\"icon\":%d,\"demon\":%b,\"diet\":%d,\"skill_lines\":[%s]}\n"
+    (Id.Creature_family.to_int f.id) (js f.slug) (js f.name) (Id.File_data.to_int f.icon.file_data_id) f.demon
+    f.diet_mask
+    (String.concat "," (List.map (fun l -> string_of_int (Id.Skill_line.to_int l)) f.skill_lines))
+
+let demon (d : Creature_family.Demon.t) =
+  Printf.printf "{\"slug\":%s,\"name\":%s,\"skill_line\":%d,\"summons\":[%s]}\n" (js d.slug) (js d.name)
+    (Id.Skill_line.to_int d.skill_line)
+    (String.concat "," (List.map (fun (s, c) -> Printf.sprintf "[%d,%d]" (Id.Spell.to_int s) c) d.summons))
+
 let () =
   match Sys.argv with
+  | [| _; "items" |] -> Item.iter item
+  | [| _; "pets" |] ->
+      List.iter pet Creature_family.all;
+      List.iter demon Creature_family.Demon.all
   | [| _; "talents" |] -> Array.iter talent Talent.nodes
   | [| _; "spells" |] -> Spell.iter spell
   | [| _; "abilities" |] -> List.iter ability Ability.all
   | _ ->
-      prerr_endline "usage: dump spells|abilities|talents";
+      prerr_endline "usage: dump spells|abilities|talents|items|pets";
       exit 2

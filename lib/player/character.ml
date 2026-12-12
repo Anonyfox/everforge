@@ -7,7 +7,7 @@ type t = {
   talents : Talents.t;
   gear : Loadout.t;
   buffs : (Id.Spell.t * int) list;
-  legacy : Curated.Legacy.perk list;
+  legacy : Curated.Legacy.ranks;
   form : int option;
   extra : (Stat.item * float) list;
 }

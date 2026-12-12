@@ -313,7 +313,8 @@ How the budgets are met:
 - **2.6 Curated port and patch files.**
   - Turn `ABILITY_AVAILABILITY.json` into `curation/availability.tsv`, generated into `Availability.ledger`: 134 verified, 2 quarantined, 1 removed.
   - Implement D11 in the generator: parse `curation/patches/*.tsv`, validate targets and fields, apply overrides, emit the `Patches` ledger, and add `npm run patches:check` (stale `was` values and overrides the client now carries).
-  - Port the corrections from the Rust README as patch files where they are values (Bloodthrill, Improved Slam, Deep Wounds, Improved Hamstring, the totem pulse coefficients, every `HistoricalEstimate` / `OfficialPatchNotes` series), and as `Correction.Rule` where they are mechanics (Sweeping Strikes).
+  - **Moved after rung 4.4 (decided 2026-12-12).** The Rust core carries 488 values from outside the client (244 `HistoricalEstimate`, 204 `CommunityExtraction`, 40 `OfficialPatchNotes`, in 205 files). Most are talent modifiers that D4 reads from the client's own spell-modifier effects. Port order: decode modifiers (4.1 to 4.4), compare them with Rust's facts, then curate only what no client effect or hotfix expresses, as patch lines (values) or `Correction.Rule` (mechanics such as Sweeping Strikes). Worker fan-out per class, same review brief.
+  - Legacy perks: done, generated from the Legacy trait trees (TraitSystem 45): 21 perks; `Curated.Legacy` keeps the semantics the client does not carry (Talented's first-level series).
   - Port the Legacy perks (`legacy.rs`), poisons (`poisons/`), encounter spells and debuffs (`encounter_spells.rs`, `encounter_debuffs/`), and the helper-spell roles (`ClientHelperRole`).
   - Exam: every Rust provenance tag has a counterpart, and `Provenance.is_verified` agrees with Rust's classification.
 - **2.7 Items, sets and enchants, by scope (D10).**

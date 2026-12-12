@@ -75,6 +75,12 @@
       "sha256": "6b1531b7bae6c08d7bc124c05d6b9fb7ddd7a9d90a3e3019e17ac2741af40bcd",
       "fetched": "2026-12-12"
     },
+    "ItemAppearance": {
+      "rows": 9127,
+      "bytes": 257420,
+      "sha256": "b386ba092757266f028a9598606c5ab6b7f7d6510a566ed370454da84d3f69bb",
+      "fetched": "2026-12-12"
+    },
     "ItemArmorQuality": {
       "rows": 100,
       "bytes": 8986,
@@ -157,6 +163,12 @@
       "rows": 12696,
       "bytes": 412728,
       "sha256": "91cb8d9389de3088660965501c1ca720050abd48655e3369efb55565dcee5b99",
+      "fetched": "2026-12-12"
+    },
+    "ItemModifiedAppearance": {
+      "rows": 16914,
+      "bytes": 462918,
+      "sha256": "ff97a822149a3c8e3bf9eaaa78aad0c927dc5a3a8ef25e80267dd59f84ec3591",
       "fetched": "2026-12-12"
     },
     "ItemNameDescription": {
