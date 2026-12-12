@@ -346,4 +346,10 @@ let () =
        (fun (f : Curated.Travel.druid_flight) -> f.cost_copper = 0)
        Curated.Travel.druid_flights)
 
+(* Dwarf Shaman, a pair Forever added: level 60 measured (wowsims/forever EV-0181). *)
+let () =
+  match Curated.Base_stats.attributes ~class_:Class.shaman ~race:(Id.Race.v 3) ~level:60 with
+  | Some a -> check "dwarf shaman 60" (a = [| 90; 48; 98; 86; 99 |])
+  | None -> check "dwarf shaman 60 present" false
+
 let () = finish ()

@@ -93,3 +93,32 @@ Rules:
 5. Accuracy over speed. Every verdict rests on evidence you actually looked at.
 
 End with a short summary: counts per verdict, and the `needs-owner` rows in one line each.
+
+## Second pass: settling the estimates without an in-game test
+
+Rows whose `action` starts with `measure:` (listed in `MEASURE.md`) carry Rust's value as an
+estimate. Settle each one from evidence, in this order:
+
+1. **The client's attribute flags.** `node scripts/spell-attributes.mjs <spell ids>` prints a
+   spell's `SpellMisc` flags by name (TrinityCore master's `SpellAttr0..15`, whose comments in
+   `.cache/tc/SharedDefines.h` explain each flag). Forever runs Blizzard's modern engine, which
+   acts on these flags: `COOLDOWN_ON_EVENT` (cooldown starts when the effect ends),
+   `EXTRA_INITIAL_PERIOD` (a periodic aura ticks on apply), `CANT_CRIT`, `PERIODIC_CAN_CRIT`,
+   `DOESNT_RESET_SWING_TIMER_IF_INSTANT`, `NO_ACTIVE_PETS`. Check the helper spells too (a
+   totem's passive, a form's passive). A flag decides a question when its documented meaning
+   answers it; say which flag.
+2. **Effect rows.** Immunities are `MECHANIC_IMMUNITY` auras (77) whose misc value is the
+   mechanic (disarm is 11 in `SpellMechanic`), proc rates are aura options, and so on.
+3. **Published observations of Forever**, then of Classic Era, Season of Discovery or
+   Hardcore (the same engine): Blizzard posts, Wowhead comments with numbers, Reddit or forum
+   posts with combat logs, addon source code (e.g. swing-timer addons that list which spells
+   reset the swing). Cite the URL and what it shows.
+4. Classic emulators (CMaNGOS, vmangos) only as a historical fallback.
+
+Then rewrite the row in your class file: keep the verdict (`port-rule`/`port-value`), set
+`values` to what the evidence says (Rust's value if confirmed), and set `provenance` to
+`client:<table and flag or row>` for client evidence, `official:<url>|<date>`,
+`measured:<date>|<url, what was observed>` for a published in-game observation of Forever or
+Classic Era with numbers or a log, or keep `historical:` when only emulator code supports it.
+Replace `measure:` in `action` with `settled: <one line>` when decided, or keep it, prefixed
+with the best evidence found, when nothing decides it. Change no other rows.

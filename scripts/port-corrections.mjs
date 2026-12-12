@@ -28,7 +28,7 @@ for (const f of readdirSync(dir).filter((f) => f.endsWith('.tsv')).sort()) {
     if (!['port-value', 'port-rule'].includes(verdict)) continue;
     const where = `${f} ${id}`;
     if (!inputs.has(id)) errors.push(`${where}: unknown id`);
-    if (!/^(official:\S+\|\d{4}-\d{2}-\d{2}|measured:\d{4}-\d{2}-\d{2}\|.+|historical:.+|assumption:.+)$/.test(provenance ?? '')) errors.push(`${where}: provenance ${provenance}`);
+    if (!/^(client:.+|official:\S+\|\d{4}-\d{2}-\d{2}|measured:\d{4}-\d{2}-\d{2}\|.+|historical:.+|assumption:.+)$/.test(provenance ?? '')) errors.push(`${where}: provenance ${provenance}`);
     if (verdict === 'port-rule') {
       if (!/^rule:[a-z0-9_]+$/.test(field)) errors.push(`${where}: field ${field}`);
       try { JSON.parse(values); } catch { errors.push(`${where}: params are not JSON`); }

@@ -2,7 +2,12 @@
     game tables ([basehp], [basemp]); the five base attributes are server data
     the client does not ship, so they come from the mangoszero Classic tables
     ([curation/base-attributes.tsv]) as a historical estimate until measured in
-    Forever. The Skyborne races have no attribute table yet. *)
+    Forever. The Skyborne races have no attribute table yet, nor do the race and
+    class pairs Forever added (Dwarf Shaman and others): the one exception is the
+    level 60 Dwarf Shaman, measured from a Forever character sheet log
+    (wowsims/forever EV-0181: 90, 48, 98, 86, 99). Deriving the others as
+    class base plus racial offset misses that measurement by up to 3 points, so
+    they stay unknown ([None]) until measured. *)
 
 open Basics
 

@@ -668,9 +668,12 @@ let () =
         Printf.sprintf "correction %d (%s)" (Id.Spell.to_int c.spell) c.origin
       in
       check (name ^ ": has an origin") (c.origin <> "");
+      (* Client provenance only for server behaviour a named client flag or row decides. *)
       check
-        (name ^ ": not a client fact")
-        (match c.source with Provenance.Client _ -> false | _ -> true);
+        (name ^ ": client evidence is named")
+        (match c.source with
+        | Provenance.Client { build } -> String.length build > 13
+        | _ -> true);
       match c.field with
       | Correction.Rule r ->
           check (name ^ ": rule has parameters") (r <> "" && c.params <> "")

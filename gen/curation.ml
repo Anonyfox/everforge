@@ -130,7 +130,9 @@ let corrections ctx b =
           (String.sub s 0 i, String.sub s (i + 1) (String.length s - i - 1))
       | None -> failwith (where ^ ": provenance needs a | separator")
     in
-    if starts "official:" then
+    if starts "client:" then
+      Printf.sprintf "Provenance.Client { build = %S }" ("1.60.1.71346 " ^ after "client:")
+    else if starts "official:" then
       let url, date = split2 (after "official:") in
       Printf.sprintf "Provenance.Official_notes { url = %S; date = %S }" url
         date
@@ -145,7 +147,7 @@ let corrections ctx b =
     else
       failwith
         (where
-       ^ ": provenance must be official:, measured:, historical: or assumption:"
+       ^ ": provenance must be client:, official:, measured:, historical: or assumption:"
         )
   in
   Printf.bprintf b
