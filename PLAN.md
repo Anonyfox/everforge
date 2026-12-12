@@ -36,7 +36,7 @@ to its own site built on everforge (decision O5).
 | --- | --- | --- |
 | 0 | Skeleton, build chains, interfaces | **done** (this commit) |
 | 1 | Gates and tooling | open |
-| 2 | Catalog data | 2.0 done (D9); 2.2 skill-line rows; 2.3 spells (4,336, closure); 2.4 families (1,354; 533 of Rust's 577 identical, the rest under review); 2.5 talents next |
+| 2 | Catalog data | 2.0-2.5 done and reviewed: 4,339 spells with client hotfixes (D15), 1,333 families (547 of Rust's 577 identical, the other 30 explained), 467 talents in 9 live trees (342 of 466 identical, the rest client changes). 2.6 availability ported; corrections and Legacy perks open. 2.7 items and 2.8 pets open. 15 owner questions in `curation/review/*.tsv` (`needs-owner`). |
 | 3 | Rules | stubs, plus the trivially certain helpers |
 | 4 | Mechanics | decoders drafted, audit open |
 | 5 | Tooltips | interfaces only |
