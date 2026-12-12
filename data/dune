@@ -54,7 +54,8 @@
   legacy_data.ml
   game_tables_data.ml
   base_attributes_data.ml
-  mounts_data.ml)
+  mounts_data.ml
+  corrections_data.ml)
  (deps
   (glob_files %{project_root}/inputs/wowf-1.60.1.71346/*)
   (glob_files %{project_root}/inputs/wowf-1.60.1.71346/hotfixes/*)

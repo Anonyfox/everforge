@@ -184,6 +184,7 @@ let generators =
     ("legacy_data", Talents.legacy);
     ("game_tables_data", Items.game_tables);
     ("base_attributes_data", Curation.base_attributes);
+    ("corrections_data", Curation.corrections);
     ("mounts_data", Items.mounts);
     ("test_items_data", Items.test_items);
   ]

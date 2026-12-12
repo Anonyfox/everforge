@@ -97,3 +97,94 @@ let base_attributes ctx b =
             (where ^ ": expected race, class, level, 5 attributes, source"))
     (rows ctx "base-attributes.tsv");
   Printf.bprintf b "|]\n"
+
+(* curation/corrections.tsv: facts the client does not carry (rung 4.5). Columns: spell, field,
+   values, provenance, note, origin. Fields: proc_chance, effect_value:<i>, coefficient:<i>,
+   cooldown_ms, rule:<name>. Values: numbers per rank, or a rule's parameters as JSON.
+   Provenance: official:<url>|<date>, measured:<date>|<note>, historical:<source>,
+   assumption:<text>. *)
+let corrections ctx b =
+  let ok_field f =
+    List.mem f [ "proc_chance"; "cooldown_ms" ]
+    ||
+    match String.index_opt f ':' with
+    | Some i -> (
+        let k = String.sub f 0 i
+        and v = String.sub f (i + 1) (String.length f - i - 1) in
+        match k with
+        | "effect_value" | "coefficient" -> Option.is_some (int_of_string_opt v)
+        | "rule" -> v <> ""
+        | _ -> false)
+    | None -> false
+  in
+  let provenance where p =
+    let after k =
+      String.sub p (String.length k) (String.length p - String.length k)
+    in
+    let starts k =
+      String.length p > String.length k && String.sub p 0 (String.length k) = k
+    in
+    let split2 s =
+      match String.index_opt s '|' with
+      | Some i ->
+          (String.sub s 0 i, String.sub s (i + 1) (String.length s - i - 1))
+      | None -> failwith (where ^ ": provenance needs a | separator")
+    in
+    if starts "official:" then
+      let url, date = split2 (after "official:") in
+      Printf.sprintf "Provenance.Official_notes { url = %S; date = %S }" url
+        date
+    else if starts "measured:" then
+      let date, note = split2 (after "measured:") in
+      Printf.sprintf "Provenance.Measured { date = %S; note = %S }" date note
+    else if starts "historical:" then
+      Printf.sprintf "Provenance.Historical_estimate { source = %S }"
+        (after "historical:")
+    else if starts "assumption:" then
+      Printf.sprintf "Provenance.Assumption %S" (after "assumption:")
+    else
+      failwith
+        (where
+       ^ ": provenance must be official:, measured:, historical: or assumption:"
+        )
+  in
+  Printf.bprintf b
+    "\n\
+    \     (** (spell, field, values, rule parameters, provenance, note, \
+     origin) from curation/corrections.tsv. *)\n\
+     let all : (int * string * float array * string * Provenance.t * string * \
+     string) list = [\n";
+  List.iter
+    (function
+      | where, spell :: field :: values :: prov :: note :: origin :: _ ->
+          let spell =
+            match int_of_string_opt spell with
+            | Some n -> n
+            | None -> failwith (where ^ ": spell must be a client spell ID")
+          in
+          if not (ok_field field) then
+            failwith (where ^ ": unknown field " ^ field);
+          let is_rule =
+            String.length field > 5 && String.sub field 0 5 = "rule:"
+          in
+          let nums, params =
+            if is_rule then ("[||]", values)
+            else
+              ( "[|"
+                ^ String.concat "; "
+                    (List.map
+                       (fun v ->
+                         match float_of_string_opt (String.trim v) with
+                         | Some f -> Printf.sprintf "%h" f
+                         | None -> failwith (where ^ ": not a number: " ^ v))
+                       (String.split_on_char ',' values))
+                ^ "|]",
+                "" )
+          in
+          Printf.bprintf b "  (%d, %S, %s, %S, %s, %S, %S);\n" spell field nums
+            params (provenance where prov) note origin
+      | where, _ ->
+          failwith
+            (where ^ ": expected spell, field, values, provenance, note, origin"))
+    (rows ctx "corrections.tsv");
+  Printf.bprintf b "]\n"

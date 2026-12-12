@@ -34,7 +34,7 @@
   },
   "scripts": {
     "ingest": "node ingest/fetch.mjs",
-    "ingest:check": "node ingest/fetch.mjs --check && node ingest/hotfixes.mjs --check && node ingest/gametables.mjs --check",
+    "ingest:check": "node ingest/fetch.mjs --check && node ingest/hotfixes.mjs --check && node ingest/gametables.mjs --check && node scripts/port-corrections.mjs --check",
     "ingest:hotfixes": "node ingest/hotfixes.mjs",
     "build:ocaml": "dune build",
     "build:js": "node js/build.mjs",

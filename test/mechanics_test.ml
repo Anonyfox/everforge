@@ -657,4 +657,43 @@ let () =
        (Spell_mod.Table.apply pom (spell 11366) Spell_mod.Cast_time 10000.)
        10000.)
 
+(* 4.5 Corrections: the facts ported from the Rust core after review (curation/corrections.tsv,
+   built by scripts/port-corrections.mjs from curation/review/corrections/). *)
+let () =
+  let all = Correction.all in
+  eq_int "corrections" (List.length all) 134;
+  List.iter
+    (fun (c : Correction.t) ->
+      let name =
+        Printf.sprintf "correction %d (%s)" (Id.Spell.to_int c.spell) c.origin
+      in
+      check (name ^ ": has an origin") (c.origin <> "");
+      check
+        (name ^ ": not a client fact")
+        (match c.source with Provenance.Client _ -> false | _ -> true);
+      match c.field with
+      | Correction.Rule r ->
+          check (name ^ ": rule has parameters") (r <> "" && c.params <> "")
+      | _ -> check (name ^ ": values") (Array.length c.values > 0))
+    all;
+  (* Threat estimates are per rank spell: Hamstring ranks 1-3 add 61, 101, 141. *)
+  let threat id =
+    match Correction.find (Id.Spell.v id) (Correction.Rule "threat_bonus") with
+    | Some c -> c.params
+    | None -> ""
+  in
+  eq_str "Hamstring r2 threat" (threat 7372)
+    {|{"flat":101,"damage_percent":100,"distribution":"hit_target"}|};
+  check "Sweeping Strikes rule"
+    (Option.is_some
+       (Correction.find (Id.Spell.v 12292)
+          (Correction.Rule "sweeping_strikes_secondary_damage")));
+  check "Voidwalker Sacrifice cites Blizzard"
+    (match
+       Correction.find (Id.Spell.v 7812)
+         (Correction.Rule "voidwalker_sacrifice_healing_coefficient")
+     with
+    | Some { source = Provenance.Official_notes _; _ } -> true
+    | _ -> false)
+
 let () = finish ()

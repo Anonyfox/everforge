@@ -83,3 +83,16 @@ ItemSparse	280931	Display_lang	Justice Gloves	https://www.60.tools/items/280931-
 The generator fails when a line targets a missing row, or a cell that already has text (an export
 started carrying it: delete the line). Every scoped item must end up with an English name;
 `test/catalog_test.ml` checks it.
+
+## corrections.tsv
+
+Facts the client does not carry: server behaviour from Blizzard's notes, Classic-era estimates
+the server may still use, and modelling assumptions, each with its provenance. Read by the
+generator into `Correction` (`lib/curated/correction.ml`); the catalog never edits client
+records.
+
+Do not edit it by hand. It is built from the per-class reviews in `review/corrections/`
+(verdicts `port-value` and `port-rule`) by `node scripts/port-corrections.mjs`, and
+`npm test` fails when the two disagree. To change a fact, change its review row (with
+evidence) and rerun the script. `review/corrections/MEASURE.md` lists the estimates an in-game
+measurement would confirm.

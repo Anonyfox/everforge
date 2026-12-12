@@ -62,6 +62,7 @@ module Enchant = Catalog.Enchant
 module Creature_family = Catalog.Creature_family
 
 module Curated = Curated
+module Correction = Curated.Correction
 (** Evidence the client does not carry: availability, corrections, base stats,
     Legacy perks, named encounter spells. *)
 
