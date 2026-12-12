@@ -108,3 +108,4 @@ ManifestInterfaceData
 Mount
 MountTypeXCapability
 MountCapability
+TraitDefinitionEffectPoints

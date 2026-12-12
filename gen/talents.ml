@@ -45,6 +45,43 @@ type node = {
       (** parent node, ranks, edge id, edge type *)
 }
 
+(* A curve's value at x: the point itself, linear between points, flat beyond the ends. *)
+let curve_at ctx =
+  let t = table ctx "CurvePoint" in
+  let by_curve = Table.group t "CurveID" in
+  let x = Table.float t "Pos_0" and y = Table.float t "Pos_1" in
+  fun curve at ->
+    match Hashtbl.find_opt by_curve curve with
+    | None | Some [] -> failwith (sprintf "talents: curve %d has no points" curve)
+    | Some rows ->
+        let pts = List.map (fun r -> (x r, y r)) rows |> List.sort compare in
+        let rec go = function
+          | [ (_, v) ] -> v
+          | (x0, v0) :: ((x1, v1) :: _ as rest) ->
+              if at <= x0 then v0
+              else if at <= x1 then v0 +. ((v1 -. v0) *. (at -. x0) /. (x1 -. x0))
+              else go rest
+          | [] -> assert false
+        in
+        go pts
+
+(* TraitDefinitionEffectPoints of a definition: (effect index, multiply?, value per rank). The
+   client knows two operations, 0 Set and 1 Multiply (TrinityCore TraitPointsOperationType). *)
+let rank_points ctx definition max_ranks =
+  let t = table ctx "TraitDefinitionEffectPoints" in
+  let at = curve_at ctx in
+  Array.to_list t.rows
+  |> List.filter (fun r -> Table.int t "TraitDefinitionID" r = definition)
+  |> List.map (fun r ->
+      let op = Table.int t "OperationType" r in
+      if op <> 0 && op <> 1 then
+        failwith (sprintf "talents: definition %d has operation %d" definition op);
+      let curve = Table.int t "CurveID" r in
+      ( Table.int t "EffectIndex" r,
+        op = 1,
+        List.init max_ranks (fun i -> at curve (float_of_int (i + 1))) ))
+  |> List.sort compare
+
 let step = 600
 let memo = ref None
 
@@ -365,6 +402,7 @@ let generate ctx b =
       let path = scope ^ "/" ^ slug in
       Hashtbl.replace seen (scope ^ "/" ^ generated) ();
       Hashtbl.replace seen path ();
+      let points = rank_points ctx n.definition n.max_ranks in
       bprintf b
         "  { id = Id.Talent_node.Talent_node %d; tree = \
          Id.Talent_tree.Talent_tree %d; class_ = Id.Class.Class %d;\n\
@@ -373,10 +411,16 @@ let generate ctx b =
         \    icon = %s; row = %d; column = %d; x = %d; y = %d; max_ranks = %d;\n\
         \    entry = %d; definition = %d; spell = Id.Spell.Spell %d; \
          rank_spells = %s;\n\
+        \    rank_points = %s;\n\
         \    edges = %s };\n"
         n.id n.tree n.class_ n.tab n.line path slug n.name (icon ctx n.icon)
         n.row n.column n.x n.y n.max_ranks n.entry n.definition n.spell
         (Emit.array (sprintf "Id.Spell.Spell %d") n.rank_spells)
+        (Emit.list
+           (fun (i, mul, vs) ->
+             sprintf "{ effect_index = %d; multiply = %b; by_rank = %s }" i mul
+               (Emit.array Emit.float vs))
+           points)
         (Emit.list
            (fun (p, rk, e, k) ->
              sprintf

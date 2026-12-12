@@ -568,7 +568,8 @@ let closure_memo = ref None
 
 (* The spell closure, computed once per generator run. *)
 (* Enchantments the closure's spells apply (SPELL_EFFECT_ENCHANT_ITEM 53, _TEMPORARY 54,
-   _PRISMATIC 156; the misc value is the enchantment) plus the scoped ones. *)
+   _PRISMATIC 156, and 360, which this client uses for Shaman imbues and Rogue poisons; the misc
+   value is the enchantment) plus the scoped ones. *)
 let enchants_of ctx ids =
   let tb = load ctx in
   let et, _ = tb.effects in
@@ -577,7 +578,7 @@ let enchants_of ctx ids =
     (fun id ->
       List.iter
         (fun r ->
-          if List.mem (Table.int et "Effect" r) [ 53; 54; 156 ] then
+          if List.mem (Table.int et "Effect" r) [ 53; 54; 156; 360 ] then
             let e = Table.int et "EffectMiscValue_0" r in
             if e > 0 then Hashtbl.replace found e ())
         (all_rows tb.effects id))

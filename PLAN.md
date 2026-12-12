@@ -36,9 +36,9 @@ to its own site built on everforge (decision O5).
 | --- | --- | --- |
 | 0 | Skeleton, build chains, interfaces | **done** (this commit) |
 | 1 | Gates and tooling | open |
-| 2 | Catalog data | Done except the corrections port (moved after 4.4): 4,645 spells with client hotfixes (D15), 1,333 families (547 of Rust's 577 identical, the rest explained), 467 talents, 67 curated items with exact weapon damage, 3 sets, 274 enchants, 26 creature families, 7 demons, 21 Legacy perks. Owner questions: `needs-owner` rows in `curation/review/*.tsv`. |
+| 2 | Catalog data | Done except the corrections port (moved after 4.4): 4,651 spells with client hotfixes (D15), 1,333 families (547 of Rust's 577 identical, the rest explained), 467 talents, 67 curated items with exact weapon damage, 3 sets, 315 enchants, 26 creature families, 7 demons, 21 Legacy perks. Owner questions: `needs-owner` rows in `curation/review/*.tsv`. |
 | 3 | Rules | Done: attributes, base stats (client pools, mangoszero attributes), armor, attack tables, spell hit, resistance, threat, regeneration and rage, spell scaling and downranking, item stats, ratings, armor and weapon damage (exam: 458 Forever tooltip values, 0 mismatches), movement and mounts. 1,039 formula values bit-identical native/JS. |
-| 4 | Mechanics | decoders drafted, audit open |
+| 4 | Mechanics | 4.1–4.4 done: every effect, aura and modifier op of the shipped data named against the modern client numbering (audit test: no unexplained `Other`); effect values (variance on base points, growth and combo points on top); procs (41 of 45 Rust records identical, 4 client changes); talent ranks from `TraitDefinitionEffectPoints` curves (exam: 467 talents, 1,760 per-rank values against Forever tooltips); the indexed modifier table with the server's special cases. Open: 4.5, the corrections port (Barrage's empty mask among them). |
 | 5 | Tooltips | interfaces only |
 | 6 | Player | interfaces only |
 | 7 | Simulation | 7.1 RNG done (native/JS parity tested); the rest are interfaces |
@@ -363,9 +363,15 @@ Also `combat_estimates.rs` (`reference_attributes`, `reference_attack_dps`, `phy
 1. **Opcode audit.** Every effect and aura opcode used by the closure is named or explicitly justified as `Other`. Verify each enum value against a known spell of this build, because modern clients renumbered several auras. Confirm the `Spell_mod.op` enum the same way (Improved Healing Wave, Tidal Focus, Booming Voice).
 2. **Effect values.** `base_amount`, with per-level growth, combo points, variance and rounding as the client shows. Exam: the rank tooltips of every class-spell rank show the same ranges.
 3. **Procs.** `ProcTypeMask` decoding, PPM against flat chance, charges, internal cooldowns. Exam: Rust's `Proc` records (Windfury, Seal of Command, Omen of Clarity, Bloodthrill, Sweeping Strikes) are reproduced from data plus curated rules.
-4. **The spell-mod index.** `Spell_mod.Table` indexed by op and mask bit, O(1) per (spell, op). Exam:
+4. **The spell-mod index.** `Spell_mod.Table` indexed by op and mask bit, O(1) per (spell, op). Done; findings:
+   - Talent ranks are not spells in this client: the node's one spell carries every rank, and `TraitDefinitionEffectPoints` sets each effect's value per rank from a curve (TrinityCore `SpellEffectInfo::CalcValue`). Without a curve the base points hold at every rank. The Rust core kept Classic values for many reworked talents (Rogue Deflection 1/2/3% where Forever has 2/4/6%); the exam uses Forever's own tooltips (60.tools, `test/fixtures/tooltips/talents.jsonl`).
+   - Shaman imbues and Rogue poisons apply their enchantment with opcode 360; the closure now follows it (Windfury Weapon's proc spell was missing).
+   - Armor buffs use aura 674, not the classic 22.
+
+   Exam:
    - every Rust `TalentSpellLink` and `TalentModifierStat` effect is reproduced by data-driven modifiers;
    - the about 14 page-local "sum the talent modifiers" helpers have one replacement.
+5. **Corrections port.** The Rust core's hand-sourced facts the client lacks (deferred from rung 2), as curated rules over this data.
 
 ### Rung 5: tooltips
 

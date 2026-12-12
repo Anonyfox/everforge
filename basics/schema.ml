@@ -300,6 +300,16 @@ type talent_edge =
       kind : int;  (** [TraitEdge.Type]. *)
     }
 
+type talent_points = {
+  effect_index : int;
+  multiply : bool;
+      (** [false]: the rank's value replaces the effect's base points (the
+          client's [Set]); [true]: it multiplies them. *)
+  by_rank : float array;  (** Index 0 is rank 1. *)
+}
+(** [TraitDefinitionEffectPoints]: a talent effect's value per rank, from its
+    curve. Effects without one keep the spell's base points at every rank. *)
+
 type talent_node = {
   id : Id.Talent_node.t;  (** [TraitNode.ID]. *)
   tree : Id.Talent_tree.t;
@@ -324,6 +334,8 @@ type talent_node = {
   rank_spells : Id.Spell.t array;
       (** Legacy [Talent.SpellRank_N], one spell per rank, when the client keeps
           a legacy row for the node; empty otherwise. *)
+  rank_points : talent_points list;
+      (** Per-rank values of the node spell's effects (see [talent_points]). *)
   edges : talent_edge list;
 }
 (** One talent: a [TraitNode] of a class's live tree. In Forever each class has

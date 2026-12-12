@@ -477,6 +477,12 @@
       "sha256": "2f5ed7e34ff6b2d648efeb7560c12feb08d29aa4a98e093000d26eb536d5f991",
       "fetched": "2026-12-12"
     },
+    "TraitDefinitionEffectPoints": {
+      "rows": 672,
+      "bytes": 15666,
+      "sha256": "35ab256cc265f20197bd1c6b41d0aae6e4c1b4d36338ebb23fe3c9c379ea57b8",
+      "fetched": "2026-12-12"
+    },
     "TraitEdge": {
       "rows": 99,
       "bytes": 2528,

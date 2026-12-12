@@ -51,6 +51,25 @@ let rank_spell (n : node) r =
   else if r <= Array.length n.rank_spells then Spell.find n.rank_spells.(r - 1)
   else Spell.find n.spell
 
+let effect_value (n : node) ~effect_index ~rank =
+  match Spell.find n.spell with
+  | None -> None
+  | Some s -> (
+      match Spell.effect_at s effect_index with
+      | None -> None
+      | Some e -> (
+          let r = max 1 (min rank n.max_ranks) in
+          match
+            List.find_opt
+              (fun (p : Schema.talent_points) ->
+                Int.equal p.effect_index effect_index)
+              n.rank_points
+          with
+          | Some p when r <= Array.length p.by_rank ->
+              let v = p.by_rank.(r - 1) in
+              Some (if p.multiply then e.base_points *. v else v)
+          | _ -> Some e.base_points))
+
 let grants (n : node) =
   let own =
     if Spell.mem n.spell && not (Spell.is_passive (Spell.get n.spell)) then

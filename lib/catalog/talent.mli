@@ -46,6 +46,14 @@ val rank_spell : node -> int -> Spell.t option
 (** The spell of rank [r]: the legacy rank spell when the client keeps one, else
     the node's spell. *)
 
+val effect_value : node -> effect_index:int -> rank:int -> float option
+(** The value of the node spell's effect at a rank (clamped to 1..max ranks):
+    the rank's curve value where the client defines one
+    ([TraitDefinitionEffectPoints]; Nature's Reach 10 then 20), else the
+    effect's base points, which then hold at every rank. This is the server's
+    rule (TrinityCore [SpellEffectInfo::CalcValue]). [None] if the spell or the
+    effect does not exist. *)
+
 val grants : node -> Id.Spell.t list
 (** Active spells the node teaches (e.g. Mana Tide Totem), as opposed to passive
     modifiers. *)
