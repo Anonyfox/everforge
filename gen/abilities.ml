@@ -16,7 +16,8 @@
    Left out of families (the spells stay in the spell catalog):
    - AcquireMethod 3 rows when a family has ordinary rows: alternate versions granted by
      another spell or a rune (Cat Swipe, triggered Holy Light heals, rune copies);
-   - passive ranks of multi-rank talents (Impact 1-5): the talent catalog holds them;
+   - passive spells of live talent nodes (Impact 1-5, Omen of Clarity): the talent catalog holds
+     them;
    - client-internal helpers named "(DND)" or "(DNT)".
    Two spells claiming the same rank of one family resolve to the lower SkillLineAbility row,
    the client's original, and are reported on stderr. *)
@@ -56,22 +57,6 @@ let roman_split name =
       | Some n -> Some (String.sub name 0 i, n)
       | None -> None)
   | None -> None
-
-(* anonyfox.com's slug rule: lower case, every run of other characters (apostrophes too) is
-   one dash. "Light's Vigil" -> "light-s-vigil". *)
-let rust_slug s =
-  let b = Buffer.create (String.length s) in
-  let dash = ref false in
-  String.iter
-    (fun c ->
-      match Char.lowercase_ascii c with
-      | ('a' .. 'z' | '0' .. '9') as c ->
-          if !dash && Buffer.length b > 0 then Buffer.add_char b '-';
-          dash := false;
-          Buffer.add_char b c
-      | _ -> dash := true)
-    s;
-  Buffer.contents b
 
 let contains ~sub s =
   let ls = String.length sub and ln = String.length s in
@@ -177,51 +162,27 @@ let generate ctx b =
     let l = String.length n in
     l > 6 && (String.sub n (l - 5) 5 = "(DND)" || String.sub n (l - 5) 5 = "(DNT)")
   in
-  (* --- 1. talents ---------------------------------------------------------------------- *)
+  (* --- 1. talents: the live trait trees (Talents) ------------------------------------ *)
+  let grants = Talents.grants ctx in
+  let talent_nodes, _, _, _ = Talents.compute ctx in
+  let talent_of s = Hashtbl.find_opt grants s in
+  (* Passive spells of live talent nodes (Impact, Omen of Clarity) are talents, not abilities:
+     the talent catalog holds them. Active spells a node grants stay abilities. *)
+  let node_spells = Hashtbl.create 1024 in
+  List.iter
+    (fun (n : Talents.node) -> List.iter (fun s -> Hashtbl.replace node_spells s ()) (n.spell :: n.rank_spells))
+    talent_nodes;
+  (* Legacy Talent rows of talents no longer in a live tree count too: their passives are not
+     learnable abilities either. *)
   let tal = table ctx "Talent" in
-  let tab_line = List.map (fun (l, t) -> (t, l)) Roots.talent_tab_lines in
-  let talent_tier = Hashtbl.create 512
-  and talent_tab = Hashtbl.create 512
-  and talent_ranks = Hashtbl.create 512
-  and rank_spell_talent = Hashtbl.create 1024
-  and grant_talent = Hashtbl.create 512 in
-  let learn = table ctx "SpellLearnSpell" in
-  let learns = Table.group learn "SpellID" in
-  let eff = table ctx "SpellEffect" in
-  let effects = Table.group eff "SpellID" in
   Array.iter
     (fun r ->
-      let tid = Table.int tal "ID" r in
-      Hashtbl.replace talent_tier tid (Table.int tal "TierID" r);
-      Hashtbl.replace talent_tab tid (Table.int tal "TabID" r);
-      let ranks =
-        List.filter (fun s -> s > 0) (List.init 9 (fun i -> Table.int tal (sprintf "SpellRank_%d" i) r))
-      in
-      Hashtbl.replace talent_ranks tid (List.length ranks);
-      List.iter (fun s -> Hashtbl.replace rank_spell_talent s tid) ranks;
-      match ranks with
-      | s0 :: _ ->
-          List.iter
-            (fun l -> Hashtbl.replace grant_talent (Table.int learn "LearnSpellID" l) tid)
-            (Option.value ~default:[] (Hashtbl.find_opt learns s0));
-          List.iter
-            (fun e ->
-              (* SPELL_EFFECT_LEARN_SPELL *)
-              if Table.int eff "Effect" e = 36 && Table.int eff "DifficultyID" e = 0 then
-                Hashtbl.replace grant_talent (Table.int eff "EffectTriggerSpell" e) tid)
-            (Option.value ~default:[] (Hashtbl.find_opt effects s0))
-      | [] -> ())
+      for i = 0 to 8 do
+        let s = Table.int tal (sprintf "SpellRank_%d" i) r in
+        if s > 0 then Hashtbl.replace node_spells s ()
+      done)
     tal.rows;
-  let talent_of s =
-    match Hashtbl.find_opt grant_talent s with
-    | Some t -> Some t
-    | None -> Hashtbl.find_opt rank_spell_talent s
-  in
-  let multi_rank_talent_passive s =
-    match Hashtbl.find_opt rank_spell_talent s with
-    | Some t -> Hashtbl.find talent_ranks t > 1 && passive s
-    | None -> false
-  in
+  let multi_rank_talent_passive s = Hashtbl.mem node_spells s && passive s in
   (* --- 2. candidate rows --------------------------------------------------------------- *)
   let resolve_class mask line =
     match classes_of_mask mask with [ c ] -> Some c | _ -> Hashtbl.find_opt line_class line
@@ -258,38 +219,34 @@ let generate ctx b =
   let closure = Spells.closure_ids ctx in
   let synthetic =
     Hashtbl.fold
-      (fun s tid acc ->
+      (fun s (n : Talents.node) acc ->
         if Hashtbl.mem sla_spells s || passive s || not (Hashtbl.mem names s) then acc
         else
-          match List.assoc_opt (Hashtbl.find talent_tab tid) tab_line with
-          | None -> acc
-          | Some line ->
-              let class_ = Hashtbl.find_opt line_class line in
-              let mk sp =
-                {
-                  sla = 0;
-                  acquire = -1;
-                  line;
-                  spell = sp;
-                  class_;
-                  race_lo = 0;
-                  race_hi = 0;
-                  name = name_of sp;
-                  rank_text = rank_of sp;
-                }
-              in
-              let higher =
-                List.filter
-                  (fun sp ->
-                    sp <> s
-                    && (not (Hashtbl.mem sla_spells sp))
-                    && String.equal (name_of sp) (name_of s)
-                    && Int.equal (family_set sp) (family_set s)
-                    && match rank_number (rank_of sp) with Some n -> n >= 2 | None -> false)
-                  closure
-              in
-              mk s :: List.map mk higher @ acc)
-      grant_talent []
+          let mk sp =
+            {
+              sla = 0;
+              acquire = -1;
+              line = n.line;
+              spell = sp;
+              class_ = Some n.class_;
+              race_lo = 0;
+              race_hi = 0;
+              name = name_of sp;
+              rank_text = rank_of sp;
+            }
+          in
+          let higher =
+            List.filter
+              (fun sp ->
+                sp <> s
+                && (not (Hashtbl.mem sla_spells sp))
+                && String.equal (name_of sp) (name_of s)
+                && Int.equal (family_set sp) (family_set s)
+                && match rank_number (rank_of sp) with Some k -> k >= 2 | None -> false)
+              closure
+          in
+          (mk s :: List.map mk higher) @ acc)
+      grants []
     |> List.sort_uniq (fun a c -> compare a.spell c.spell)
   in
   let rows = rows @ synthetic in
@@ -448,17 +405,11 @@ let generate ctx b =
         failwith ("abilities: duplicate path " ^ path);
       Hashtbl.replace scope_slugs (scope ^ "/" ^ generated) ();
       Hashtbl.replace scope_slugs path ();
-      let tier_level =
-        match talent with
-        | Some tid -> 10 + (5 * Option.value ~default:0 (Hashtbl.find_opt talent_tier tid))
-        | None -> 0
-      in
       let prev = ref 0 in
       let rank_lits =
         List.mapi
           (fun i (n, r) ->
             ignore i;
-            ignore tier_level;
             let learned_at = max 1 (learn_level r.spell) in
             let lit =
               sprintf
@@ -483,7 +434,9 @@ let generate ctx b =
         owner
         (Emit.list (sprintf "Id.Class.Class %d") classes)
         (Emit.list (sprintf "Id.Race.Race %d") races)
-        (match talent with Some t -> sprintf "Some %d" t | None -> "None")
+        (match talent with
+         | Some (n : Talents.node) -> sprintf "Some (Id.Talent_node.Talent_node %d)" n.id
+         | None -> "None")
         (String.concat ";\n      " rank_lits))
     (List.rev !order);
   bprintf b "|]\n";

@@ -14,29 +14,56 @@ open Basics
 type node = Schema.talent_node
 type tree = Schema.talent_tree
 
+val trees : tree list
+(** The nine live class trees. *)
+
+val nodes : node array
+(** Every node of the nine live class trees, ordered by class, tab, row,
+    column. *)
+
 val tree : Id.Class.t -> tree
+(** @raise Not_found for a class without a talent tree. *)
 
 val of_class : Id.Class.t -> node list
 (** Every node of the class, ordered by tab, row, column. *)
 
+val of_tab : int -> node list
+(** By [TalentTab.ID]. *)
+
 val find : Id.Talent_node.t -> node option
+
+val by_path : string -> node option
+(** ["shaman/restoration/improved-healing-wave"]. *)
+
+val by_slug : Id.Class.t -> string -> node option
 
 val of_spell : Id.Spell.t -> (node * int) option
 (** The node and 1-based rank a talent spell belongs to. *)
 
-val by_slug : Id.Class.t -> string -> node option
 val name : node -> string
+
 val rank_spell : node -> int -> Spell.t option
+(** The spell of rank [r]: the legacy rank spell when the client keeps one,
+    else the node's spell. *)
 
 val grants : node -> Id.Spell.t list
-(** Active abilities the node teaches (e.g. Mortal Strike), as opposed to
+(** Active spells the node teaches (e.g. Mana Tide Totem), as opposed to
     passive modifiers. *)
 
 val points_required : node -> int
 (** Points that must already be spent in the tab: five per preceding row. *)
 
 val first_level : int
-(** The first level that grants a talent point (10). *)
+(** The first level that grants a talent point without Legacy perks (10). *)
 
-val points_at_level : ?legacy:Curated.Legacy.perk list -> int -> int
-(** Talent points available at a level, including Forever's Legacy perks. *)
+val point_cap : int
+(** At most 51 class talent points. *)
+
+val points_at_level : ?talented:int -> int -> int
+(** Talent points available at a level. [talented] is the rank (0 to 5) of the
+    Legacy perk "Talented", which moves the first point from level 10 to
+    level 9 down to 5. *)
+
+val level_for_row : ?talented:int -> int -> int
+(** The first level at which a node of this row can be taken, if every point
+    goes into its tab: row 0 at 10, row 6 at 40. *)

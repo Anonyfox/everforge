@@ -28,7 +28,7 @@ type family = Schema.ability = {
   owner : owner;
   classes : Id.Class.t list;
   races : Id.Race.t list;
-  talent : int option;
+  talent : Id.Talent_node.t option;
   ranks : rank array;
 }
 

@@ -14,3 +14,14 @@ races/human/ruthless	sword-specialization	Published on anonyfox.com (Rust core s
 races/high-order-skyborne/read-leyline	read-ley-line	Published on anonyfox.com (Rust core slug); client name differs or carries a label subtext.
 races/undead/touch-of-the-grave	touch-of-the-grave-martial	Published on anonyfox.com (Rust core slug); client name differs or carries a label subtext.
 priest/racials/night-elf/elune-s-grace	elunes-grace	Published on anonyfox.com (Rust core slug); client name differs or carries a label subtext.
+talents/mage/fire/accelerant	improved-fireball	Published on anonyfox.com (Rust core talent slug); the client renamed this talent (same spell 11069).
+talents/mage/fire/improved-fire-blast	wake-of-fire	Published on anonyfox.com (Rust core talent slug); the client renamed this talent (same spell 11078).
+talents/mage/frost/precision	elemental-precision	Published on anonyfox.com (Rust core talent slug); the client renamed this talent (same spell 29438).
+talents/paladin/retribution/unsealed-wrath	twist-of-light	Published on anonyfox.com (Rust core talent slug); the client renamed this talent (same spell 1310735).
+talents/druid/balance/moon-and-stars	improved-moonfire	Published on anonyfox.com (Rust core talent slug); the client renamed this talent (same spell 16821).
+talents/druid/balance/starlight-wrath	improved-wrath	Published on anonyfox.com (Rust core talent slug); the client renamed this talent (same spell 16814).
+talents/shaman/elemental-combat/trial-by-fire	improved-fire-nova	Published on anonyfox.com (Rust core talent slug); the client renamed this talent (same spell 16086).
+talents/warrior/fury/improved-whirlwind	raging-blows	Published on anonyfox.com (Rust core talent slug); the client renamed this talent (same spell 1310315).
+talents/rogue/combat/coup-de-grace	improved-eviscerate	Published on anonyfox.com (Rust core talent slug); the client renamed this talent (same spell 14162).
+talents/rogue/combat/efficient-strikes	improved-sinister-strike	Published on anonyfox.com (Rust core talent slug); the client renamed this talent (same spell 13732).
+talents/rogue/subtlety/quick-getaway	quietus	Published on anonyfox.com (Rust core talent slug); the client renamed this talent (same spell 1310728).

@@ -175,6 +175,7 @@ let generators =
     ("skill_lines_data", skill_lines);
     ("skill_line_abilities_data", Spells.skill_line_abilities);
     ("abilities_data", Abilities.generate);
+    ("talents_data", Talents.generate);
   ]
   @ Spells.generators
 

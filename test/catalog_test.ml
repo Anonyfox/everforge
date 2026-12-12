@@ -62,4 +62,23 @@ let () =
   eq_int "paths unique" (List.length (List.sort_uniq String.compare paths)) (List.length paths);
   check "shaman families" (List.length (Ability.of_class Class.shaman) > 40)
 
+(* Talents (rung 2.5): the live trait trees. *)
+let () =
+  eq_int "nine trees" (List.length Talent.trees) 9;
+  check "shaman nodes" (List.length (Talent.of_class Class.shaman) >= 48);
+  let sb = Option.get (Talent.by_path "hunter/beast-mastery/spirit-bond") in
+  eq_int "spirit bond ranks" sb.max_ranks 2;
+  eq_int "spirit bond row" sb.row 4;
+  eq_int "spirit bond column" sb.column 0;
+  eq_int "points at 10" (Talent.points_at_level 10) 1;
+  eq_int "points at 60" (Talent.points_at_level 60) 51;
+  eq_int "points at 9" (Talent.points_at_level 9) 0;
+  eq_int "talented 5 at 5" (Talent.points_at_level ~talented:5 5) 1;
+  eq_int "row 6 opens at 40" (Talent.level_for_row 6) 40;
+  (* Build 71346 replaced Lava Burst in the live Shaman tree with Lightning Mastery. *)
+  check "lava burst not a live talent" (Option.is_none (Talent.of_spell (Id.Spell.v 408490)));
+  check "paths unique"
+    (let ps = Array.to_list (Array.map (fun (n : Talent.node) -> n.path) Talent.nodes) in
+     List.length (List.sort_uniq String.compare ps) = List.length ps)
+
 let () = finish ()

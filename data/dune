@@ -43,7 +43,8 @@
   spells_data_14.ml
   spells_data_15.ml
   skill_line_abilities_data.ml
-  abilities_data.ml)
+  abilities_data.ml
+  talents_data.ml)
  (deps
   (glob_files %{project_root}/inputs/wowf-1.60.1.71346/*)
   (glob_files %{project_root}/curation/*.tsv))

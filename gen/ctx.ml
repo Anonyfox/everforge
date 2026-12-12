@@ -60,3 +60,18 @@ let icon ctx fdid =
   sprintf "{ file_data_id = Id.File_data.File_data %d; name = %S }" fdid
     (icon_name ctx fdid)
 
+(* anonyfox.com's slug rule: lower case, every run of other characters (apostrophes too) is
+   one dash. "Light's Vigil" -> "light-s-vigil". *)
+let rust_slug s =
+  let b = Buffer.create (String.length s) in
+  let dash = ref false in
+  String.iter
+    (fun c ->
+      match Char.lowercase_ascii c with
+      | ('a' .. 'z' | '0' .. '9') as c ->
+          if !dash && Buffer.length b > 0 then Buffer.add_char b '-';
+          dash := false;
+          Buffer.add_char b c
+      | _ -> dash := true)
+    s;
+  Buffer.contents b

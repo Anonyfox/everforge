@@ -71,7 +71,7 @@ let ability (a : Ability.t) =
     (js f.path) (js f.slug) (js f.name) (js owner)
     (String.concat "," (List.map (fun c -> string_of_int (Id.Class.to_int c)) f.classes))
     (String.concat "," (List.map (fun r -> string_of_int (Id.Race.to_int r)) f.races))
-    (match f.talent with Some t -> string_of_int t | None -> "null")
+    (match f.talent with Some t -> string_of_int (Id.Talent_node.to_int t) | None -> "null")
     (String.concat ","
        (Array.to_list
           (Array.map
@@ -80,10 +80,24 @@ let ability (a : Ability.t) =
                  (Id.Spell.to_int r.spell) r.learned_at r.skill_line_ability)
              f.ranks)))
 
+let talent (n : Talent.node) =
+  Printf.printf
+    "{\"node\":%d,\"tree\":%d,\"class\":%d,\"tab\":%d,\"line\":%d,\"path\":%s,\"slug\":%s,\"name\":%s,\"row\":%d,\"column\":%d,\"x\":%d,\"y\":%d,\"max_ranks\":%d,\"entry\":%d,\"definition\":%d,\"spell\":%d,\"rank_spells\":[%s],\"prerequisites\":[%s]}\n"
+    (Id.Talent_node.to_int n.id) (Id.Talent_tree.to_int n.tree) (Id.Class.to_int n.class_) n.tab
+    (Id.Skill_line.to_int n.skill_line) (js n.path) (js n.slug) (js n.name) n.row n.column n.x n.y
+    n.max_ranks n.entry n.definition (Id.Spell.to_int n.spell)
+    (String.concat "," (Array.to_list (Array.map (fun s -> string_of_int (Id.Spell.to_int s)) n.rank_spells)))
+    (String.concat ","
+       (List.map
+          (fun (Schema.Requires { node; ranks; edge; _ }) ->
+            Printf.sprintf "[%d,%d,%d]" (Id.Talent_node.to_int node) ranks edge)
+          n.edges))
+
 let () =
   match Sys.argv with
+  | [| _; "talents" |] -> Array.iter talent Talent.nodes
   | [| _; "spells" |] -> Spell.iter spell
   | [| _; "abilities" |] -> List.iter ability Ability.all
   | _ ->
-      prerr_endline "usage: dump spells|abilities";
+      prerr_endline "usage: dump spells|abilities|talents";
       exit 2

@@ -48,7 +48,8 @@ type family = Schema.ability = {
   owner : owner;
   classes : Id.Class.t list;  (** Who may learn it; empty for every class. *)
   races : Id.Race.t list;  (** Who may learn it; empty for every race. *)
-  talent : int option;  (** [Talent.ID] whose first rank grants it. *)
+  talent : Id.Talent_node.t option;
+      (** The talent node that grants it; its row gates the first rank. *)
   ranks : rank array;
 }
 

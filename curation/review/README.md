@@ -68,7 +68,10 @@ anything outside the two output files.** Other workers run at the same time.
    - `everforge-wrong`: everforge reads, joins or roots the data wrong. Explain exactly (table,
      column, row) so it can be fixed in the generator.
    - `removed-or-moved`: the spell left the player data (for `missing`): say where it went (other
-     skill line, other rank IDs, gone) with the row evidence.
+     skill line, other rank IDs, gone) with the row evidence. **First check that the spell still
+     exists at all** (`SpellName` row in 71346): a SkillLineAbility row can outlive its spell
+     (Blessing of Light 19977 has an orphaned row but no spell left), and a deleted spell is
+     `removed-or-moved`, never an owner question.
    - `needs-owner`: you cannot decide from evidence. Say what would decide it.
 3. **Patch notes.** Search Blizzard's official World of Warcraft: Forever patch notes and hotfix
    posts (worldofwarcraft.blizzard.com news, the official forums' blue posts) for this class's

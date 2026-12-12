@@ -255,7 +255,6 @@
   "insect-swarm",
   "moonfire",
   "moonkin-form",
-  "omen-of-clarity",
   "nature-s-grasp",
   "soothe-animal",
   "starfire",
@@ -775,6 +774,12 @@
    "slug": "greater-blessing-of-salvation",
    "spells": [
     25895
+   ]
+  },
+  {
+   "slug": "omen-of-clarity",
+   "spells": [
+    16864
    ]
   },
   {

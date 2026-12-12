@@ -282,32 +282,57 @@ type ability = {
   owner : ability_owner;
   classes : Id.Class.t list;  (** Who may learn it; empty for every class. *)
   races : Id.Race.t list;  (** Who may learn it; empty for every race. *)
-  talent : int option;  (** [Talent.ID] whose first rank grants it. *)
+  talent : Id.Talent_node.t option;
+      (** The talent node that grants it; its row gates the first rank. *)
   ranks : ability_rank array;  (** In rank order. *)
 }
 
 (** {1 Talents} *)
 
-type talent_edge = Requires of { node : Id.Talent_node.t; ranks : int }
+(** A prerequisite: another node of the same tree, and the rank it needs. *)
+type talent_edge =
+  | Requires of {
+      node : Id.Talent_node.t;
+      ranks : int;
+          (** From the matching legacy [Talent.PrereqRank]; the parent's
+              maximum when no legacy row says. *)
+      edge : int;  (** [TraitEdge.ID]. *)
+      kind : int;  (** [TraitEdge.Type]. *)
+    }
 
+(** One talent: a [TraitNode] of a class's live tree. In Forever each class
+    has one trait tree holding its three tabs side by side. *)
 type talent_node = {
-  id : Id.Talent_node.t;
+  id : Id.Talent_node.t;  (** [TraitNode.ID]. *)
   tree : Id.Talent_tree.t;
-  tab : int;  (** Talent tab order within the class (0..2). *)
-  tab_name : string;
-  row : int;
-  column : int;
-  max_ranks : int;
-  spells : Id.Spell.t array;  (** One spell per rank, in rank order. *)
-  edges : talent_edge list;
+  class_ : Id.Class.t;
+  tab : int;  (** [TalentTab.ID]. *)
+  skill_line : Id.Skill_line.t;  (** The tab's spell school, e.g. Restoration. *)
+  path : string;
+      (** ["shaman/restoration/improved-healing-wave"]: the class, the tab's
+          skill line and the slug, as anonyfox.com addresses talents. *)
+  slug : string;
+  name : string;
   icon : icon;
+  row : int;  (** 0-based; a row needs five points per preceding row. *)
+  column : int;  (** 0-based within the tab. *)
+  x : int;  (** [TraitNode.PosX], for exact client layout. *)
+  y : int;
+  max_ranks : int;
+  entry : int;  (** [TraitNodeEntry.ID]. *)
+  definition : int;  (** [TraitDefinition.ID]. *)
+  spell : Id.Spell.t;  (** [TraitDefinition.SpellID]: the node's spell. *)
+  rank_spells : Id.Spell.t array;
+      (** Legacy [Talent.SpellRank_N], one spell per rank, when the client
+          keeps a legacy row for the node; empty otherwise. *)
+  edges : talent_edge list;
 }
 
 type talent_tree = {
-  id : Id.Talent_tree.t;
+  id : Id.Talent_tree.t;  (** [TraitTree.ID]. *)
   class_ : Id.Class.t;
-  name : string;
-  tabs : (string * icon) list;
+  tabs : (int * Id.Skill_line.t * string) list;
+      (** [TalentTab.ID], its skill line, its name; in client order. *)
 }
 
 (** {1 Items} *)

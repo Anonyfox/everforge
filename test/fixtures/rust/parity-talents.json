@@ -1,0 +1,2800 @@
+{
+ "exact": 342,
+ "diffs": [
+  {
+   "node": 104972,
+   "slug": "improved-revive-pet",
+   "name": "Improved Revive Pet",
+   "field": "column",
+   "rust": 3,
+   "everforge": 2
+  },
+  {
+   "node": 104972,
+   "slug": "improved-revive-pet",
+   "name": "Improved Revive Pet",
+   "field": "x",
+   "rust": 2820,
+   "everforge": 2220
+  },
+  {
+   "node": 104964,
+   "slug": "intimidation",
+   "name": "Intimidation",
+   "field": "prerequisites",
+   "rust": "[[104970,1]]",
+   "everforge": "[[104961,1],[104970,1]]"
+  },
+  {
+   "node": 104973,
+   "slug": "pathfinding",
+   "name": "Pathfinding",
+   "field": "row",
+   "rust": 1,
+   "everforge": 2
+  },
+  {
+   "node": 104973,
+   "slug": "pathfinding",
+   "name": "Pathfinding",
+   "field": "column",
+   "rust": 2,
+   "everforge": 0
+  },
+  {
+   "node": 104973,
+   "slug": "pathfinding",
+   "name": "Pathfinding",
+   "field": "x",
+   "rust": 2220,
+   "everforge": 1020
+  },
+  {
+   "node": 104973,
+   "slug": "pathfinding",
+   "name": "Pathfinding",
+   "field": "y",
+   "rust": 2730,
+   "everforge": 3330
+  },
+  {
+   "node": 105923,
+   "slug": "malediction",
+   "name": "Malediction",
+   "field": "max_ranks",
+   "rust": 5,
+   "everforge": 2
+  },
+  {
+   "node": 105923,
+   "slug": "malediction",
+   "name": "Malediction",
+   "field": "spell",
+   "rust": 1225177,
+   "everforge": 18218
+  },
+  {
+   "node": 105923,
+   "slug": "malediction",
+   "name": "Malediction",
+   "field": "slug",
+   "rust": "malediction",
+   "everforge": "grim-reach"
+  },
+  {
+   "node": 105814,
+   "slug": "arcane-focus",
+   "field": "missing"
+  },
+  {
+   "node": 105809,
+   "slug": "arcane-resilience",
+   "name": "Arcane Resilience",
+   "field": "spell",
+   "rust": 28574,
+   "everforge": 400588
+  },
+  {
+   "node": 105809,
+   "slug": "arcane-resilience",
+   "name": "Arcane Resilience",
+   "field": "slug",
+   "rust": "arcane-resilience",
+   "everforge": "missile-barrage"
+  },
+  {
+   "node": 105813,
+   "slug": "improved-channeling",
+   "name": "Improved Channeling",
+   "field": "column",
+   "rust": 2,
+   "everforge": 1
+  },
+  {
+   "node": 105813,
+   "slug": "improved-channeling",
+   "name": "Improved Channeling",
+   "field": "x",
+   "rust": 2220,
+   "everforge": 1620
+  },
+  {
+   "node": 105802,
+   "slug": "missile-barrage",
+   "name": "Missile Barrage",
+   "field": "row",
+   "rust": 3,
+   "everforge": 0
+  },
+  {
+   "node": 105802,
+   "slug": "missile-barrage",
+   "name": "Missile Barrage",
+   "field": "column",
+   "rust": 3,
+   "everforge": 2
+  },
+  {
+   "node": 105802,
+   "slug": "missile-barrage",
+   "name": "Missile Barrage",
+   "field": "max_ranks",
+   "rust": 1,
+   "everforge": 3
+  },
+  {
+   "node": 105802,
+   "slug": "missile-barrage",
+   "name": "Missile Barrage",
+   "field": "spell",
+   "rust": 400588,
+   "everforge": 28574
+  },
+  {
+   "node": 105802,
+   "slug": "missile-barrage",
+   "name": "Missile Barrage",
+   "field": "x",
+   "rust": 2820,
+   "everforge": 2220
+  },
+  {
+   "node": 105802,
+   "slug": "missile-barrage",
+   "name": "Missile Barrage",
+   "field": "y",
+   "rust": 3930,
+   "everforge": 2130
+  },
+  {
+   "node": 105802,
+   "slug": "missile-barrage",
+   "name": "Missile Barrage",
+   "field": "slug",
+   "rust": "missile-barrage",
+   "everforge": "arcane-resilience"
+  },
+  {
+   "node": 105782,
+   "slug": "fire-power",
+   "name": "Fire Power",
+   "field": "max_ranks",
+   "rust": 5,
+   "everforge": 3
+  },
+  {
+   "node": 105796,
+   "slug": "incineration",
+   "name": "Incineration",
+   "field": "max_ranks",
+   "rust": 3,
+   "everforge": 5
+  },
+  {
+   "node": 105797,
+   "slug": "wake-of-fire",
+   "name": "Wake of Fire",
+   "field": "row",
+   "rust": 0,
+   "everforge": 2
+  },
+  {
+   "node": 105797,
+   "slug": "wake-of-fire",
+   "name": "Wake of Fire",
+   "field": "column",
+   "rust": 0,
+   "everforge": 3
+  },
+  {
+   "node": 105797,
+   "slug": "wake-of-fire",
+   "name": "Wake of Fire",
+   "field": "x",
+   "rust": 5020,
+   "everforge": 6820
+  },
+  {
+   "node": 105797,
+   "slug": "wake-of-fire",
+   "name": "Wake of Fire",
+   "field": "y",
+   "rust": 2130,
+   "everforge": 3330
+  },
+  {
+   "node": 105778,
+   "slug": "elemental-precision",
+   "name": "Elemental Precision",
+   "field": "max_ranks",
+   "rust": 5,
+   "everforge": 3
+  },
+  {
+   "node": 105772,
+   "slug": "frost-channeling",
+   "name": "Frost Channeling",
+   "field": "column",
+   "rust": 1,
+   "everforge": 0
+  },
+  {
+   "node": 105772,
+   "slug": "frost-channeling",
+   "name": "Frost Channeling",
+   "field": "x",
+   "rust": 9680,
+   "everforge": 9080
+  },
+  {
+   "node": 105774,
+   "slug": "frostbite",
+   "name": "Frostbite",
+   "field": "column",
+   "rust": 3,
+   "everforge": 1
+  },
+  {
+   "node": 105774,
+   "slug": "frostbite",
+   "name": "Frostbite",
+   "field": "x",
+   "rust": 10880,
+   "everforge": 9680
+  },
+  {
+   "node": 105771,
+   "slug": "improved-blizzard",
+   "name": "Improved Blizzard",
+   "field": "column",
+   "rust": 3,
+   "everforge": 1
+  },
+  {
+   "node": 105771,
+   "slug": "improved-blizzard",
+   "name": "Improved Blizzard",
+   "field": "x",
+   "rust": 10880,
+   "everforge": 9680
+  },
+  {
+   "node": 105776,
+   "slug": "permafrost",
+   "name": "Permafrost",
+   "field": "column",
+   "rust": 1,
+   "everforge": 3
+  },
+  {
+   "node": 105776,
+   "slug": "permafrost",
+   "name": "Permafrost",
+   "field": "x",
+   "rust": 9680,
+   "everforge": 10880
+  },
+  {
+   "node": 105773,
+   "slug": "piercing-ice",
+   "field": "missing"
+  },
+  {
+   "node": 110872,
+   "slug": "consecrated-ground",
+   "name": "Consecrated Ground",
+   "field": "column",
+   "rust": 2,
+   "everforge": 0
+  },
+  {
+   "node": 110872,
+   "slug": "consecrated-ground",
+   "name": "Consecrated Ground",
+   "field": "x",
+   "rust": 2220,
+   "everforge": 1020
+  },
+  {
+   "node": 105325,
+   "slug": "divine-favor",
+   "name": "Divine Favor",
+   "field": "row",
+   "rust": 3,
+   "everforge": 2
+  },
+  {
+   "node": 105325,
+   "slug": "divine-favor",
+   "name": "Divine Favor",
+   "field": "column",
+   "rust": 2,
+   "everforge": 0
+  },
+  {
+   "node": 105325,
+   "slug": "divine-favor",
+   "name": "Divine Favor",
+   "field": "x",
+   "rust": 2220,
+   "everforge": 1020
+  },
+  {
+   "node": 105325,
+   "slug": "divine-favor",
+   "name": "Divine Favor",
+   "field": "y",
+   "rust": 3930,
+   "everforge": 3330
+  },
+  {
+   "node": 105332,
+   "slug": "divine-intellect",
+   "name": "Divine Intellect",
+   "field": "tab",
+   "rust": "PaladinHoly",
+   "everforge": "paladin/protection/divine-intellect"
+  },
+  {
+   "node": 105332,
+   "slug": "divine-intellect",
+   "name": "Divine Intellect",
+   "field": "column",
+   "rust": 2,
+   "everforge": 1
+  },
+  {
+   "node": 105332,
+   "slug": "divine-intellect",
+   "name": "Divine Intellect",
+   "field": "x",
+   "rust": 2220,
+   "everforge": 5620
+  },
+  {
+   "node": 105324,
+   "slug": "divine-precision",
+   "name": "Divine Precision",
+   "field": "row",
+   "rust": 4,
+   "everforge": 3
+  },
+  {
+   "node": 105324,
+   "slug": "divine-precision",
+   "name": "Divine Precision",
+   "field": "max_ranks",
+   "rust": 3,
+   "everforge": 2
+  },
+  {
+   "node": 105324,
+   "slug": "divine-precision",
+   "name": "Divine Precision",
+   "field": "y",
+   "rust": 4530,
+   "everforge": 3930
+  },
+  {
+   "node": 105324,
+   "slug": "divine-precision",
+   "name": "Divine Precision",
+   "field": "prerequisites",
+   "rust": "[[105323,1]]",
+   "everforge": "[]"
+  },
+  {
+   "node": 105639,
+   "slug": "divine-strength",
+   "name": "Divine Strength",
+   "field": "tab",
+   "rust": "PaladinHoly",
+   "everforge": "paladin/protection/stoicism"
+  },
+  {
+   "node": 105639,
+   "slug": "divine-strength",
+   "name": "Divine Strength",
+   "field": "row",
+   "rust": 0,
+   "everforge": 4
+  },
+  {
+   "node": 105639,
+   "slug": "divine-strength",
+   "name": "Divine Strength",
+   "field": "column",
+   "rust": 1,
+   "everforge": 0
+  },
+  {
+   "node": 105639,
+   "slug": "divine-strength",
+   "name": "Divine Strength",
+   "field": "max_ranks",
+   "rust": 5,
+   "everforge": 2
+  },
+  {
+   "node": 105639,
+   "slug": "divine-strength",
+   "name": "Divine Strength",
+   "field": "spell",
+   "rust": 20262,
+   "everforge": 1328546
+  },
+  {
+   "node": 105639,
+   "slug": "divine-strength",
+   "name": "Divine Strength",
+   "field": "x",
+   "rust": 1620,
+   "everforge": 5020
+  },
+  {
+   "node": 105639,
+   "slug": "divine-strength",
+   "name": "Divine Strength",
+   "field": "y",
+   "rust": 2130,
+   "everforge": 4530
+  },
+  {
+   "node": 105639,
+   "slug": "divine-strength",
+   "name": "Divine Strength",
+   "field": "slug",
+   "rust": "divine-strength",
+   "everforge": "stoicism"
+  },
+  {
+   "node": 105329,
+   "slug": "illumination",
+   "name": "Illumination",
+   "field": "row",
+   "rust": 3,
+   "everforge": 2
+  },
+  {
+   "node": 105329,
+   "slug": "illumination",
+   "name": "Illumination",
+   "field": "y",
+   "rust": 3930,
+   "everforge": 3330
+  },
+  {
+   "node": 105329,
+   "slug": "illumination",
+   "name": "Illumination",
+   "field": "prerequisites",
+   "rust": "[[110871,3]]",
+   "everforge": "[[110871,2]]"
+  },
+  {
+   "node": 105334,
+   "slug": "improved-seals",
+   "name": "Improved Seals",
+   "field": "max_ranks",
+   "rust": 3,
+   "everforge": 5
+  },
+  {
+   "node": 110873,
+   "slug": "infusion-of-light",
+   "name": "Infusion of Light",
+   "field": "column",
+   "rust": 0,
+   "everforge": 1
+  },
+  {
+   "node": 110873,
+   "slug": "infusion-of-light",
+   "name": "Infusion of Light",
+   "field": "x",
+   "rust": 1020,
+   "everforge": 1620
+  },
+  {
+   "node": 105327,
+   "slug": "purifying-power",
+   "name": "Purifying Power",
+   "field": "row",
+   "rust": 2,
+   "everforge": 1
+  },
+  {
+   "node": 105327,
+   "slug": "purifying-power",
+   "name": "Purifying Power",
+   "field": "column",
+   "rust": 2,
+   "everforge": 3
+  },
+  {
+   "node": 105327,
+   "slug": "purifying-power",
+   "name": "Purifying Power",
+   "field": "x",
+   "rust": 2220,
+   "everforge": 2820
+  },
+  {
+   "node": 105327,
+   "slug": "purifying-power",
+   "name": "Purifying Power",
+   "field": "y",
+   "rust": 3330,
+   "everforge": 2730
+  },
+  {
+   "node": 110871,
+   "slug": "reverence",
+   "name": "Reverence",
+   "field": "row",
+   "rust": 2,
+   "everforge": 1
+  },
+  {
+   "node": 110871,
+   "slug": "reverence",
+   "name": "Reverence",
+   "field": "max_ranks",
+   "rust": 3,
+   "everforge": 2
+  },
+  {
+   "node": 110871,
+   "slug": "reverence",
+   "name": "Reverence",
+   "field": "y",
+   "rust": 3330,
+   "everforge": 2730
+  },
+  {
+   "node": 105335,
+   "slug": "spiritual-focus",
+   "name": "Spiritual Focus",
+   "field": "row",
+   "rust": 1,
+   "everforge": 0
+  },
+  {
+   "node": 105335,
+   "slug": "spiritual-focus",
+   "name": "Spiritual Focus",
+   "field": "max_ranks",
+   "rust": 2,
+   "everforge": 5
+  },
+  {
+   "node": 105335,
+   "slug": "spiritual-focus",
+   "name": "Spiritual Focus",
+   "field": "y",
+   "rust": 2730,
+   "everforge": 2130
+  },
+  {
+   "node": 105331,
+   "slug": "unyielding-faith",
+   "name": "Unyielding Faith",
+   "field": "tab",
+   "rust": "PaladinHoly",
+   "everforge": "paladin/retribution/unyielding-faith"
+  },
+  {
+   "node": 105331,
+   "slug": "unyielding-faith",
+   "name": "Unyielding Faith",
+   "field": "row",
+   "rust": 1,
+   "everforge": 2
+  },
+  {
+   "node": 105331,
+   "slug": "unyielding-faith",
+   "name": "Unyielding Faith",
+   "field": "column",
+   "rust": 3,
+   "everforge": 1
+  },
+  {
+   "node": 105331,
+   "slug": "unyielding-faith",
+   "name": "Unyielding Faith",
+   "field": "x",
+   "rust": 2820,
+   "everforge": 9680
+  },
+  {
+   "node": 105331,
+   "slug": "unyielding-faith",
+   "name": "Unyielding Faith",
+   "field": "y",
+   "rust": 2730,
+   "everforge": 3330
+  },
+  {
+   "node": 105330,
+   "slug": "voice-of-truth",
+   "name": "Voice of Truth",
+   "field": "row",
+   "rust": 2,
+   "everforge": 3
+  },
+  {
+   "node": 105330,
+   "slug": "voice-of-truth",
+   "name": "Voice of Truth",
+   "field": "column",
+   "rust": 0,
+   "everforge": 2
+  },
+  {
+   "node": 105330,
+   "slug": "voice-of-truth",
+   "name": "Voice of Truth",
+   "field": "spell",
+   "rust": 1310897,
+   "everforge": 1328548
+  },
+  {
+   "node": 105330,
+   "slug": "voice-of-truth",
+   "name": "Voice of Truth",
+   "field": "x",
+   "rust": 1020,
+   "everforge": 2220
+  },
+  {
+   "node": 105330,
+   "slug": "voice-of-truth",
+   "name": "Voice of Truth",
+   "field": "y",
+   "rust": 3330,
+   "everforge": 3930
+  },
+  {
+   "node": 105330,
+   "slug": "voice-of-truth",
+   "name": "Voice of Truth",
+   "field": "slug",
+   "rust": "voice-of-truth",
+   "everforge": "oath-of-light"
+  },
+  {
+   "node": 105636,
+   "slug": "anticipation",
+   "name": "Anticipation",
+   "field": "row",
+   "rust": 1,
+   "everforge": 3
+  },
+  {
+   "node": 105636,
+   "slug": "anticipation",
+   "name": "Anticipation",
+   "field": "column",
+   "rust": 3,
+   "everforge": 2
+  },
+  {
+   "node": 105636,
+   "slug": "anticipation",
+   "name": "Anticipation",
+   "field": "x",
+   "rust": 6820,
+   "everforge": 6220
+  },
+  {
+   "node": 105636,
+   "slug": "anticipation",
+   "name": "Anticipation",
+   "field": "y",
+   "rust": 2730,
+   "everforge": 3930
+  },
+  {
+   "node": 105628,
+   "slug": "holy-shield",
+   "name": "Holy Shield",
+   "field": "row",
+   "rust": 6,
+   "everforge": 4
+  },
+  {
+   "node": 105628,
+   "slug": "holy-shield",
+   "name": "Holy Shield",
+   "field": "y",
+   "rust": 5730,
+   "everforge": 4530
+  },
+  {
+   "node": 105628,
+   "slug": "holy-shield",
+   "name": "Holy Shield",
+   "field": "prerequisites",
+   "rust": "[[105625,1]]",
+   "everforge": "[]"
+  },
+  {
+   "node": 105633,
+   "slug": "improved-hammer-of-justice",
+   "name": "Improved Hammer of Justice",
+   "field": "row",
+   "rust": 3,
+   "everforge": 2
+  },
+  {
+   "node": 105633,
+   "slug": "improved-hammer-of-justice",
+   "name": "Improved Hammer of Justice",
+   "field": "column",
+   "rust": 2,
+   "everforge": 1
+  },
+  {
+   "node": 105633,
+   "slug": "improved-hammer-of-justice",
+   "name": "Improved Hammer of Justice",
+   "field": "x",
+   "rust": 6220,
+   "everforge": 5620
+  },
+  {
+   "node": 105633,
+   "slug": "improved-hammer-of-justice",
+   "name": "Improved Hammer of Justice",
+   "field": "y",
+   "rust": 3930,
+   "everforge": 3330
+  },
+  {
+   "node": 105634,
+   "slug": "improved-righteous-fury",
+   "name": "Improved Righteous Fury",
+   "field": "row",
+   "rust": 2,
+   "everforge": 3
+  },
+  {
+   "node": 105634,
+   "slug": "improved-righteous-fury",
+   "name": "Improved Righteous Fury",
+   "field": "y",
+   "rust": 3330,
+   "everforge": 3930
+  },
+  {
+   "node": 110875,
+   "slug": "improved-seal-of-fury",
+   "name": "Improved Seal of Fury",
+   "field": "row",
+   "rust": 2,
+   "everforge": 6
+  },
+  {
+   "node": 110875,
+   "slug": "improved-seal-of-fury",
+   "name": "Improved Seal of Fury",
+   "field": "column",
+   "rust": 0,
+   "everforge": 1
+  },
+  {
+   "node": 110875,
+   "slug": "improved-seal-of-fury",
+   "name": "Improved Seal of Fury",
+   "field": "spell",
+   "rust": 1314103,
+   "everforge": 1328544
+  },
+  {
+   "node": 110875,
+   "slug": "improved-seal-of-fury",
+   "name": "Improved Seal of Fury",
+   "field": "x",
+   "rust": 5030,
+   "everforge": 5620
+  },
+  {
+   "node": 110875,
+   "slug": "improved-seal-of-fury",
+   "name": "Improved Seal of Fury",
+   "field": "y",
+   "rust": 3330,
+   "everforge": 5730
+  },
+  {
+   "node": 110875,
+   "slug": "improved-seal-of-fury",
+   "name": "Improved Seal of Fury",
+   "field": "prerequisites",
+   "rust": "[]",
+   "everforge": "[[105628,1]]"
+  },
+  {
+   "node": 110875,
+   "slug": "improved-seal-of-fury",
+   "name": "Improved Seal of Fury",
+   "field": "slug",
+   "rust": "improved-seal-of-fury",
+   "everforge": "shieldsworn"
+  },
+  {
+   "node": 110879,
+   "slug": "iron-creed",
+   "name": "Iron Creed",
+   "field": "max_ranks",
+   "rust": 5,
+   "everforge": 3
+  },
+  {
+   "node": 105629,
+   "slug": "one-handed-weapon-specialization",
+   "field": "missing"
+  },
+  {
+   "node": 105632,
+   "slug": "sacred-duty",
+   "name": "Sacred Duty",
+   "field": "row",
+   "rust": 2,
+   "everforge": 1
+  },
+  {
+   "node": 105632,
+   "slug": "sacred-duty",
+   "name": "Sacred Duty",
+   "field": "y",
+   "rust": 3330,
+   "everforge": 2730
+  },
+  {
+   "node": 110874,
+   "slug": "shield-specialization",
+   "name": "Shield Specialization",
+   "field": "max_ranks",
+   "rust": 3,
+   "everforge": 2
+  },
+  {
+   "node": 110878,
+   "slug": "swift-judgement",
+   "name": "Swift Judgement",
+   "field": "x",
+   "rust": 5030,
+   "everforge": 5020
+  },
+  {
+   "node": 110878,
+   "slug": "swift-judgement",
+   "name": "Swift Judgement",
+   "field": "prerequisites",
+   "rust": "[[110875,1]]",
+   "everforge": "[[105625,1]]"
+  },
+  {
+   "node": 105625,
+   "slug": "templar-s-bulwark",
+   "name": "Templar's Bulwark",
+   "field": "row",
+   "rust": 4,
+   "everforge": 2
+  },
+  {
+   "node": 105625,
+   "slug": "templar-s-bulwark",
+   "name": "Templar's Bulwark",
+   "field": "column",
+   "rust": 1,
+   "everforge": 0
+  },
+  {
+   "node": 105625,
+   "slug": "templar-s-bulwark",
+   "name": "Templar's Bulwark",
+   "field": "x",
+   "rust": 5620,
+   "everforge": 5020
+  },
+  {
+   "node": 105625,
+   "slug": "templar-s-bulwark",
+   "name": "Templar's Bulwark",
+   "field": "y",
+   "rust": 4530,
+   "everforge": 3330
+  },
+  {
+   "node": 105630,
+   "slug": "toughness",
+   "name": "Toughness",
+   "field": "row",
+   "rust": 0,
+   "everforge": 2
+  },
+  {
+   "node": 105630,
+   "slug": "toughness",
+   "name": "Toughness",
+   "field": "column",
+   "rust": 1,
+   "everforge": 3
+  },
+  {
+   "node": 105630,
+   "slug": "toughness",
+   "name": "Toughness",
+   "field": "x",
+   "rust": 5620,
+   "everforge": 6820
+  },
+  {
+   "node": 105630,
+   "slug": "toughness",
+   "name": "Toughness",
+   "field": "y",
+   "rust": 2130,
+   "everforge": 3330
+  },
+  {
+   "node": 110882,
+   "slug": "champion-of-the-light",
+   "name": "Champion of the Light",
+   "field": "column",
+   "rust": 1,
+   "everforge": 2
+  },
+  {
+   "node": 110882,
+   "slug": "champion-of-the-light",
+   "name": "Champion of the Light",
+   "field": "max_ranks",
+   "rust": 3,
+   "everforge": 5
+  },
+  {
+   "node": 110882,
+   "slug": "champion-of-the-light",
+   "name": "Champion of the Light",
+   "field": "x",
+   "rust": 9680,
+   "everforge": 10280
+  },
+  {
+   "node": 105703,
+   "slug": "conviction",
+   "name": "Conviction",
+   "field": "column",
+   "rust": 2,
+   "everforge": 1
+  },
+  {
+   "node": 105703,
+   "slug": "conviction",
+   "name": "Conviction",
+   "field": "max_ranks",
+   "rust": 5,
+   "everforge": 3
+  },
+  {
+   "node": 105703,
+   "slug": "conviction",
+   "name": "Conviction",
+   "field": "x",
+   "rust": 10280,
+   "everforge": 9680
+  },
+  {
+   "node": 105704,
+   "slug": "holy-conduit",
+   "name": "Holy Conduit",
+   "field": "tab",
+   "rust": "PaladinRetribution",
+   "everforge": "paladin/holy/holy-conduit"
+  },
+  {
+   "node": 105704,
+   "slug": "holy-conduit",
+   "name": "Holy Conduit",
+   "field": "row",
+   "rust": 1,
+   "everforge": 2
+  },
+  {
+   "node": 105704,
+   "slug": "holy-conduit",
+   "name": "Holy Conduit",
+   "field": "column",
+   "rust": 1,
+   "everforge": 2
+  },
+  {
+   "node": 105704,
+   "slug": "holy-conduit",
+   "name": "Holy Conduit",
+   "field": "x",
+   "rust": 9680,
+   "everforge": 2220
+  },
+  {
+   "node": 105704,
+   "slug": "holy-conduit",
+   "name": "Holy Conduit",
+   "field": "y",
+   "rust": 2730,
+   "everforge": 3330
+  },
+  {
+   "node": 110880,
+   "slug": "instrument-of-law",
+   "field": "missing"
+  },
+  {
+   "node": 105694,
+   "slug": "repentance",
+   "name": "Repentance",
+   "field": "column",
+   "rust": 2,
+   "everforge": 1
+  },
+  {
+   "node": 105694,
+   "slug": "repentance",
+   "name": "Repentance",
+   "field": "x",
+   "rust": 10280,
+   "everforge": 9680
+  },
+  {
+   "node": 105700,
+   "slug": "sacred-arbiter",
+   "name": "Sacred Arbiter",
+   "field": "column",
+   "rust": 2,
+   "everforge": 1
+  },
+  {
+   "node": 105700,
+   "slug": "sacred-arbiter",
+   "name": "Sacred Arbiter",
+   "field": "x",
+   "rust": 10280,
+   "everforge": 9680
+  },
+  {
+   "node": 105701,
+   "slug": "sanctified-judgement",
+   "name": "Sanctified Judgement",
+   "field": "row",
+   "rust": 2,
+   "everforge": 1
+  },
+  {
+   "node": 105701,
+   "slug": "sanctified-judgement",
+   "name": "Sanctified Judgement",
+   "field": "column",
+   "rust": 1,
+   "everforge": 2
+  },
+  {
+   "node": 105701,
+   "slug": "sanctified-judgement",
+   "name": "Sanctified Judgement",
+   "field": "x",
+   "rust": 9680,
+   "everforge": 10280
+  },
+  {
+   "node": 105701,
+   "slug": "sanctified-judgement",
+   "name": "Sanctified Judgement",
+   "field": "y",
+   "rust": 3330,
+   "everforge": 2730
+  },
+  {
+   "node": 105692,
+   "slug": "twist-of-light",
+   "name": "Twist of Light",
+   "field": "prerequisites",
+   "rust": "[]",
+   "everforge": "[[105694,1]]"
+  },
+  {
+   "node": 105697,
+   "slug": "two-handed-weapon-specialization",
+   "name": "Two-Handed Weapon Specialization",
+   "field": "row",
+   "rust": 4,
+   "everforge": 3
+  },
+  {
+   "node": 105697,
+   "slug": "two-handed-weapon-specialization",
+   "name": "Two-Handed Weapon Specialization",
+   "field": "column",
+   "rust": 0,
+   "everforge": 3
+  },
+  {
+   "node": 105697,
+   "slug": "two-handed-weapon-specialization",
+   "name": "Two-Handed Weapon Specialization",
+   "field": "x",
+   "rust": 9080,
+   "everforge": 10880
+  },
+  {
+   "node": 105697,
+   "slug": "two-handed-weapon-specialization",
+   "name": "Two-Handed Weapon Specialization",
+   "field": "y",
+   "rust": 4530,
+   "everforge": 3930
+  },
+  {
+   "node": 105693,
+   "slug": "vengeance",
+   "name": "Vengeance",
+   "field": "column",
+   "rust": 1,
+   "everforge": 2
+  },
+  {
+   "node": 105693,
+   "slug": "vengeance",
+   "name": "Vengeance",
+   "field": "x",
+   "rust": 9680,
+   "everforge": 10280
+  },
+  {
+   "node": 105693,
+   "slug": "vengeance",
+   "name": "Vengeance",
+   "field": "prerequisites",
+   "rust": "[[105701,3]]",
+   "everforge": "[[105696,1]]"
+  },
+  {
+   "node": 104933,
+   "slug": "improved-starfire",
+   "name": "Improved Starfire",
+   "field": "max_ranks",
+   "rust": 5,
+   "everforge": 2
+  },
+  {
+   "node": 104936,
+   "slug": "moonfury",
+   "name": "Moonfury",
+   "field": "spell",
+   "rust": 16896,
+   "everforge": 408258
+  },
+  {
+   "node": 104936,
+   "slug": "moonfury",
+   "name": "Moonfury",
+   "field": "slug",
+   "rust": "moonfury",
+   "everforge": "dreamstate"
+  },
+  {
+   "node": 104928,
+   "slug": "nature-s-splendor",
+   "name": "Nature's Splendor",
+   "field": "prerequisites",
+   "rust": "[[104927,2]]",
+   "everforge": "[]"
+  },
+  {
+   "node": 104956,
+   "slug": "berserk",
+   "name": "Berserk",
+   "field": "spell",
+   "rust": 417141,
+   "everforge": 407995
+  },
+  {
+   "node": 104956,
+   "slug": "berserk",
+   "name": "Berserk",
+   "field": "slug",
+   "rust": "berserk",
+   "everforge": "primal-bite"
+  },
+  {
+   "node": 104939,
+   "slug": "heart-of-the-wild",
+   "name": "Heart of the Wild",
+   "field": "spell",
+   "rust": 17003,
+   "everforge": 17056
+  },
+  {
+   "node": 104939,
+   "slug": "heart-of-the-wild",
+   "name": "Heart of the Wild",
+   "field": "slug",
+   "rust": "heart-of-the-wild",
+   "everforge": "furor"
+  },
+  {
+   "node": 104951,
+   "slug": "shifting-power",
+   "name": "Shifting Power",
+   "field": "column",
+   "rust": 0,
+   "everforge": 2
+  },
+  {
+   "node": 104951,
+   "slug": "shifting-power",
+   "name": "Shifting Power",
+   "field": "spell",
+   "rust": 1322605,
+   "everforge": 1328613
+  },
+  {
+   "node": 104951,
+   "slug": "shifting-power",
+   "name": "Shifting Power",
+   "field": "x",
+   "rust": 5020,
+   "everforge": 6220
+  },
+  {
+   "node": 104951,
+   "slug": "shifting-power",
+   "name": "Shifting Power",
+   "field": "prerequisites",
+   "rust": "[[104945,3]]",
+   "everforge": "[]"
+  },
+  {
+   "node": 104951,
+   "slug": "shifting-power",
+   "name": "Shifting Power",
+   "field": "slug",
+   "rust": "shifting-power",
+   "everforge": "predatory-discipline"
+  },
+  {
+   "node": 113563,
+   "slug": "improved-shifting-power",
+   "name": "Improved Shifting Power",
+   "field": "row",
+   "rust": 4,
+   "everforge": 6
+  },
+  {
+   "node": 113563,
+   "slug": "improved-shifting-power",
+   "name": "Improved Shifting Power",
+   "field": "column",
+   "rust": 0,
+   "everforge": 2
+  },
+  {
+   "node": 113563,
+   "slug": "improved-shifting-power",
+   "name": "Improved Shifting Power",
+   "field": "max_ranks",
+   "rust": 2,
+   "everforge": 1
+  },
+  {
+   "node": 113563,
+   "slug": "improved-shifting-power",
+   "name": "Improved Shifting Power",
+   "field": "spell",
+   "rust": 1322670,
+   "everforge": 1322605
+  },
+  {
+   "node": 113563,
+   "slug": "improved-shifting-power",
+   "name": "Improved Shifting Power",
+   "field": "x",
+   "rust": 5020,
+   "everforge": 6220
+  },
+  {
+   "node": 113563,
+   "slug": "improved-shifting-power",
+   "name": "Improved Shifting Power",
+   "field": "y",
+   "rust": 4530,
+   "everforge": 5730
+  },
+  {
+   "node": 113563,
+   "slug": "improved-shifting-power",
+   "name": "Improved Shifting Power",
+   "field": "slug",
+   "rust": "improved-shifting-power",
+   "everforge": "shifting-power"
+  },
+  {
+   "node": 104954,
+   "slug": "natural-reaction",
+   "name": "Natural Reaction",
+   "field": "column",
+   "rust": 0,
+   "everforge": 3
+  },
+  {
+   "node": 104954,
+   "slug": "natural-reaction",
+   "name": "Natural Reaction",
+   "field": "x",
+   "rust": 5020,
+   "everforge": 6820
+  },
+  {
+   "node": 104952,
+   "slug": "predatory-strikes",
+   "name": "Predatory Strikes",
+   "field": "column",
+   "rust": 2,
+   "everforge": 0
+  },
+  {
+   "node": 104952,
+   "slug": "predatory-strikes",
+   "name": "Predatory Strikes",
+   "field": "x",
+   "rust": 6220,
+   "everforge": 5020
+  },
+  {
+   "node": 104949,
+   "slug": "primal-bite",
+   "name": "Primal Bite",
+   "field": "spell",
+   "rust": 407995,
+   "everforge": 1328617
+  },
+  {
+   "node": 104949,
+   "slug": "primal-bite",
+   "name": "Primal Bite",
+   "field": "slug",
+   "rust": "primal-bite",
+   "everforge": "lacerate"
+  },
+  {
+   "node": 104953,
+   "slug": "rend-and-tear",
+   "name": "Rend and Tear",
+   "field": "column",
+   "rust": 2,
+   "everforge": 0
+  },
+  {
+   "node": 104953,
+   "slug": "rend-and-tear",
+   "name": "Rend and Tear",
+   "field": "x",
+   "rust": 6220,
+   "everforge": 5020
+  },
+  {
+   "node": 104958,
+   "slug": "furor",
+   "name": "Furor",
+   "field": "spell",
+   "rust": 17056,
+   "everforge": 17003
+  },
+  {
+   "node": 104958,
+   "slug": "furor",
+   "name": "Furor",
+   "field": "slug",
+   "rust": "furor",
+   "everforge": "heart-of-the-wild"
+  },
+  {
+   "node": 104918,
+   "slug": "gift-of-the-earthmother",
+   "name": "Gift of the Earthmother",
+   "field": "spell",
+   "rust": 414673,
+   "everforge": 1328621
+  },
+  {
+   "node": 104918,
+   "slug": "gift-of-the-earthmother",
+   "name": "Gift of the Earthmother",
+   "field": "slug",
+   "rust": "gift-of-the-earthmother",
+   "everforge": "bloom"
+  },
+  {
+   "node": 104917,
+   "slug": "reflection",
+   "name": "Reflection",
+   "field": "spell",
+   "rust": 17106,
+   "everforge": 17118
+  },
+  {
+   "node": 104917,
+   "slug": "reflection",
+   "name": "Reflection",
+   "field": "slug",
+   "rust": "reflection",
+   "everforge": "subtlety"
+  },
+  {
+   "node": 104920,
+   "slug": "subtlety",
+   "name": "Subtlety",
+   "field": "spell",
+   "rust": 17118,
+   "everforge": 17106
+  },
+  {
+   "node": 104920,
+   "slug": "subtlety",
+   "name": "Subtlety",
+   "field": "slug",
+   "rust": "subtlety",
+   "everforge": "reflection"
+  },
+  {
+   "node": 105837,
+   "slug": "mental-strength",
+   "name": "Mental Strength",
+   "field": "row",
+   "rust": 3,
+   "everforge": 1
+  },
+  {
+   "node": 105837,
+   "slug": "mental-strength",
+   "name": "Mental Strength",
+   "field": "column",
+   "rust": 1,
+   "everforge": 2
+  },
+  {
+   "node": 105837,
+   "slug": "mental-strength",
+   "name": "Mental Strength",
+   "field": "x",
+   "rust": 1620,
+   "everforge": 2220
+  },
+  {
+   "node": 105837,
+   "slug": "mental-strength",
+   "name": "Mental Strength",
+   "field": "y",
+   "rust": 3930,
+   "everforge": 2730
+  },
+  {
+   "node": 105846,
+   "slug": "improved-power-word-shield",
+   "name": "Improved Power Word: Shield",
+   "field": "row",
+   "rust": 1,
+   "everforge": 2
+  },
+  {
+   "node": 105846,
+   "slug": "improved-power-word-shield",
+   "name": "Improved Power Word: Shield",
+   "field": "y",
+   "rust": 2730,
+   "everforge": 3330
+  },
+  {
+   "node": 105838,
+   "slug": "improved-mana-burn",
+   "name": "Improved Mana Burn",
+   "field": "column",
+   "rust": 3,
+   "everforge": 1
+  },
+  {
+   "node": 105838,
+   "slug": "improved-mana-burn",
+   "name": "Improved Mana Burn",
+   "field": "x",
+   "rust": 2820,
+   "everforge": 1620
+  },
+  {
+   "node": 105856,
+   "slug": "binding-heal",
+   "name": "Binding Heal",
+   "field": "spell",
+   "rust": 401937,
+   "everforge": 1328569
+  },
+  {
+   "node": 105856,
+   "slug": "binding-heal",
+   "name": "Binding Heal",
+   "field": "slug",
+   "rust": "binding-heal",
+   "everforge": "holy-binding"
+  },
+  {
+   "node": 105831,
+   "slug": "shadow-affinity",
+   "name": "Shadow Affinity",
+   "field": "max_ranks",
+   "rust": 3,
+   "everforge": 5
+  },
+  {
+   "node": 105831,
+   "slug": "shadow-affinity",
+   "name": "Shadow Affinity",
+   "field": "spell",
+   "rust": 15318,
+   "everforge": 15273
+  },
+  {
+   "node": 105831,
+   "slug": "shadow-affinity",
+   "name": "Shadow Affinity",
+   "field": "slug",
+   "rust": "shadow-affinity",
+   "everforge": "improved-mind-blast"
+  },
+  {
+   "node": 105827,
+   "slug": "improved-mind-blast",
+   "field": "missing"
+  },
+  {
+   "node": 105823,
+   "slug": "improved-fade",
+   "name": "Improved Fade",
+   "field": "max_ranks",
+   "rust": 2,
+   "everforge": 5
+  },
+  {
+   "node": 105823,
+   "slug": "improved-fade",
+   "name": "Improved Fade",
+   "field": "spell",
+   "rust": 15274,
+   "everforge": 1326159
+  },
+  {
+   "node": 105823,
+   "slug": "improved-fade",
+   "name": "Improved Fade",
+   "field": "slug",
+   "rust": "improved-fade",
+   "everforge": "dark-inspiration"
+  },
+  {
+   "node": 104771,
+   "slug": "elemental-warding",
+   "name": "Elemental Warding",
+   "field": "column",
+   "rust": 0,
+   "everforge": 2
+  },
+  {
+   "node": 104771,
+   "slug": "elemental-warding",
+   "name": "Elemental Warding",
+   "field": "spell",
+   "rust": 28996,
+   "everforge": 16578
+  },
+  {
+   "node": 104771,
+   "slug": "elemental-warding",
+   "name": "Elemental Warding",
+   "field": "x",
+   "rust": 1020,
+   "everforge": 2220
+  },
+  {
+   "node": 104771,
+   "slug": "elemental-warding",
+   "name": "Elemental Warding",
+   "field": "slug",
+   "rust": "elemental-warding",
+   "everforge": "elemental-alacrity"
+  },
+  {
+   "node": 104768,
+   "slug": "elemental-focus",
+   "name": "Elemental Focus",
+   "field": "column",
+   "rust": 1,
+   "everforge": 0
+  },
+  {
+   "node": 104768,
+   "slug": "elemental-focus",
+   "name": "Elemental Focus",
+   "field": "x",
+   "rust": 1620,
+   "everforge": 1020
+  },
+  {
+   "node": 104759,
+   "slug": "lightning-overload",
+   "name": "Lightning Overload",
+   "field": "column",
+   "rust": 1,
+   "everforge": 2
+  },
+  {
+   "node": 104759,
+   "slug": "lightning-overload",
+   "name": "Lightning Overload",
+   "field": "x",
+   "rust": 1620,
+   "everforge": 2220
+  },
+  {
+   "node": 104759,
+   "slug": "lightning-overload",
+   "name": "Lightning Overload",
+   "field": "prerequisites",
+   "rust": "[]",
+   "everforge": "[[104771,3]]"
+  },
+  {
+   "node": 104758,
+   "slug": "lava-burst",
+   "name": "Lava Burst",
+   "field": "spell",
+   "rust": 408490,
+   "everforge": 16166
+  },
+  {
+   "node": 104758,
+   "slug": "lava-burst",
+   "name": "Lava Burst",
+   "field": "prerequisites",
+   "rust": "[[104759,3]]",
+   "everforge": "[[104760,1]]"
+  },
+  {
+   "node": 104758,
+   "slug": "lava-burst",
+   "name": "Lava Burst",
+   "field": "slug",
+   "rust": "lava-burst",
+   "everforge": "lightning-mastery"
+  },
+  {
+   "node": 104770,
+   "slug": "call-of-flame",
+   "name": "Call of Flame",
+   "field": "column",
+   "rust": 2,
+   "everforge": 3
+  },
+  {
+   "node": 104770,
+   "slug": "call-of-flame",
+   "name": "Call of Flame",
+   "field": "x",
+   "rust": 2220,
+   "everforge": 2820
+  },
+  {
+   "node": 104765,
+   "slug": "elemental-alacrity",
+   "name": "Elemental Alacrity",
+   "field": "column",
+   "rust": 2,
+   "everforge": 1
+  },
+  {
+   "node": 104765,
+   "slug": "elemental-alacrity",
+   "name": "Elemental Alacrity",
+   "field": "spell",
+   "rust": 16578,
+   "everforge": 28996
+  },
+  {
+   "node": 104765,
+   "slug": "elemental-alacrity",
+   "name": "Elemental Alacrity",
+   "field": "x",
+   "rust": 2220,
+   "everforge": 1620
+  },
+  {
+   "node": 104765,
+   "slug": "elemental-alacrity",
+   "name": "Elemental Alacrity",
+   "field": "slug",
+   "rust": "elemental-alacrity",
+   "everforge": "elemental-warding"
+  },
+  {
+   "node": 104762,
+   "slug": "call-of-thunder",
+   "name": "Call of Thunder",
+   "field": "column",
+   "rust": 2,
+   "everforge": 3
+  },
+  {
+   "node": 104762,
+   "slug": "call-of-thunder",
+   "name": "Call of Thunder",
+   "field": "spell",
+   "rust": 16120,
+   "everforge": 1222988
+  },
+  {
+   "node": 104762,
+   "slug": "call-of-thunder",
+   "name": "Call of Thunder",
+   "field": "x",
+   "rust": 2220,
+   "everforge": 2820
+  },
+  {
+   "node": 104762,
+   "slug": "call-of-thunder",
+   "name": "Call of Thunder",
+   "field": "prerequisites",
+   "rust": "[[104765,3]]",
+   "everforge": "[]"
+  },
+  {
+   "node": 104762,
+   "slug": "call-of-thunder",
+   "name": "Call of Thunder",
+   "field": "slug",
+   "rust": "call-of-thunder",
+   "everforge": "earthbound"
+  },
+  {
+   "node": 104766,
+   "slug": "elemental-fury",
+   "name": "Elemental Fury",
+   "field": "prerequisites",
+   "rust": "[[104762,1]]",
+   "everforge": "[[104759,3]]"
+  },
+  {
+   "node": 104769,
+   "slug": "elemental-devastation",
+   "name": "Elemental Devastation",
+   "field": "column",
+   "rust": 3,
+   "everforge": 0
+  },
+  {
+   "node": 104769,
+   "slug": "elemental-devastation",
+   "name": "Elemental Devastation",
+   "field": "x",
+   "rust": 2820,
+   "everforge": 1020
+  },
+  {
+   "node": 104760,
+   "slug": "earthbound",
+   "name": "Earthbound",
+   "field": "column",
+   "rust": 3,
+   "everforge": 1
+  },
+  {
+   "node": 104760,
+   "slug": "earthbound",
+   "name": "Earthbound",
+   "field": "spell",
+   "rust": 1222988,
+   "everforge": 16120
+  },
+  {
+   "node": 104760,
+   "slug": "earthbound",
+   "name": "Earthbound",
+   "field": "x",
+   "rust": 2820,
+   "everforge": 1620
+  },
+  {
+   "node": 104760,
+   "slug": "earthbound",
+   "name": "Earthbound",
+   "field": "slug",
+   "rust": "earthbound",
+   "everforge": "call-of-thunder"
+  },
+  {
+   "node": 104752,
+   "slug": "improved-ghost-wolf",
+   "name": "Improved Ghost Wolf",
+   "field": "row",
+   "rust": 1,
+   "everforge": 3
+  },
+  {
+   "node": 104752,
+   "slug": "improved-ghost-wolf",
+   "name": "Improved Ghost Wolf",
+   "field": "column",
+   "rust": 2,
+   "everforge": 3
+  },
+  {
+   "node": 104752,
+   "slug": "improved-ghost-wolf",
+   "name": "Improved Ghost Wolf",
+   "field": "x",
+   "rust": 6220,
+   "everforge": 6820
+  },
+  {
+   "node": 104752,
+   "slug": "improved-ghost-wolf",
+   "name": "Improved Ghost Wolf",
+   "field": "y",
+   "rust": 2730,
+   "everforge": 3930
+  },
+  {
+   "node": 104751,
+   "slug": "improved-lightning-shield",
+   "name": "Improved Lightning Shield",
+   "field": "column",
+   "rust": 3,
+   "everforge": 2
+  },
+  {
+   "node": 104751,
+   "slug": "improved-lightning-shield",
+   "name": "Improved Lightning Shield",
+   "field": "x",
+   "rust": 6820,
+   "everforge": 6220
+  },
+  {
+   "node": 104729,
+   "slug": "totemic-focus",
+   "name": "Totemic Focus",
+   "field": "spell",
+   "rust": 16173,
+   "everforge": 16179
+  },
+  {
+   "node": 104729,
+   "slug": "totemic-focus",
+   "name": "Totemic Focus",
+   "field": "slug",
+   "rust": "totemic-focus",
+   "everforge": "tidal-focus"
+  },
+  {
+   "node": 104735,
+   "slug": "tidal-focus",
+   "name": "Tidal Focus",
+   "field": "spell",
+   "rust": 16179,
+   "everforge": 16173
+  },
+  {
+   "node": 104735,
+   "slug": "tidal-focus",
+   "name": "Tidal Focus",
+   "field": "slug",
+   "rust": "tidal-focus",
+   "everforge": "totemic-focus"
+  },
+  {
+   "node": 105954,
+   "slug": "improved-tactical-mastery",
+   "name": "Improved Tactical Mastery",
+   "field": "max_ranks",
+   "rust": 5,
+   "everforge": 3
+  },
+  {
+   "node": 105951,
+   "slug": "anger-management",
+   "name": "Anger Management",
+   "field": "prerequisites",
+   "rust": "[[105954,5]]",
+   "everforge": "[[105954,3]]"
+  },
+  {
+   "node": 110524,
+   "slug": "bloodthrill",
+   "name": "Bloodthrill",
+   "field": "max_ranks",
+   "rust": 5,
+   "everforge": 2
+  },
+  {
+   "node": 113569,
+   "slug": "gore-drinker",
+   "name": "Gore Drinker",
+   "field": "row",
+   "rust": 5,
+   "everforge": 4
+  },
+  {
+   "node": 113569,
+   "slug": "gore-drinker",
+   "name": "Gore Drinker",
+   "field": "y",
+   "rust": 5130,
+   "everforge": 4530
+  },
+  {
+   "node": 113569,
+   "slug": "gore-drinker",
+   "name": "Gore Drinker",
+   "field": "prerequisites",
+   "rust": "[[105931,5]]",
+   "everforge": "[[105934,3]]"
+  },
+  {
+   "node": 105977,
+   "slug": "raging-blows",
+   "name": "Raging Blows",
+   "field": "row",
+   "rust": 3,
+   "everforge": 5
+  },
+  {
+   "node": 105977,
+   "slug": "raging-blows",
+   "name": "Raging Blows",
+   "field": "column",
+   "rust": 1,
+   "everforge": 0
+  },
+  {
+   "node": 105977,
+   "slug": "raging-blows",
+   "name": "Raging Blows",
+   "field": "max_ranks",
+   "rust": 1,
+   "everforge": 2
+  },
+  {
+   "node": 105977,
+   "slug": "raging-blows",
+   "name": "Raging Blows",
+   "field": "x",
+   "rust": 5620,
+   "everforge": 5020
+  },
+  {
+   "node": 105977,
+   "slug": "raging-blows",
+   "name": "Raging Blows",
+   "field": "y",
+   "rust": 3930,
+   "everforge": 5130
+  },
+  {
+   "node": 105931,
+   "slug": "enrage",
+   "name": "Enrage",
+   "field": "row",
+   "rust": 3,
+   "everforge": 2
+  },
+  {
+   "node": 105931,
+   "slug": "enrage",
+   "name": "Enrage",
+   "field": "column",
+   "rust": 2,
+   "everforge": 3
+  },
+  {
+   "node": 105931,
+   "slug": "enrage",
+   "name": "Enrage",
+   "field": "x",
+   "rust": 6220,
+   "everforge": 6820
+  },
+  {
+   "node": 105931,
+   "slug": "enrage",
+   "name": "Enrage",
+   "field": "y",
+   "rust": 3930,
+   "everforge": 3330
+  },
+  {
+   "node": 105928,
+   "slug": "flurry",
+   "name": "Flurry",
+   "field": "column",
+   "rust": 1,
+   "everforge": 2
+  },
+  {
+   "node": 105928,
+   "slug": "flurry",
+   "name": "Flurry",
+   "field": "max_ranks",
+   "rust": 5,
+   "everforge": 3
+  },
+  {
+   "node": 105928,
+   "slug": "flurry",
+   "name": "Flurry",
+   "field": "x",
+   "rust": 5620,
+   "everforge": 6220
+  },
+  {
+   "node": 105928,
+   "slug": "flurry",
+   "name": "Flurry",
+   "field": "prerequisites",
+   "rust": "[[105927,1]]",
+   "everforge": "[]"
+  },
+  {
+   "node": 105930,
+   "slug": "bloodthirst",
+   "name": "Bloodthirst",
+   "field": "prerequisites",
+   "rust": "[]",
+   "everforge": "[[105927,1]]"
+  },
+  {
+   "node": 105759,
+   "slug": "relentless-strikes",
+   "name": "Relentless Strikes",
+   "field": "tab",
+   "rust": "RogueAssassination",
+   "everforge": "rogue/combat/composure"
+  },
+  {
+   "node": 105759,
+   "slug": "relentless-strikes",
+   "name": "Relentless Strikes",
+   "field": "column",
+   "rust": 0,
+   "everforge": 3
+  },
+  {
+   "node": 105759,
+   "slug": "relentless-strikes",
+   "name": "Relentless Strikes",
+   "field": "max_ranks",
+   "rust": 1,
+   "everforge": 2
+  },
+  {
+   "node": 105759,
+   "slug": "relentless-strikes",
+   "name": "Relentless Strikes",
+   "field": "spell",
+   "rust": 14179,
+   "everforge": 1329265
+  },
+  {
+   "node": 105759,
+   "slug": "relentless-strikes",
+   "name": "Relentless Strikes",
+   "field": "x",
+   "rust": 1020,
+   "everforge": 6820
+  },
+  {
+   "node": 105759,
+   "slug": "relentless-strikes",
+   "name": "Relentless Strikes",
+   "field": "slug",
+   "rust": "relentless-strikes",
+   "everforge": "composure"
+  },
+  {
+   "node": 105718,
+   "slug": "vigor",
+   "name": "Vigor",
+   "field": "row",
+   "rust": 4,
+   "everforge": 2
+  },
+  {
+   "node": 105718,
+   "slug": "vigor",
+   "name": "Vigor",
+   "field": "column",
+   "rust": 0,
+   "everforge": 1
+  },
+  {
+   "node": 105718,
+   "slug": "vigor",
+   "name": "Vigor",
+   "field": "max_ranks",
+   "rust": 2,
+   "everforge": 1
+  },
+  {
+   "node": 105718,
+   "slug": "vigor",
+   "name": "Vigor",
+   "field": "spell",
+   "rust": 14983,
+   "everforge": 1329256
+  },
+  {
+   "node": 105718,
+   "slug": "vigor",
+   "name": "Vigor",
+   "field": "x",
+   "rust": 1020,
+   "everforge": 1620
+  },
+  {
+   "node": 105718,
+   "slug": "vigor",
+   "name": "Vigor",
+   "field": "y",
+   "rust": 4530,
+   "everforge": 3330
+  },
+  {
+   "node": 105718,
+   "slug": "vigor",
+   "name": "Vigor",
+   "field": "slug",
+   "rust": "vigor",
+   "everforge": "blood-splatter"
+  },
+  {
+   "node": 105720,
+   "slug": "murder",
+   "name": "Murder",
+   "field": "row",
+   "rust": 1,
+   "everforge": 2
+  },
+  {
+   "node": 105720,
+   "slug": "murder",
+   "name": "Murder",
+   "field": "column",
+   "rust": 1,
+   "everforge": 0
+  },
+  {
+   "node": 105720,
+   "slug": "murder",
+   "name": "Murder",
+   "field": "spell",
+   "rust": 14158,
+   "everforge": 14983
+  },
+  {
+   "node": 105720,
+   "slug": "murder",
+   "name": "Murder",
+   "field": "x",
+   "rust": 1620,
+   "everforge": 1020
+  },
+  {
+   "node": 105720,
+   "slug": "murder",
+   "name": "Murder",
+   "field": "y",
+   "rust": 2730,
+   "everforge": 3330
+  },
+  {
+   "node": 105720,
+   "slug": "murder",
+   "name": "Murder",
+   "field": "slug",
+   "rust": "murder",
+   "everforge": "vigor"
+  },
+  {
+   "node": 105717,
+   "slug": "improved-expose-armor",
+   "name": "Improved Expose Armor",
+   "field": "row",
+   "rust": 2,
+   "everforge": 1
+  },
+  {
+   "node": 105717,
+   "slug": "improved-expose-armor",
+   "name": "Improved Expose Armor",
+   "field": "y",
+   "rust": 3330,
+   "everforge": 2730
+  },
+  {
+   "node": 105709,
+   "slug": "mutilate",
+   "name": "Mutilate",
+   "field": "row",
+   "rust": 4,
+   "everforge": 6
+  },
+  {
+   "node": 105709,
+   "slug": "mutilate",
+   "name": "Mutilate",
+   "field": "spell",
+   "rust": 1310707,
+   "everforge": 399956
+  },
+  {
+   "node": 105709,
+   "slug": "mutilate",
+   "name": "Mutilate",
+   "field": "y",
+   "rust": 4530,
+   "everforge": 5730
+  },
+  {
+   "node": 105709,
+   "slug": "mutilate",
+   "name": "Mutilate",
+   "field": "prerequisites",
+   "rust": "[]",
+   "everforge": "[[105712,1]]"
+  },
+  {
+   "node": 105712,
+   "slug": "venom",
+   "name": "Venom",
+   "field": "row",
+   "rust": 6,
+   "everforge": 4
+  },
+  {
+   "node": 105712,
+   "slug": "venom",
+   "name": "Venom",
+   "field": "spell",
+   "rust": 1310703,
+   "everforge": 1329328
+  },
+  {
+   "node": 105712,
+   "slug": "venom",
+   "name": "Venom",
+   "field": "y",
+   "rust": 5730,
+   "everforge": 4530
+  },
+  {
+   "node": 105712,
+   "slug": "venom",
+   "name": "Venom",
+   "field": "prerequisites",
+   "rust": "[[105709,1]]",
+   "everforge": "[]"
+  },
+  {
+   "node": 105716,
+   "slug": "lethality",
+   "name": "Lethality",
+   "field": "max_ranks",
+   "rust": 5,
+   "everforge": 2
+  },
+  {
+   "node": 105710,
+   "slug": "seal-fate",
+   "name": "Seal Fate",
+   "field": "max_ranks",
+   "rust": 5,
+   "everforge": 3
+  },
+  {
+   "node": 105726,
+   "slug": "weapon-expertise",
+   "name": "Weapon Expertise",
+   "field": "row",
+   "rust": 5,
+   "everforge": 3
+  },
+  {
+   "node": 105726,
+   "slug": "weapon-expertise",
+   "name": "Weapon Expertise",
+   "field": "column",
+   "rust": 1,
+   "everforge": 2
+  },
+  {
+   "node": 105726,
+   "slug": "weapon-expertise",
+   "name": "Weapon Expertise",
+   "field": "x",
+   "rust": 5620,
+   "everforge": 6220
+  },
+  {
+   "node": 105726,
+   "slug": "weapon-expertise",
+   "name": "Weapon Expertise",
+   "field": "y",
+   "rust": 5130,
+   "everforge": 3930
+  },
+  {
+   "node": 105726,
+   "slug": "weapon-expertise",
+   "name": "Weapon Expertise",
+   "field": "prerequisites",
+   "rust": "[[105728,1]]",
+   "everforge": "[[105737,3]]"
+  },
+  {
+   "node": 105724,
+   "slug": "adrenaline-rush",
+   "name": "Adrenaline Rush",
+   "field": "prerequisites",
+   "rust": "[]",
+   "everforge": "[[105728,1]]"
+  },
+  {
+   "node": 105740,
+   "slug": "dual-wield-specialization",
+   "name": "Dual Wield Specialization",
+   "field": "row",
+   "rust": 3,
+   "everforge": 5
+  },
+  {
+   "node": 105740,
+   "slug": "dual-wield-specialization",
+   "name": "Dual Wield Specialization",
+   "field": "spell",
+   "rust": 13715,
+   "everforge": 1329284
+  },
+  {
+   "node": 105740,
+   "slug": "dual-wield-specialization",
+   "name": "Dual Wield Specialization",
+   "field": "y",
+   "rust": 3930,
+   "everforge": 5130
+  },
+  {
+   "node": 105740,
+   "slug": "dual-wield-specialization",
+   "name": "Dual Wield Specialization",
+   "field": "prerequisites",
+   "rust": "[[105737,3]]",
+   "everforge": "[]"
+  },
+  {
+   "node": 105740,
+   "slug": "dual-wield-specialization",
+   "name": "Dual Wield Specialization",
+   "field": "slug",
+   "rust": "dual-wield-specialization",
+   "everforge": "flash-of-steel"
+  },
+  {
+   "node": 105730,
+   "slug": "aggression",
+   "name": "Aggression",
+   "field": "row",
+   "rust": 5,
+   "everforge": 3
+  },
+  {
+   "node": 105730,
+   "slug": "aggression",
+   "name": "Aggression",
+   "field": "column",
+   "rust": 2,
+   "everforge": 3
+  },
+  {
+   "node": 105730,
+   "slug": "aggression",
+   "name": "Aggression",
+   "field": "x",
+   "rust": 6220,
+   "everforge": 6820
+  },
+  {
+   "node": 105730,
+   "slug": "aggression",
+   "name": "Aggression",
+   "field": "y",
+   "rust": 5130,
+   "everforge": 3930
+  },
+  {
+   "node": 105732,
+   "slug": "improved-sprint",
+   "name": "Improved Sprint",
+   "field": "row",
+   "rust": 2,
+   "everforge": 1
+  },
+  {
+   "node": 105732,
+   "slug": "improved-sprint",
+   "name": "Improved Sprint",
+   "field": "y",
+   "rust": 3330,
+   "everforge": 2730
+  },
+  {
+   "node": 105756,
+   "slug": "camouflage",
+   "name": "Camouflage",
+   "field": "row",
+   "rust": 0,
+   "everforge": 1
+  },
+  {
+   "node": 105756,
+   "slug": "camouflage",
+   "name": "Camouflage",
+   "field": "column",
+   "rust": 0,
+   "everforge": 1
+  },
+  {
+   "node": 105756,
+   "slug": "camouflage",
+   "name": "Camouflage",
+   "field": "max_ranks",
+   "rust": 5,
+   "everforge": 3
+  },
+  {
+   "node": 105756,
+   "slug": "camouflage",
+   "name": "Camouflage",
+   "field": "x",
+   "rust": 9080,
+   "everforge": 9680
+  },
+  {
+   "node": 105756,
+   "slug": "camouflage",
+   "name": "Camouflage",
+   "field": "y",
+   "rust": 2130,
+   "everforge": 2730
+  },
+  {
+   "node": 105751,
+   "slug": "setup",
+   "name": "Setup",
+   "field": "row",
+   "rust": 1,
+   "everforge": 0
+  },
+  {
+   "node": 105751,
+   "slug": "setup",
+   "name": "Setup",
+   "field": "y",
+   "rust": 2730,
+   "everforge": 2130
+  },
+  {
+   "node": 105747,
+   "slug": "heightened-senses",
+   "name": "Heightened Senses",
+   "field": "row",
+   "rust": 3,
+   "everforge": 4
+  },
+  {
+   "node": 105747,
+   "slug": "heightened-senses",
+   "name": "Heightened Senses",
+   "field": "y",
+   "rust": 3930,
+   "everforge": 4530
+  },
+  {
+   "node": 105745,
+   "slug": "dirty-deeds",
+   "name": "Dirty Deeds",
+   "field": "row",
+   "rust": 4,
+   "everforge": 1
+  },
+  {
+   "node": 105745,
+   "slug": "dirty-deeds",
+   "name": "Dirty Deeds",
+   "field": "y",
+   "rust": 4530,
+   "everforge": 2730
+  },
+  {
+   "node": 110867,
+   "slug": "quietus",
+   "name": "Quietus",
+   "field": "row",
+   "rust": 5,
+   "everforge": 3
+  },
+  {
+   "node": 110867,
+   "slug": "quietus",
+   "name": "Quietus",
+   "field": "column",
+   "rust": 0,
+   "everforge": 3
+  },
+  {
+   "node": 110867,
+   "slug": "quietus",
+   "name": "Quietus",
+   "field": "max_ranks",
+   "rust": 5,
+   "everforge": 2
+  },
+  {
+   "node": 110867,
+   "slug": "quietus",
+   "name": "Quietus",
+   "field": "x",
+   "rust": 9080,
+   "everforge": 10880
+  },
+  {
+   "node": 110867,
+   "slug": "quietus",
+   "name": "Quietus",
+   "field": "y",
+   "rust": 5130,
+   "everforge": 3930
+  },
+  {
+   "node": 110867,
+   "slug": "quietus",
+   "name": "Quietus",
+   "field": "prerequisites",
+   "rust": "[[105745,2]]",
+   "everforge": "[[105757,2]]"
+  },
+  {
+   "node": 105753,
+   "slug": "elusiveness",
+   "name": "Elusiveness",
+   "field": "row",
+   "rust": 1,
+   "everforge": 3
+  },
+  {
+   "node": 105753,
+   "slug": "elusiveness",
+   "name": "Elusiveness",
+   "field": "column",
+   "rust": 1,
+   "everforge": 0
+  },
+  {
+   "node": 105753,
+   "slug": "elusiveness",
+   "name": "Elusiveness",
+   "field": "x",
+   "rust": 9680,
+   "everforge": 9080
+  },
+  {
+   "node": 105753,
+   "slug": "elusiveness",
+   "name": "Elusiveness",
+   "field": "y",
+   "rust": 2730,
+   "everforge": 3930
+  },
+  {
+   "node": 105754,
+   "slug": "ghostly-strike",
+   "name": "Ghostly Strike",
+   "field": "row",
+   "rust": 2,
+   "everforge": 3
+  },
+  {
+   "node": 105754,
+   "slug": "ghostly-strike",
+   "name": "Ghostly Strike",
+   "field": "y",
+   "rust": 3330,
+   "everforge": 3930
+  },
+  {
+   "node": 105743,
+   "slug": "premeditation",
+   "name": "Premeditation",
+   "field": "row",
+   "rust": 3,
+   "everforge": 2
+  },
+  {
+   "node": 105743,
+   "slug": "premeditation",
+   "name": "Premeditation",
+   "field": "y",
+   "rust": 3930,
+   "everforge": 3330
+  },
+  {
+   "node": 110866,
+   "slug": "thousand-cuts",
+   "name": "Thousand Cuts",
+   "field": "spell",
+   "rust": 1310721,
+   "everforge": 1316709
+  },
+  {
+   "node": 110866,
+   "slug": "thousand-cuts",
+   "name": "Thousand Cuts",
+   "field": "slug",
+   "rust": "thousand-cuts",
+   "everforge": "death-mark"
+  },
+  {
+   "node": 105760,
+   "slug": "opportunity",
+   "name": "Opportunity",
+   "field": "max_ranks",
+   "rust": 2,
+   "everforge": 5
+  },
+  {
+   "node": 105757,
+   "slug": "dirty-tricks",
+   "name": "Dirty Tricks",
+   "field": "column",
+   "rust": 2,
+   "everforge": 3
+  },
+  {
+   "node": 105757,
+   "slug": "dirty-tricks",
+   "name": "Dirty Tricks",
+   "field": "x",
+   "rust": 10280,
+   "everforge": 10880
+  },
+  {
+   "node": 110868,
+   "slug": "improved-distract",
+   "field": "missing"
+  },
+  {
+   "node": 105752,
+   "slug": "serrated-blades",
+   "name": "Serrated Blades",
+   "field": "row",
+   "rust": 3,
+   "everforge": 2
+  },
+  {
+   "node": 105752,
+   "slug": "serrated-blades",
+   "name": "Serrated Blades",
+   "field": "y",
+   "rust": 3930,
+   "everforge": 3330
+  },
+  {
+   "node": 105750,
+   "slug": "cutthroat",
+   "name": "Cutthroat",
+   "field": "spell",
+   "rust": 462708,
+   "everforge": 1329286
+  },
+  {
+   "node": 105750,
+   "slug": "cutthroat",
+   "name": "Cutthroat",
+   "field": "slug",
+   "rust": "cutthroat",
+   "everforge": "boot-knife"
+  },
+  {
+   "node": 105749,
+   "slug": "improved-ambush",
+   "name": "Improved Ambush",
+   "field": "column",
+   "rust": 3,
+   "everforge": 2
+  },
+  {
+   "node": 105749,
+   "slug": "improved-ambush",
+   "name": "Improved Ambush",
+   "field": "x",
+   "rust": 10880,
+   "everforge": 10280
+  }
+ ],
+ "added": [
+  {
+   "node": 113636,
+   "path": "warrior/fury/reckless-swings",
+   "name": "Reckless Swings"
+  },
+  {
+   "node": 113630,
+   "path": "paladin/holy/divine-strength",
+   "name": "Divine Strength"
+  },
+  {
+   "node": 113631,
+   "path": "paladin/holy/boundless-light",
+   "name": "Boundless Light"
+  },
+  {
+   "node": 113629,
+   "path": "paladin/retribution/turn-evil",
+   "name": "Turn Evil"
+  },
+  {
+   "node": 113633,
+   "path": "rogue/assassination/relentless-strikes",
+   "name": "Relentless Strikes"
+  },
+  {
+   "node": 113635,
+   "path": "rogue/combat/dual-wield-specialization",
+   "name": "Dual Wield Specialization"
+  },
+  {
+   "node": 113627,
+   "path": "mage/arcane/arcane-wrath",
+   "name": "Arcane Wrath"
+  }
+ ]
+}
