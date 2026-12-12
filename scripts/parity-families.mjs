@@ -31,8 +31,9 @@ for (const f of fams.values()) {
   const issues = [];
   if (rs !== os) result.ranks_differ.push({ slug: f.slug, everforge: o.slug, rust: rs, ours: os });
   else {
-    const lv = f.ranks.map((r) => Math.max(1, r.required_level)).join(",");
-    const olv = o.ranks.map((r) => r.learned_at).join(',');
+    // Rust's unlock level includes talent row gates; everforge's Ability.unlock_level too.
+    const lv = f.ranks.map((r) => Math.max(1, r.unlock_level)).join(',');
+    const olv = o.ranks.map((r) => r.unlock).join(',');
     if (lv !== olv) result.levels_differ.push({ slug: f.slug, rust: lv, ours: olv, spells: f.ranks.map((r) => r.spell).join(',') });
     else if (f.slug !== o.slug) result.slug_differs.push({ rust: f.slug, ours: o.slug, path: o.path });
     else result.exact.push(f.slug);

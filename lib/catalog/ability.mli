@@ -79,10 +79,15 @@ val of_skill_line : Id.Skill_line.t -> t list
 val pet_abilities : Id.Creature_family.t -> t list
 (** Hunter pet and demon abilities of a creature family. *)
 
-val ranks_at : t -> level:int -> rank list
-(** Ranks learnable at [level], lowest first. *)
+val unlock_level : ?talented:int -> t -> rank -> int
+(** The first level a character can have this rank: the trainer level, and for
+    the first rank of a talent-granted ability also the level its talent row
+    opens ([Talent.level_for_row]). [talented] is the Legacy perk's rank. *)
 
-val highest_rank : t -> level:int -> rank option
+val ranks_at : ?talented:int -> t -> level:int -> rank list
+(** Ranks available at [level], lowest first. *)
+
+val highest_rank : ?talented:int -> t -> level:int -> rank option
 val rank : t -> int -> rank option
 val spell : rank -> Spell.t
 

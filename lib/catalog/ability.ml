@@ -106,10 +106,19 @@ let pet_abilities f =
       | _ -> false)
     all
 
-let ranks_at a ~level =
-  Array.to_list a.family.ranks |> List.filter (fun r -> r.learned_at <= level)
+let unlock_level ?(talented = 0) a (r : rank) =
+  match a.family.talent with
+  | Some node when Int.equal r.number a.family.ranks.(0).number -> (
+      match Talent.find node with
+      | Some n -> max r.learned_at (Talent.level_for_row ~talented n.row)
+      | None -> r.learned_at)
+  | _ -> r.learned_at
 
-let highest_rank a ~level = List.fold_left (fun _ r -> Some r) None (ranks_at a ~level)
+let ranks_at ?talented a ~level =
+  Array.to_list a.family.ranks |> List.filter (fun r -> unlock_level ?talented a r <= level)
+
+let highest_rank ?talented a ~level =
+  List.fold_left (fun _ r -> Some r) None (ranks_at ?talented a ~level)
 let rank a n = Array.find_opt (fun r -> Int.equal r.number n) a.family.ranks
 let spell r = Spell.get r.spell
 

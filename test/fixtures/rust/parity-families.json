@@ -86,9 +86,11 @@
   "track-humanoids",
   "track-undead",
   "wing-clip",
+  "amplify-curse",
   "bane-of-agony",
   "bane-of-doom",
   "corruption",
+  "curse-of-exhaustion",
   "curse-of-recklessness",
   "curse-of-the-elements",
   "curse-of-tongues",
@@ -109,8 +111,10 @@
   "create-spellstone",
   "demon-armor",
   "demon-skin",
+  "demonic-sacrifice",
   "detect-invisibility",
   "eye-of-kilrogg",
+  "fel-domination",
   "health-funnel",
   "inferno",
   "portal-of-summoning",
@@ -118,6 +122,7 @@
   "ritual-of-summoning",
   "sense-demons",
   "shadow-ward",
+  "soul-link",
   "subjugate-demon",
   "summon-felhunter",
   "summon-imp",
@@ -125,6 +130,7 @@
   "summon-succubus",
   "summon-voidwalker",
   "unending-breath",
+  "bane-of-havoc",
   "conflagrate",
   "hellfire",
   "immolate",
@@ -156,6 +162,7 @@
   "arcane-explosion",
   "arcane-intellect",
   "arcane-missiles",
+  "arcane-power",
   "blink",
   "conjure-food",
   "conjure-mana-agate",
@@ -178,6 +185,7 @@
   "portal-stormwind",
   "portal-thunder-bluff",
   "portal-undercity",
+  "presence-of-mind",
   "remove-lesser-curse",
   "slow-fall",
   "teleport-dalaran",
@@ -197,6 +205,7 @@
   "pyroblast",
   "scorch",
   "blizzard",
+  "cold-snap",
   "cone-of-cold",
   "frost-armor",
   "frost-nova",
@@ -204,11 +213,11 @@
   "frostbolt",
   "ice-armor",
   "ice-barrier",
+  "ice-block",
   "ice-lance",
   "blessing-of-wisdom",
   "cleanse",
   "consecration",
-  "divine-favor",
   "exorcism",
   "flash-of-light",
   "greater-blessing-of-wisdom",
@@ -264,7 +273,6 @@
   "aquatic-form",
   "bash",
   "bear-form",
-  "berserk",
   "cat-form",
   "challenging-roar",
   "claw",
@@ -283,7 +291,6 @@
   "ravage",
   "rip",
   "swipe",
-  "shifting-power",
   "track-humanoids",
   "travel-form",
   "abolish-poison",
@@ -330,7 +337,6 @@
   "rockbiter-weapon",
   "sentry-totem",
   "stoneskin-totem",
-  "stormstrike",
   "strength-of-earth-totem",
   "totemic-projection",
   "water-breathing",
@@ -438,7 +444,6 @@
   "shadow-word-pain",
   "shadowform",
   "silence",
-  "vampiric-embrace",
   "big-game-hunter",
   "find-treasure",
   "mace-specialization",
@@ -497,6 +502,7 @@
   "ambush",
   "blinding-powder",
   "cheap-shot",
+  "cold-blood",
   "eviscerate",
   "expose-armor",
   "garrote",
@@ -513,11 +519,14 @@
   "sebacious-poison",
   "wound-poison",
   "poisons",
+  "adrenaline-rush",
   "backstab",
+  "blade-flurry",
   "evasion",
   "feint",
   "gouge",
   "kick",
+  "riposte",
   "sinister-strike",
   "sprint",
   "blind",
@@ -527,6 +536,7 @@
   "hemorrhage",
   "pick-lock",
   "pick-pocket",
+  "preparation",
   "redirect",
   "safe-fall",
   "sap",
@@ -616,64 +626,10 @@
  ],
  "levels_differ": [
   {
-   "slug": "amplify-curse",
-   "rust": "30",
-   "ours": "1",
-   "spells": "18288"
-  },
-  {
-   "slug": "curse-of-exhaustion",
-   "rust": "40",
-   "ours": "1",
-   "spells": "18223"
-  },
-  {
-   "slug": "demonic-sacrifice",
-   "rust": "30",
-   "ours": "1",
-   "spells": "18788"
-  },
-  {
-   "slug": "fel-domination",
-   "rust": "40",
-   "ours": "1",
-   "spells": "18708"
-  },
-  {
-   "slug": "soul-link",
-   "rust": "40",
-   "ours": "1",
-   "spells": "19028"
-  },
-  {
-   "slug": "bane-of-havoc",
-   "rust": "40",
-   "ours": "1",
-   "spells": "1225228"
-  },
-  {
-   "slug": "arcane-power",
-   "rust": "40",
-   "ours": "1",
-   "spells": "12042"
-  },
-  {
-   "slug": "presence-of-mind",
-   "rust": "30",
-   "ours": "1",
-   "spells": "12043"
-  },
-  {
-   "slug": "cold-snap",
-   "rust": "30",
-   "ours": "1",
-   "spells": "12472"
-  },
-  {
-   "slug": "ice-block",
+   "slug": "divine-favor",
    "rust": "25",
-   "ours": "4",
-   "spells": "11958"
+   "ours": "20",
+   "spells": "20216"
   },
   {
    "slug": "sense-undead",
@@ -696,8 +652,14 @@
   {
    "slug": "templar-s-bulwark",
    "rust": "30",
-   "ours": "1",
+   "ours": "20",
    "spells": "1311015"
+  },
+  {
+   "slug": "berserk",
+   "rust": "40",
+   "ours": "1",
+   "spells": "417141"
   },
   {
    "slug": "shred",
@@ -706,33 +668,27 @@
    "spells": "5221,6800,8992,9829,9830"
   },
   {
-   "slug": "cold-blood",
+   "slug": "shifting-power",
    "rust": "25",
-   "ours": "1",
-   "spells": "14177"
+   "ours": "40",
+   "spells": "1322605"
   },
   {
-   "slug": "adrenaline-rush",
-   "rust": "40",
-   "ours": "1",
-   "spells": "13750"
+   "slug": "stormstrike",
+   "rust": "25",
+   "ours": "40",
+   "spells": "17364"
   },
   {
-   "slug": "blade-flurry",
-   "rust": "30",
-   "ours": "1",
-   "spells": "13877"
-  },
-  {
-   "slug": "riposte",
-   "rust": "20",
-   "ours": "1",
-   "spells": "14251"
+   "slug": "vampiric-embrace",
+   "rust": "25",
+   "ours": "30",
+   "spells": "15286"
   },
   {
    "slug": "ghostly-strike",
    "rust": "20",
-   "ours": "1",
+   "ours": "25",
    "spells": "14278"
   },
   {
@@ -740,12 +696,6 @@
    "rust": "25",
    "ours": "20",
    "spells": "14183"
-  },
-  {
-   "slug": "preparation",
-   "rust": "30",
-   "ours": "1",
-   "spells": "14185"
   }
  ],
  "split": [],

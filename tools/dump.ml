@@ -76,8 +76,9 @@ let ability (a : Ability.t) =
        (Array.to_list
           (Array.map
              (fun (r : Ability.rank) ->
-               Printf.sprintf "{\"number\":%d,\"spell\":%d,\"learned_at\":%d,\"sla\":%d}" r.number
-                 (Id.Spell.to_int r.spell) r.learned_at r.skill_line_ability)
+               Printf.sprintf "{\"number\":%d,\"spell\":%d,\"learned_at\":%d,\"unlock\":%d,\"sla\":%d}"
+                 r.number (Id.Spell.to_int r.spell) r.learned_at (Ability.unlock_level a r)
+                 r.skill_line_ability)
              f.ranks)))
 
 let talent (n : Talent.node) =

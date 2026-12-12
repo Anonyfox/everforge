@@ -177,7 +177,9 @@ lib/curated (hand-written, with provenance) ─┐
   Health Funnel, Healthstone and Drain Life values in the cache equal the announced changes
   exactly (Health Funnel rank 7 is 191.25, not a rounded guess). So D11 patch lines are only for
   what no client data carries (server-side mechanics, values never hotfixed); a patch line for a
-  value the hotfix cache has is rejected.
+  value the hotfix cache has is rejected. Note: wago.tools exports already contain the hotfixes
+  published before their export (the 2026-12-04 Hunter changes are in the base CSVs and appear
+  in the cache as identical rows); the cache adds everything since. The overlay is idempotent.
 
 ### 4.5 Measured facts
 
