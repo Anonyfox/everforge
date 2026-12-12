@@ -61,6 +61,7 @@ type t = {
 
 val all : t list
 val count : unit -> int
+
 val by_path : string -> t option
 (** By unique path: ["shaman/restoration/healing-wave"]. *)
 

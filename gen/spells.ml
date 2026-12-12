@@ -16,7 +16,6 @@ open Ctx
    scope-driven. *)
 let rooted_categories = [ 6; 7; 8; 9; 10; 12 ]
 
-
 (* SkillLine IDs of category 9 that are recipe lines, not abilities. *)
 let recipe_lines = [ 129 (* First Aid *); 185 (* Cooking *); 356 (* Fishing *) ]
 
@@ -96,9 +95,7 @@ let roots ctx =
     (fun r ->
       let l = line r in
       match Hashtbl.find_opt sl_cat l with
-      | Some c
-        when rooted_line c l ->
-          acc := spell r :: !acc
+      | Some c when rooted_line c l -> acc := spell r :: !acc
       | _ -> ())
     sla.rows;
   let tal = table ctx "Talent" in
@@ -109,6 +106,13 @@ let roots ctx =
         if s > 0 then acc := s :: !acc
       done)
     tal.rows;
+  (* Mount speed spells (MountCapability.ModSpellAuraID): mounts carry no speed themselves. *)
+  let mc = table ctx "MountCapability" in
+  Array.iter
+    (fun r ->
+      let s = Table.int mc "ModSpellAuraID" r in
+      if s > 0 then acc := s :: !acc)
+    mc.rows;
   let td = table ctx "TraitDefinition" in
   Array.iter
     (fun r ->
@@ -142,7 +146,9 @@ let closure ctx tb extra_roots =
       Hashtbl.replace seen id ();
       List.iter (fun r -> visit (trig r)) (all_rows eff id);
       List.iter (fun r -> visit (learn_id r)) (all_rows learn id);
-      List.iter (fun r -> List.iter (fun c -> visit (c r)) ar_cols) (all_rows ar id);
+      List.iter
+        (fun r -> List.iter (fun c -> visit (c r)) ar_cols)
+        (all_rows ar id);
       match Hashtbl.find_opt tb.texts id with
       | Some r ->
           let t = table ctx "Spell" in
@@ -334,8 +340,10 @@ let emit ctx ids tb =
           (sprintf
              "{ recovery_ms = %d; category_recovery_ms = %d; gcd_ms = %d; \
               gcd_category = %d; category = %d; charge_category = %d }"
-             (ci "RecoveryTime") (ci "CategoryRecoveryTime")
-             (ci "StartRecoveryTime") (ki "StartRecoveryCategory")
+             (ci "RecoveryTime")
+             (ci "CategoryRecoveryTime")
+             (ci "StartRecoveryTime")
+             (ki "StartRecoveryCategory")
              (ki "Category") (ki "ChargeCategory"))
       in
       let categories =
@@ -504,51 +512,53 @@ let emit ctx ids tb =
                 pi (e "EffectItemType" r);
               ])
       in
-      let call = sprintf "Pack.spell %s"
-        (String.concat " "
-           [
-             string_of_int id;
-             share_str p name;
-             share_str p (text "NameSubtext_lang");
-             share_str p (text "Description_lang");
-             share_str p (text "AuraDescription_lang");
-             share_str p dvar;
-             share p ~ty:" : Schema.icon" (icon ctx (mi "SpellIconFileDataID"));
-             pi (mi "SchoolMask");
-             int_array
-               (List.init 17 (fun i -> i32 (mi (sprintf "Attributes_%d" i))));
-             levels_lit;
-             pi cast_ms;
-             duration;
-             range;
-             pf (mfl "Speed");
-             costs;
-             cooldowns;
-             categories;
-             class_options;
-             aura_options;
-             sh "ShapeshiftMask";
-             sh "ShapeshiftExclude";
-             aura_state;
-             learns;
-             equipped;
-             pi (ti "MaxTargets");
-             pi (ti "TargetCreatureType");
-             pi (ii "InterruptFlags");
-             int_array
-               [ ii "ChannelInterruptFlags_0"; ii "ChannelInterruptFlags_1" ];
-             int_array [ ii "AuraInterruptFlags_0"; ii "AuraInterruptFlags_1" ];
-             reagents;
-             labels;
-             "[|"
-             ^ String.concat "; " (List.map (fun s -> "(" ^ s ^ ")") effects)
-             ^ "|]";
-           ])
+      let call =
+        sprintf "Pack.spell %s"
+          (String.concat " "
+             [
+               string_of_int id;
+               share_str p name;
+               share_str p (text "NameSubtext_lang");
+               share_str p (text "Description_lang");
+               share_str p (text "AuraDescription_lang");
+               share_str p dvar;
+               share p ~ty:" : Schema.icon"
+                 (icon ctx (mi "SpellIconFileDataID"));
+               pi (mi "SchoolMask");
+               int_array
+                 (List.init 17 (fun i -> i32 (mi (sprintf "Attributes_%d" i))));
+               levels_lit;
+               pi cast_ms;
+               duration;
+               range;
+               pf (mfl "Speed");
+               costs;
+               cooldowns;
+               categories;
+               class_options;
+               aura_options;
+               sh "ShapeshiftMask";
+               sh "ShapeshiftExclude";
+               aura_state;
+               learns;
+               equipped;
+               pi (ti "MaxTargets");
+               pi (ti "TargetCreatureType");
+               pi (ii "InterruptFlags");
+               int_array
+                 [ ii "ChannelInterruptFlags_0"; ii "ChannelInterruptFlags_1" ];
+               int_array
+                 [ ii "AuraInterruptFlags_0"; ii "AuraInterruptFlags_1" ];
+               reagents;
+               labels;
+               "[|"
+               ^ String.concat "; " (List.map (fun s -> "(" ^ s ^ ")") effects)
+               ^ "|]";
+             ])
       in
       calls := call :: !calls)
     ids;
   (Buffer.contents p.prelude, Array.of_list (List.rev !calls))
-
 
 (* The spell data is split into [chunks] modules: ocamlopt is superlinear on one module with
    thousands of constructor calls. Shared values live in Spells_pool. *)
@@ -638,7 +648,9 @@ let chunk i ctx b =
 let chunk_name i = sprintf "spells_data_%02d" i
 
 let all_module _ctx b =
-  bprintf b "(* Sorted by ID across the chunks. *)\nlet all : Schema.spell array = Array.concat [\n";
+  bprintf b
+    "(* Sorted by ID across the chunks. *)\n\
+     let all : Schema.spell array = Array.concat [\n";
   for i = 0 to chunks - 1 do
     bprintf b "  %s.part;\n" (String.capitalize_ascii (chunk_name i))
   done;
@@ -654,7 +666,8 @@ let skill_line_abilities ctx b =
   let sl = table ctx "SkillLine" in
   let cat = Hashtbl.create 256 in
   Array.iter
-    (fun r -> Hashtbl.replace cat (Table.int sl "ID" r) (Table.int sl "CategoryID" r))
+    (fun r ->
+      Hashtbl.replace cat (Table.int sl "ID" r) (Table.int sl "CategoryID" r))
     sl.rows;
   let t = table ctx "SkillLineAbility" in
   let g = Table.int t in
@@ -663,8 +676,7 @@ let skill_line_abilities ctx b =
     (fun r ->
       let l = g "SkillLine" r in
       match Hashtbl.find_opt cat l with
-      | Some c when rooted_line c l
-        ->
+      | Some c when rooted_line c l ->
           let acquire =
             match g "AcquireMethod" r with
             | 0 -> "Trainer_or_quest"
@@ -673,8 +685,8 @@ let skill_line_abilities ctx b =
             | n -> sprintf "Other_acquire %d" n
           in
           bprintf b
-            "  { row_id = %d; skill_line = Id.Skill_line.Skill_line %d; spell = \
-             %s; supersedes = %s; acquire = %s; class_mask = %d; race_mask = \
+            "  { row_id = %d; skill_line = Id.Skill_line.Skill_line %d; spell \
+             = %s; supersedes = %s; acquire = %s; class_mask = %d; race_mask = \
              %d; min_skill_rank = %d };\n"
             (g "ID" r) l
             (sid (g "Spell" r))

@@ -38,7 +38,10 @@ type t = { family : family; availability : Curated.Availability.status }
 let table =
   Array.map
     (fun (f : family) ->
-      { family = f; availability = Curated.Availability.status f.ranks.(0).spell })
+      {
+        family = f;
+        availability = Curated.Availability.status f.ranks.(0).spell;
+      })
     Data.Abilities_data.all
 
 let all = Array.to_list table
@@ -59,7 +62,8 @@ let of_spell id =
   Array.find_map
     (fun a ->
       Array.find_map
-        (fun (r : rank) -> if Id.Spell.equal r.spell id then Some (a, r) else None)
+        (fun (r : rank) ->
+          if Id.Spell.equal r.spell id then Some (a, r) else None)
         a.family.ranks)
     table
 
@@ -84,7 +88,8 @@ let of_race r =
     all
 
 let skill_line_of = function
-  | Class_tab { skill_line; _ } | Class_utility { skill_line; _ } -> Some skill_line
+  | Class_tab { skill_line; _ } | Class_utility { skill_line; _ } ->
+      Some skill_line
   | Racial { skill_line } | General skill_line -> Some skill_line
   | Demon l -> Some l
   | Hunter_pet _ -> None
@@ -119,10 +124,12 @@ let unlock_level ?(talented = 0) a (r : rank) =
   | _ -> r.learned_at
 
 let ranks_at ?talented a ~level =
-  Array.to_list a.family.ranks |> List.filter (fun r -> unlock_level ?talented a r <= level)
+  Array.to_list a.family.ranks
+  |> List.filter (fun r -> unlock_level ?talented a r <= level)
 
 let highest_rank ?talented a ~level =
   List.fold_left (fun _ r -> Some r) None (ranks_at ?talented a ~level)
+
 let rank a n = Array.find_opt (fun r -> Int.equal r.number n) a.family.ranks
 let spell r = Spell.get r.spell
 

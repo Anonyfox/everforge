@@ -24,12 +24,14 @@ let read_gz path =
 let hotfix_log : (string * int * string) list ref = ref []
 
 let overlay ~dir name header rows =
-  let path = Filename.concat (Filename.concat dir "hotfixes") (name ^ ".csv.gz") in
+  let path =
+    Filename.concat (Filename.concat dir "hotfixes") (name ^ ".csv.gz")
+  in
   if not (Sys.file_exists path) then rows
   else
     match Csv.parse (read_gz path) with
     | [] -> rows
-    | hheader :: hrows ->
+    | hheader :: hrows -> (
         let hidx = Hashtbl.create 64 in
         Array.iteri (fun i c -> Hashtbl.replace hidx c i) hheader;
         let col c = Hashtbl.find hidx c in
@@ -53,26 +55,33 @@ let overlay ~dir name header rows =
                     let take r =
                       Array.iteri
                         (fun i c ->
-                          if (not (localized c)) && c.[0] <> '_' then r.(i) <- h.(col c))
+                          if (not (localized c)) && c.[0] <> '_' then
+                            r.(i) <- h.(col c))
                         header
                     in
                     match Hashtbl.find_opt by_id id with
                     | Some i ->
                         take rows.(i);
-                        hotfix_log := (name, int_of_string id, "changed") :: !hotfix_log
+                        hotfix_log :=
+                          (name, int_of_string id, "changed") :: !hotfix_log
                     | None ->
                         let r = Array.make (Array.length header) "" in
                         take r;
                         added := r :: !added;
-                        hotfix_log := (name, int_of_string id, "added") :: !hotfix_log)
+                        hotfix_log :=
+                          (name, int_of_string id, "added") :: !hotfix_log)
                 | "2" ->
                     Hashtbl.replace removed id ();
-                    hotfix_log := (name, int_of_string id, "removed") :: !hotfix_log
+                    hotfix_log :=
+                      (name, int_of_string id, "removed") :: !hotfix_log
                 | _ -> ())
               hrows;
             Array.append
-              (Array.of_list (List.filter (fun r -> not (Hashtbl.mem removed r.(id_i))) (Array.to_list rows)))
-              (Array.of_list (List.rev !added))
+              (Array.of_list
+                 (List.filter
+                    (fun r -> not (Hashtbl.mem removed r.(id_i)))
+                    (Array.to_list rows)))
+              (Array.of_list (List.rev !added)))
 
 let load ~dir name =
   match Csv.parse (read_gz (Filename.concat dir (name ^ ".csv.gz"))) with

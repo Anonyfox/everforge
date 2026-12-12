@@ -18,8 +18,8 @@ val trees : tree list
 (** The nine live class trees. *)
 
 val nodes : node array
-(** Every node of the nine live class trees, ordered by class, tab, row,
-    column. *)
+(** Every node of the nine live class trees, ordered by class, tab, row, column.
+*)
 
 val tree : Id.Class.t -> tree
 (** @raise Not_found for a class without a talent tree. *)
@@ -43,12 +43,12 @@ val of_spell : Id.Spell.t -> (node * int) option
 val name : node -> string
 
 val rank_spell : node -> int -> Spell.t option
-(** The spell of rank [r]: the legacy rank spell when the client keeps one,
-    else the node's spell. *)
+(** The spell of rank [r]: the legacy rank spell when the client keeps one, else
+    the node's spell. *)
 
 val grants : node -> Id.Spell.t list
-(** Active spells the node teaches (e.g. Mana Tide Totem), as opposed to
-    passive modifiers. *)
+(** Active spells the node teaches (e.g. Mana Tide Totem), as opposed to passive
+    modifiers. *)
 
 val points_required : node -> int
 (** Points that must already be spent in the tab: five per preceding row. *)
@@ -61,8 +61,8 @@ val point_cap : int
 
 val points_at_level : ?talented:int -> int -> int
 (** Talent points available at a level. [talented] is the rank (0 to 5) of the
-    Legacy perk "Talented", which moves the first point from level 10 to
-    level 9 down to 5. *)
+    Legacy perk "Talented", which moves the first point from level 10 to level 9
+    down to 5. *)
 
 val level_for_row : ?talented:int -> int -> int
 (** The first level at which a node of this row can be taken, if every point

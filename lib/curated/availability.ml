@@ -17,7 +17,13 @@ type status =
 let ledger : (int * status) list =
   List.map
     (fun (spell, status, date, source, note) ->
-      let ev = { date; source = Basics.Provenance.Measured { date; note = source }; note } in
+      let ev =
+        {
+          date;
+          source = Basics.Provenance.Measured { date; note = source };
+          note;
+        }
+      in
       ( spell,
         match status with
         | "verified" -> Verified ev

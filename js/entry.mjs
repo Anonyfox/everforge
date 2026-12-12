@@ -34,3 +34,5 @@ export function rngWords(seed, n) {
   return Array.from(b.rng_words(seed, n), (w) => w >>> 0);
 }
 export const rngFloats = b.rng_floats;
+/** Formula self-test vector (tests only; same numbers as the native build). */
+export const _rulesVector = b.rules_vector;

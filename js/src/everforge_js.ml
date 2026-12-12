@@ -152,6 +152,9 @@ let icon_url file_data_id name size cdn base =
   Js.Null.fromOption
     (Icon.url ~size ~cdn { file_data_id = Id.File_data.v file_data_id; name })
 
+(* The formula self-test vector, for the native/JS parity test. *)
+let rules_vector () = Selftest.rules_vector ()
+
 (* Seeded RNG, identical to the native stream (see test/fixtures/rng.json). *)
 let rng_words seed n =
   let r = Rng.make seed in

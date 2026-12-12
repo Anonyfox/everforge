@@ -41,7 +41,8 @@ type node = {
   spell : int;
   rank_spells : int list;
   legacy : int option;  (** Talent.ID *)
-  edges : (int * int * int * int) list;  (** parent node, ranks, edge id, edge type *)
+  edges : (int * int * int * int) list;
+      (** parent node, ranks, edge id, edge type *)
 }
 
 let step = 600
@@ -54,16 +55,23 @@ let compute ctx =
       let live =
         let t = table ctx "SkillLineXTraitTree" in
         Array.to_list t.rows
-        |> List.map (fun r -> (Table.int t "TraitTreeID" r, Table.int t "SkillLineID" r))
+        |> List.map (fun r ->
+            (Table.int t "TraitTreeID" r, Table.int t "SkillLineID" r))
       in
       (* Class of each live tree, from its skill line's tab. *)
       let tabs = table ctx "TalentTab" in
-      let tab_class = Hashtbl.create 32 and tab_name = Hashtbl.create 32 and tab_order = Hashtbl.create 32 in
+      let tab_class = Hashtbl.create 32
+      and tab_name = Hashtbl.create 32
+      and tab_order = Hashtbl.create 32 in
       Array.iter
         (fun r ->
           let id = Table.int tabs "ID" r in
           let m = Table.int tabs "ClassMask" r in
-          let c = List.find (fun c -> m land (1 lsl (c - 1)) <> 0) [ 1; 2; 3; 4; 5; 7; 8; 9; 11 ] in
+          let c =
+            List.find
+              (fun c -> m land (1 lsl (c - 1)) <> 0)
+              [ 1; 2; 3; 4; 5; 7; 8; 9; 11 ]
+          in
           Hashtbl.replace tab_class id c;
           Hashtbl.replace tab_name id (Table.str tabs "Name_lang" r);
           Hashtbl.replace tab_order id (Table.int tabs "OrderIndex" r))
@@ -74,44 +82,62 @@ let compute ctx =
           (fun (tree, line) ->
             match List.assoc_opt line Roots.talent_tab_lines with
             | Some tab -> (tree, Hashtbl.find tab_class tab)
-            | None -> failwith (sprintf "talents: tree %d line %d is not a talent tab" tree line))
+            | None ->
+                failwith
+                  (sprintf "talents: tree %d line %d is not a talent tab" tree
+                     line))
           live
       in
       let class_tabs c =
-        Hashtbl.fold (fun t c' acc -> if c = c' then t :: acc else acc) tab_class []
-        |> List.sort (fun a b -> compare (Hashtbl.find tab_order a) (Hashtbl.find tab_order b))
+        Hashtbl.fold
+          (fun t c' acc -> if c = c' then t :: acc else acc)
+          tab_class []
+        |> List.sort (fun a b ->
+            compare (Hashtbl.find tab_order a) (Hashtbl.find tab_order b))
       in
       (* Legacy Talent rows by first-rank spell. *)
       let tal = table ctx "Talent" in
-      let legacy_by_spell = Hashtbl.create 512 and legacy_by_id = Hashtbl.create 512 in
+      let legacy_by_spell = Hashtbl.create 512
+      and legacy_by_id = Hashtbl.create 512 in
       Array.iter
         (fun r ->
           let ranks =
-            List.filter (fun s -> s > 0) (List.init 9 (fun i -> Table.int tal (sprintf "SpellRank_%d" i) r))
+            List.filter
+              (fun s -> s > 0)
+              (List.init 9 (fun i -> Table.int tal (sprintf "SpellRank_%d" i) r))
           in
           let id = Table.int tal "ID" r in
           let prereqs =
             List.init 3 (fun i ->
-                (Table.int tal (sprintf "PrereqTalent_%d" i) r, Table.int tal (sprintf "PrereqRank_%d" i) r))
+                ( Table.int tal (sprintf "PrereqTalent_%d" i) r,
+                  Table.int tal (sprintf "PrereqRank_%d" i) r ))
             |> List.filter (fun (t, _) -> t > 0)
           in
-          Hashtbl.replace legacy_by_id id (Table.int tal "TabID" r, ranks, prereqs);
-          match ranks with s :: _ -> Hashtbl.replace legacy_by_spell s id | [] -> ())
+          Hashtbl.replace legacy_by_id id
+            (Table.int tal "TabID" r, ranks, prereqs);
+          match ranks with
+          | s :: _ -> Hashtbl.replace legacy_by_spell s id
+          | [] -> ())
         tal.rows;
       (* Trait graph. *)
       let tn = table ctx "TraitNode" in
       let xe = table ctx "TraitNodeXTraitNodeEntry" in
       let entries = Table.index (table ctx "TraitNodeEntry") "ID" in
       let defs = Table.index (table ctx "TraitDefinition") "ID" in
-      let et = table ctx "TraitNodeEntry" and dt = table ctx "TraitDefinition" in
+      let et = table ctx "TraitNodeEntry"
+      and dt = table ctx "TraitDefinition" in
       let node_entries = Table.group xe "TraitNodeID" in
       let names = Table.index (table ctx "SpellName") "ID" in
       let spell_name s =
-        match Hashtbl.find_opt names s with Some r -> Table.str (table ctx "SpellName") "Name_lang" r | None -> ""
+        match Hashtbl.find_opt names s with
+        | Some r -> Table.str (table ctx "SpellName") "Name_lang" r
+        | None -> ""
       in
       let misc = Spells.by_spell ctx "SpellMisc" in
       let spell_icon s =
-        match Spells.one misc s with Some r -> Table.int (fst misc) "SpellIconFileDataID" r | None -> 0
+        match Spells.one misc s with
+        | Some r -> Table.int (fst misc) "SpellIconFileDataID" r
+        | None -> 0
       in
       let raw =
         Array.to_list tn.rows
@@ -121,7 +147,9 @@ let compute ctx =
             | None -> None
             | Some class_ -> (
                 let id = Table.int tn "ID" r in
-                match Option.value ~default:[] (Hashtbl.find_opt node_entries id) with
+                match
+                  Option.value ~default:[] (Hashtbl.find_opt node_entries id)
+                with
                 | [] -> None
                 | x :: _ ->
                     let eid = Table.int xe "TraitNodeEntryID" x in
@@ -130,21 +158,37 @@ let compute ctx =
                     let d = Hashtbl.find defs did in
                     let spell = Table.int dt "SpellID" d in
                     let name =
-                      match Table.str dt "OverrideName_lang" d with "" -> spell_name spell | n -> n
+                      match Table.str dt "OverrideName_lang" d with
+                      | "" -> spell_name spell
+                      | n -> n
                     in
                     let icon =
-                      match Table.int dt "OverrideIcon" d with 0 -> spell_icon spell | i -> i
+                      match Table.int dt "OverrideIcon" d with
+                      | 0 -> spell_icon spell
+                      | i -> i
                     in
                     Some
-                      ( id, tree, class_, Table.int tn "PosX" r, Table.int tn "PosY" r,
-                        Table.int et "MaxRanks" e, eid, did, spell, name, icon )))
+                      ( id,
+                        tree,
+                        class_,
+                        Table.int tn "PosX" r,
+                        Table.int tn "PosY" r,
+                        Table.int et "MaxRanks" e,
+                        eid,
+                        did,
+                        spell,
+                        name,
+                        icon )))
       in
       (* Tabs: x blocks per tree, in tab order. *)
       let tree_blocks = Hashtbl.create 16 in
       List.iter
         (fun (tree, class_) ->
           let xs =
-            List.filter_map (fun (_, t, _, x, _, _, _, _, _, _, _) -> if t = tree then Some x else None) raw
+            List.filter_map
+              (fun (_, t, _, x, _, _, _, _, _, _, _) ->
+                if t = tree then Some x else None)
+              raw
             |> List.sort_uniq compare
           in
           let blocks =
@@ -158,16 +202,23 @@ let compute ctx =
           in
           let tabs = class_tabs class_ in
           if List.length blocks <> List.length tabs then
-            failwith (sprintf "talents: tree %d has %d x blocks for %d tabs" tree (List.length blocks) (List.length tabs));
+            failwith
+              (sprintf "talents: tree %d has %d x blocks for %d tabs" tree
+                 (List.length blocks) (List.length tabs));
           Hashtbl.replace tree_blocks tree (List.combine blocks tabs))
         tree_class;
       let block_of tree x =
-        List.find (fun ((lo, hi), _) -> x >= lo && x <= hi) (Hashtbl.find tree_blocks tree)
+        List.find
+          (fun ((lo, hi), _) -> x >= lo && x <= hi)
+          (Hashtbl.find tree_blocks tree)
       in
       let tree_min_y = Hashtbl.create 16 in
       List.iter
         (fun (_, tree, _, _, y, _, _, _, _, _, _) ->
-          Hashtbl.replace tree_min_y tree (min y (Option.value ~default:max_int (Hashtbl.find_opt tree_min_y tree))))
+          Hashtbl.replace tree_min_y tree
+            (min y
+               (Option.value ~default:max_int
+                  (Hashtbl.find_opt tree_min_y tree))))
         raw;
       let with_tab =
         List.map
@@ -187,10 +238,15 @@ let compute ctx =
           | None -> ())
         with_tab;
       let max_ranks_of = Hashtbl.create 1024 in
-      List.iter (fun ((id, _, _, _, _, mr, _, _, _, _, _), _, _) -> Hashtbl.replace max_ranks_of id mr) with_tab;
+      List.iter
+        (fun ((id, _, _, _, _, mr, _, _, _, _, _), _, _) ->
+          Hashtbl.replace max_ranks_of id mr)
+        with_tab;
       let nodes =
         List.map
-          (fun ((id, tree, class_, x, y, mr, eid, did, spell, name, icon), tab, block_x) ->
+          (fun ( (id, tree, class_, x, y, mr, eid, did, spell, name, icon),
+                 tab,
+                 block_x ) ->
             let legacy = Hashtbl.find_opt legacy_by_spell spell in
             let rank_spells, prereqs =
               match legacy with
@@ -203,10 +259,14 @@ let compute ctx =
               Option.value ~default:[] (Hashtbl.find_opt incoming id)
               |> List.filter_map (fun e ->
                   let parent = Table.int te "LeftTraitNodeID" e in
-                  if Table.int te "Type" e <> 2 || not (Hashtbl.mem max_ranks_of parent) then None
+                  if
+                    Table.int te "Type" e <> 2
+                    || not (Hashtbl.mem max_ranks_of parent)
+                  then None
                   else
                     let ranks = Hashtbl.find max_ranks_of parent in
-                    Some (parent, ranks, Table.int te "ID" e, Table.int te "Type" e))
+                    Some
+                      (parent, ranks, Table.int te "ID" e, Table.int te "Type" e))
               |> List.sort compare
             in
             {
@@ -258,8 +318,10 @@ let grants ctx =
             (Option.value ~default:[] (Hashtbl.find_opt learns s));
           List.iter
             (fun e ->
-              if Table.int eff "Effect" e = 36 && Table.int eff "DifficultyID" e = 0 then
-                Hashtbl.replace h (Table.int eff "EffectTriggerSpell" e) n)
+              if
+                Table.int eff "Effect" e = 36
+                && Table.int eff "DifficultyID" e = 0
+              then Hashtbl.replace h (Table.int eff "EffectTriggerSpell" e) n)
             (Option.value ~default:[] (Hashtbl.find_opt effects s)))
         sources;
       if not (Hashtbl.mem h n.spell) then Hashtbl.replace h n.spell n)
@@ -270,10 +332,16 @@ let generate ctx b =
   let nodes, tree_class, class_tabs, tab_name = compute ctx in
   let cls = table ctx "ChrClasses" in
   let class_slug = Hashtbl.create 16 in
-  Array.iter (fun r -> Hashtbl.replace class_slug (Table.int cls "ID" r) (slugify (Table.str cls "Name_lang" r))) cls.rows;
+  Array.iter
+    (fun r ->
+      Hashtbl.replace class_slug (Table.int cls "ID" r)
+        (slugify (Table.str cls "Name_lang" r)))
+    cls.rows;
   let sl = table ctx "SkillLine" in
   let line_name = Table.index sl "ID" in
-  let line_slug l = rust_slug (Table.str sl "DisplayName_lang" (Hashtbl.find line_name l)) in
+  let line_slug l =
+    rust_slug (Table.str sl "DisplayName_lang" (Hashtbl.find line_name l))
+  in
   let tab_line = List.map (fun (l, t) -> (t, l)) Roots.talent_tab_lines in
   let seen = Hashtbl.create 1024 in
   let overrides = Curation.slug_overrides ctx in
@@ -288,7 +356,9 @@ let generate ctx b =
       in
       let generated = pick 1 in
       let slug =
-        match List.assoc_opt ("talents/" ^ scope ^ "/" ^ generated) overrides with
+        match
+          List.assoc_opt ("talents/" ^ scope ^ "/" ^ generated) overrides
+        with
         | Some s -> s
         | None -> generated
       in
@@ -296,31 +366,41 @@ let generate ctx b =
       Hashtbl.replace seen (scope ^ "/" ^ generated) ();
       Hashtbl.replace seen path ();
       bprintf b
-        "  { id = Id.Talent_node.Talent_node %d; tree = Id.Talent_tree.Talent_tree %d; class_ = \
-         Id.Class.Class %d;\n\
-        \    tab = %d; skill_line = Id.Skill_line.Skill_line %d; path = %S; slug = %S; name = %S;\n\
+        "  { id = Id.Talent_node.Talent_node %d; tree = \
+         Id.Talent_tree.Talent_tree %d; class_ = Id.Class.Class %d;\n\
+        \    tab = %d; skill_line = Id.Skill_line.Skill_line %d; path = %S; \
+         slug = %S; name = %S;\n\
         \    icon = %s; row = %d; column = %d; x = %d; y = %d; max_ranks = %d;\n\
-        \    entry = %d; definition = %d; spell = Id.Spell.Spell %d; rank_spells = %s;\n\
+        \    entry = %d; definition = %d; spell = Id.Spell.Spell %d; \
+         rank_spells = %s;\n\
         \    edges = %s };\n"
-        n.id n.tree n.class_ n.tab n.line path slug n.name (icon ctx n.icon) n.row n.column n.x n.y
-        n.max_ranks n.entry n.definition n.spell
+        n.id n.tree n.class_ n.tab n.line path slug n.name (icon ctx n.icon)
+        n.row n.column n.x n.y n.max_ranks n.entry n.definition n.spell
         (Emit.array (sprintf "Id.Spell.Spell %d") n.rank_spells)
         (Emit.list
            (fun (p, rk, e, k) ->
-             sprintf "Requires { node = Id.Talent_node.Talent_node %d; ranks = %d; edge = %d; kind = %d }" p
-               rk e k)
+             sprintf
+               "Requires { node = Id.Talent_node.Talent_node %d; ranks = %d; \
+                edge = %d; kind = %d }"
+               p rk e k)
            n.edges))
     nodes;
   bprintf b "|]\n\nlet trees : Schema.talent_tree list = [\n";
   List.iter
     (fun (tree, c) ->
-      bprintf b "  { id = Id.Talent_tree.Talent_tree %d; class_ = Id.Class.Class %d; tabs = %s };\n" tree c
+      bprintf b
+        "  { id = Id.Talent_tree.Talent_tree %d; class_ = Id.Class.Class %d; \
+         tabs = %s };\n"
+        tree c
         (Emit.list
-           (fun t -> sprintf "(%d, Id.Skill_line.Skill_line %d, %S)" t (List.assoc t tab_line) (Hashtbl.find tab_name t))
+           (fun t ->
+             sprintf "(%d, Id.Skill_line.Skill_line %d, %S)" t
+               (List.assoc t tab_line) (Hashtbl.find tab_name t))
            (class_tabs c)))
     (List.sort compare tree_class);
   bprintf b "]\n";
-  eprintf "talents: %d nodes in %d trees\n%!" (List.length nodes) (List.length tree_class)
+  eprintf "talents: %d nodes in %d trees\n%!" (List.length nodes)
+    (List.length tree_class)
 
 (* Legacy perks: nodes of the trait trees of TraitSystem 45. Nodes whose spell is the client's
    placeholder "Unknown" (1317256, two per tree) are left out. *)
@@ -331,17 +411,22 @@ let legacy ctx b =
     |> List.filter (fun r -> Table.int tt "TraitSystemID" r = 45)
     |> List.map (fun r -> Table.int tt "ID" r)
   in
-  let tn = table ctx "TraitNode" and xe = table ctx "TraitNodeXTraitNodeEntry" in
+  let tn = table ctx "TraitNode"
+  and xe = table ctx "TraitNodeXTraitNodeEntry" in
   let et = table ctx "TraitNodeEntry" and dt = table ctx "TraitDefinition" in
   let entries = Table.index et "ID" and defs = Table.index dt "ID" in
   let node_entries = Table.group xe "TraitNodeID" in
   let names = Table.index (table ctx "SpellName") "ID" in
   let spell_name s =
-    match Hashtbl.find_opt names s with Some r -> Table.str (table ctx "SpellName") "Name_lang" r | None -> ""
+    match Hashtbl.find_opt names s with
+    | Some r -> Table.str (table ctx "SpellName") "Name_lang" r
+    | None -> ""
   in
   let misc = Spells.by_spell ctx "SpellMisc" in
   let spell_icon s =
-    match Spells.one misc s with Some r -> Table.int (fst misc) "SpellIconFileDataID" r | None -> 0
+    match Spells.one misc s with
+    | Some r -> Table.int (fst misc) "SpellIconFileDataID" r
+    | None -> 0
   in
   let te = table ctx "TraitEdge" in
   let incoming = Table.group te "RightTraitNodeID" in
@@ -354,19 +439,31 @@ let legacy ctx b =
       if List.mem tree trees then
         let xs =
           Option.value ~default:[] (Hashtbl.find_opt node_entries id)
-          |> List.sort (fun a c -> compare (Table.int xe "_Index" a) (Table.int xe "_Index" c))
-          |> List.filter_map (fun x -> Hashtbl.find_opt entries (Table.int xe "TraitNodeEntryID" x))
+          |> List.sort (fun a c ->
+              compare (Table.int xe "_Index" a) (Table.int xe "_Index" c))
+          |> List.filter_map (fun x ->
+              Hashtbl.find_opt entries (Table.int xe "TraitNodeEntryID" x))
         in
-        let ds = List.filter_map (fun e -> Hashtbl.find_opt defs (Table.int et "TraitDefinitionID" e)) xs in
+        let ds =
+          List.filter_map
+            (fun e ->
+              Hashtbl.find_opt defs (Table.int et "TraitDefinitionID" e))
+            xs
+        in
         match ds with
         | [] -> ()
         | d :: _ ->
             let spell = Table.int dt "SpellID" d in
             if spell <> placeholder then begin
               incr n;
-              let name = match Table.str dt "OverrideName_lang" d with "" -> spell_name spell | x -> x in
+              let name =
+                match Table.str dt "OverrideName_lang" d with
+                | "" -> spell_name spell
+                | x -> x
+              in
               let max_ranks =
-                if List.length xs > 1 then List.length xs else Table.int et "MaxRanks" (List.hd xs)
+                if List.length xs > 1 then List.length xs
+                else Table.int et "MaxRanks" (List.hd xs)
               in
               let requires =
                 Option.value ~default:[] (Hashtbl.find_opt incoming id)
@@ -374,13 +471,18 @@ let legacy ctx b =
                 |> List.sort_uniq compare
               in
               bprintf b
-                "  { node = Id.Talent_node.Talent_node %d; tree = Id.Talent_tree.Talent_tree %d; slug = %S; \
-                 name = %S; spell = Id.Spell.Spell %d; icon = %s; max_ranks = %d; definitions = %s; \
-                 requires = %s; x = %d; y = %d };\n"
+                "  { node = Id.Talent_node.Talent_node %d; tree = \
+                 Id.Talent_tree.Talent_tree %d; slug = %S; name = %S; spell = \
+                 Id.Spell.Spell %d; icon = %s; max_ranks = %d; definitions = \
+                 %s; requires = %s; x = %d; y = %d };\n"
                 id tree (rust_slug name) name spell
-                (icon ctx (match Table.int dt "OverrideIcon" d with 0 -> spell_icon spell | i -> i))
+                (icon ctx
+                   (match Table.int dt "OverrideIcon" d with
+                   | 0 -> spell_icon spell
+                   | i -> i))
                 max_ranks
-                (Emit.list string_of_int (List.map (fun d -> Table.int dt "ID" d) ds))
+                (Emit.list string_of_int
+                   (List.map (fun d -> Table.int dt "ID" d) ds))
                 (Emit.list (sprintf "Id.Talent_node.Talent_node %d") requires)
                 (Table.int tn "PosX" r) (Table.int tn "PosY" r)
             end)

@@ -7,7 +7,6 @@
    PLAN.md rung 2 adds spells, abilities, talents, items, item sets and enchants. *)
 
 open Printf
-
 open Ctx
 
 let build_info ctx b =
@@ -183,6 +182,10 @@ let generators =
     ("item_tables_data", Items.item_tables);
     ("demons_data", Items.demons);
     ("legacy_data", Talents.legacy);
+    ("game_tables_data", Items.game_tables);
+    ("base_attributes_data", Curation.base_attributes);
+    ("mounts_data", Items.mounts);
+    ("test_items_data", Items.test_items);
   ]
   @ Spells.generators
 

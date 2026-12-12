@@ -119,3 +119,5 @@ export declare function spellCount(): number;
 /** First `n` raw words of the deterministic generator for `seed` (same stream as native). */
 export declare function rngWords(seed: number, n: number): number[];
 export declare function rngFloats(seed: number, n: number): number[];
+/** Formula self-test vector (tests only). */
+export declare function _rulesVector(): number[];

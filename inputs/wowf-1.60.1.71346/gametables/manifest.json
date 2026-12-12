@@ -1,0 +1,222 @@
+{
+ "product": "wowf",
+ "version": "1.60.1.71346",
+ "source": "installed client CASC",
+ "tables": {
+  "armormitigationbylvl": {
+   "fileDataId": 1385707,
+   "bytes": 956,
+   "sha256": "40a7537293d1d5ef5e4205b51b437b039f8838d5a82e55c43a209507cf95a33c"
+  },
+  "hppersta": {
+   "fileDataId": 1391642,
+   "bytes": 766,
+   "sha256": "ad22005920f43fced71ef6c6d2f0c2dbac5fdcbf95cb3cc7b6778f26c670acca"
+  },
+  "itemsocketcostperlevel": {
+   "fileDataId": 1391643,
+   "bytes": 5915,
+   "sha256": "e84edce6faf0c203f5ddb2d5350e5ba87868c97fecac37e52b666e6503e525bf"
+  },
+  "npcdamagebyclass": {
+   "fileDataId": 1391644,
+   "bytes": 8306,
+   "sha256": "bd4efa09129806ff73cf9dc731f7faf66b257544d986df0cc991f171bc1e572f"
+  },
+  "npcdamagebyclassexp1": {
+   "fileDataId": 1391645,
+   "bytes": 8306,
+   "sha256": "61aa2d13e62f14791c70956c000406d10ba23fad746c23c68bf11d441622c4ab"
+  },
+  "npcdamagebyclassexp2": {
+   "fileDataId": 1391646,
+   "bytes": 8303,
+   "sha256": "7bfcf0c69f161ef201820d81a84b02957f00960aada2ec7ab0f35df7b804e565"
+  },
+  "npcdamagebyclassexp3": {
+   "fileDataId": 1391647,
+   "bytes": 8306,
+   "sha256": "8e7b6945798466fb664ed5ae694ff35ca87911e835d552c8cf4ed53e073791d6"
+  },
+  "npcdamagebyclassexp4": {
+   "fileDataId": 1391648,
+   "bytes": 8305,
+   "sha256": "ee893e337882249ef5bbe93123f0b9b450da0a21d938cca06c87673e0813931e"
+  },
+  "npcdamagebyclassexp5": {
+   "fileDataId": 1391649,
+   "bytes": 8303,
+   "sha256": "a6d0ce93c685e4d97ebb9fa8d0df6d316e064e1b7926a2a7652bd8b7ab593350"
+  },
+  "npcdamagebyclassexp6": {
+   "fileDataId": 1391650,
+   "bytes": 8312,
+   "sha256": "60ce2ca367d23bedffdcc593cdf8c71b89fe7b40c0ece11f7817a10b08da7fb8"
+  },
+  "npcmanacostscaler": {
+   "fileDataId": 1391651,
+   "bytes": 1148,
+   "sha256": "1af3d2a8db80b5f57e7857824009f6fbfcebcf68f335c631b3ff12fe242ab206"
+  },
+  "npctotalhp": {
+   "fileDataId": 1391652,
+   "bytes": 8260,
+   "sha256": "19ab2d70ac2af2a72eddd53eddd4930df17227f7997d2713c6c7556133d06468"
+  },
+  "npctotalhpexp1": {
+   "fileDataId": 1391653,
+   "bytes": 8261,
+   "sha256": "615e3e7cb4451a53a22387be99151808d3961bd8ec01cab3b0b6d5ac6730fc7c"
+  },
+  "npctotalhpexp2": {
+   "fileDataId": 1391654,
+   "bytes": 8263,
+   "sha256": "ab6fa1aa80687c37a87ba4fa6b6196693850501164df7a88bf8062b32672bc7e"
+  },
+  "npctotalhpexp3": {
+   "fileDataId": 1391655,
+   "bytes": 8260,
+   "sha256": "03a12333b2a4661999fab222b4db22ae56caed1f671ad329d7ef0884820adbf7"
+  },
+  "npctotalhpexp4": {
+   "fileDataId": 1391656,
+   "bytes": 8272,
+   "sha256": "4cc623caf3c9aa4a4d116c49ab39ea3aa9890a493ddd5173830dc1f25b9162d2"
+  },
+  "npctotalhpexp5": {
+   "fileDataId": 1391657,
+   "bytes": 8263,
+   "sha256": "895dc8be9fdc7160ab7ae52d9b81c37391b9f260b4644d05447f507d3216c0e1"
+  },
+  "npctotalhpexp6": {
+   "fileDataId": 1391658,
+   "bytes": 8266,
+   "sha256": "342db564454eb9d77ce437f2ad4f3a7771055cc60dc4c1c53aebdbe09f9614ea"
+  },
+  "sandboxscaling": {
+   "fileDataId": 1391659,
+   "bytes": 2349,
+   "sha256": "a972381685dfe7b7420ff70fea4405da22580f1e6abcdcd1513271f272ad075e"
+  },
+  "spellscaling": {
+   "fileDataId": 1391660,
+   "bytes": 14608,
+   "sha256": "1e4326eff00d14aea9137d66ea96788c864d30d648eeeec235b2c1dfa020b44c"
+  },
+  "xp": {
+   "fileDataId": 1391661,
+   "bytes": 3223,
+   "sha256": "328709aa60d96e996ca6ad72fddad8f6f5347b0440acda43d47f5f0f432834ba"
+  },
+  "artifactlevelxp": {
+   "fileDataId": 1391662,
+   "bytes": 2356,
+   "sha256": "bb4476a80365106af6a5c982fdf00379c3a56f2f884de4e5ec4b4511cc032d8a"
+  },
+  "barbershopcostbase": {
+   "fileDataId": 1391663,
+   "bytes": 1109,
+   "sha256": "f988d52fe0b467ac44d9593e52fe9ca6ab7623ce4d10d6a7c90f3bd897b9f43f"
+  },
+  "basemp": {
+   "fileDataId": 1391664,
+   "bytes": 8005,
+   "sha256": "920fd1e29ee827e4871af37e2896c05e5aacd9398452fe7e6ceffd64f88ef95a"
+  },
+  "battlepettypedamagemod": {
+   "fileDataId": 1391665,
+   "bytes": 422,
+   "sha256": "e2cdf332764f9242162ef2f470cfcf758f2ab237e9973049f8237369c3cfd636"
+  },
+  "battlepetxp": {
+   "fileDataId": 1391666,
+   "bytes": 1236,
+   "sha256": "b2a819a3f82d40f7ceb76bad2fc99c4b2cdcf6c0c800302a330e37c285e046b8"
+  },
+  "challengemodedamage": {
+   "fileDataId": 1391667,
+   "bytes": 586,
+   "sha256": "04f4a2fbf77f07cb45b7c9bb6bf896621fb8c9dae9247256dd3d190a1e7bb6ed"
+  },
+  "challengemodehealth": {
+   "fileDataId": 1391668,
+   "bytes": 586,
+   "sha256": "04f4a2fbf77f07cb45b7c9bb6bf896621fb8c9dae9247256dd3d190a1e7bb6ed"
+  },
+  "combatratings": {
+   "fileDataId": 1391669,
+   "bytes": 12020,
+   "sha256": "1b13172a1e8769a802a368af841cd51c2b39dabfdea41dead58e84ffab5781e5"
+  },
+  "combatratingsmultbyilvl": {
+   "fileDataId": 1391670,
+   "bytes": 15877,
+   "sha256": "2e60a1e3da20e9a34e27b6f167b277d948f0ad199ad6deb8d10338158273b4c0"
+  },
+  "honorlevel": {
+   "fileDataId": 1391671,
+   "bytes": 7420,
+   "sha256": "a30f0453fe026c64f2f57d3e3ce76a0fde4d806cebb7ec7b3f9ea7d13acae9ac"
+  },
+  "npcdamagebyclassexp7": {
+   "fileDataId": 1536195,
+   "bytes": 8306,
+   "sha256": "bc31cef09317a24e09a63b3c417a91b3d90445993210a3142c4e18c0054eded8"
+  },
+  "npctotalhpexp7": {
+   "fileDataId": 1536196,
+   "bytes": 8263,
+   "sha256": "01f83092b889ee835447bdb51c8d4830ef19d540037d48bb24202728123196e3"
+  },
+  "artifactknowledgemultiplier": {
+   "fileDataId": 1582086,
+   "bytes": 2825,
+   "sha256": "173d128337bd7c6bf6d69e42c3b20a1ad0327c88f3caebb7f9c926e6ab63cbd8"
+  },
+  "itemlevelsquish": {
+   "fileDataId": 1726830,
+   "bytes": 10155,
+   "sha256": "303b8538e0fef718f214411e828fcb516d96a053cccfd12222f81af99db01ff2"
+  },
+  "azeriteleveltoitemlevel": {
+   "fileDataId": 1859377,
+   "bytes": 860,
+   "sha256": "ee4bf4b76b240fcc946ccd63eea0b71d8bdcb41d4e06667b38d442297a109f5d"
+  },
+  "azeritebaseexperienceperlevel": {
+   "fileDataId": 1892815,
+   "bytes": 6939,
+   "sha256": "e62371168c38a328bd80d6de0a8ccdd83032cab7a0b6216552986e03a5463d21"
+  },
+  "azeriteknowledgemultiplier": {
+   "fileDataId": 1892816,
+   "bytes": 172,
+   "sha256": "bc18118d24b0e0f2dbafe32b97d1571236978acf8957cb1e85e109f7b6ee80c8"
+  },
+  "staminamultbyilvl": {
+   "fileDataId": 1980632,
+   "bytes": 40217,
+   "sha256": "a4b7054e8790b8384712583653cacca8d97333137bc5cdc769e1895dd4067b1d"
+  },
+  "itemlevelbylevel": {
+   "fileDataId": 2012881,
+   "bytes": 860,
+   "sha256": "a5abfbfd40f8fd35a27d711faeabdd97530373436d086db59687e3158eaba8f5"
+  },
+  "professionratings": {
+   "fileDataId": 4492239,
+   "bytes": 709,
+   "sha256": "893ad8a44e1de6905acaba7e4a3b69e3f4ceb4e068694ff00caedaae093a309b"
+  },
+  "baseprofessionratings": {
+   "fileDataId": 4494528,
+   "bytes": 700,
+   "sha256": "eed945de43c2ef497e48a945686c8790f1a9bd6863c7eb17c9d078bec425acca"
+  },
+  "basehp": {
+   "fileDataId": 6859293,
+   "bytes": 7003,
+   "sha256": "ca1f24d03653a363c5639a9bc299820404d1b4fb4afe683d20b61c8e719dac5b"
+  }
+ }
+}

@@ -56,10 +56,13 @@ let () =
   eq_int "highest healing wave at 20" lb.number 4;
   check "hunter pet path" (Option.is_some (Ability.by_path "hunter/pets/claw"));
   check "racial path" (Option.is_some (Ability.by_path "races/orc/blood-fury"));
-  check "published slug kept" (Option.is_some (Ability.by_path "druid/feral-combat/bear-form"));
+  check "published slug kept"
+    (Option.is_some (Ability.by_path "druid/feral-combat/bear-form"));
   check "of_spell" (Option.is_some (Ability.of_spell (Id.Spell.v 8004)));
   let paths = List.map (fun (a : Ability.t) -> a.family.path) Ability.all in
-  eq_int "paths unique" (List.length (List.sort_uniq String.compare paths)) (List.length paths);
+  eq_int "paths unique"
+    (List.length (List.sort_uniq String.compare paths))
+    (List.length paths);
   check "shaman families" (List.length (Ability.of_class Class.shaman) > 40)
 
 (* Talents (rung 2.5): the live trait trees. *)
@@ -76,9 +79,12 @@ let () =
   eq_int "talented 5 at 5" (Talent.points_at_level ~talented:5 5) 1;
   eq_int "row 6 opens at 40" (Talent.level_for_row 6) 40;
   (* Build 71346 replaced Lava Burst in the live Shaman tree with Lightning Mastery. *)
-  check "lava burst not a live talent" (Option.is_none (Talent.of_spell (Id.Spell.v 408490)));
+  check "lava burst not a live talent"
+    (Option.is_none (Talent.of_spell (Id.Spell.v 408490)));
   check "paths unique"
-    (let ps = Array.to_list (Array.map (fun (n : Talent.node) -> n.path) Talent.nodes) in
+    (let ps =
+       Array.to_list (Array.map (fun (n : Talent.node) -> n.path) Talent.nodes)
+     in
      List.length (List.sort_uniq String.compare ps) = List.length ps)
 
 (* Items, pets, demons, Legacy (rungs 2.6 to 2.8). *)
@@ -92,22 +98,29 @@ let () =
   | None -> check "giant mace has damage" false);
   let reaper = Option.get (Item.by_slug "arcanite-reaper") in
   (match Rules.Item_scaling.weapon_damage reaper with
-  | Some (lo, hi) -> check "arcanite reaper 153-256" (Float.equal lo 153. && Float.equal hi 256.)
+  | Some (lo, hi) ->
+      check "arcanite reaper 153-256"
+        (Float.equal lo 153. && Float.equal hi 256.)
   | None -> check "arcanite reaper has damage" false);
   let hs = Option.get (Item.by_slug "hearthstone") in
   eq_int "hearthstone cooldown from its spell"
-    (Item.effect_cooldown_ms (List.hd hs.effects)) 3_600_000;
+    (Item.effect_cooldown_ms (List.hd hs.effects))
+    3_600_000;
   check "justice armor set" (Option.is_some (Item.set_by_slug "justice-armor"));
   eq_int "pet families" (List.length Creature_family.hunter_pets) 19;
   let dg = Option.get (Creature_family.Demon.by_slug "doomguard") in
   check "doomguard summoned by ritual of doom"
-    (List.exists (fun (s, c) -> Id.Spell.to_int s = 18540 && c = 11859) dg.summons);
+    (List.exists
+       (fun (s, c) -> Id.Spell.to_int s = 18540 && c = 11859)
+       dg.summons);
   let talented = Option.get (Curated.Legacy.by_slug "talented") in
   eq_int "talented ranks" talented.max_ranks 5;
   check "enchants" (Array.length Enchant.all > 100);
   check "every item has an English name"
     (List.for_all (fun (i : Item.t) -> not (String.equal i.name "")) Item.all);
   check "every family has a name"
-    (List.for_all (fun (a : Ability.t) -> not (String.equal a.family.name "")) Ability.all)
+    (List.for_all
+       (fun (a : Ability.t) -> not (String.equal a.family.name ""))
+       Ability.all)
 
 let () = finish ()

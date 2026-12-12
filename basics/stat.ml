@@ -41,6 +41,9 @@ type item =
   | Health_regeneration
   | Spell_penetration
   | Block_value
+  | Resistance of School.t
+      (** Codes 51 to 56: fire, frost, holy, shadow, nature, arcane. *)
+  | Armor_bonus  (** Code 50: armor added on top of the item's base armor. *)
   | Other of int
 
 let item_of_client = function
@@ -73,6 +76,13 @@ let item_of_client = function
   | 46 -> Health_regeneration
   | 47 -> Spell_penetration
   | 48 -> Block_value
+  | 50 -> Armor_bonus
+  | 51 -> Resistance School.Fire
+  | 52 -> Resistance School.Frost
+  | 53 -> Resistance School.Holy
+  | 54 -> Resistance School.Shadow
+  | 55 -> Resistance School.Nature
+  | 56 -> Resistance School.Arcane
   | n -> Other n
-(* TODO(PLAN 2.4): confirm every code against item tooltips of this build; Forever items such as
-   Thunderfury (19019) use 51 and 55, which are not in the retail table above. *)
+(* Codes follow the client's ITEM_MOD enum. Thunderfury (19019) carries 3, 7, 51 and 55:
+   Agility, Stamina, fire and nature resistance, as its tooltip shows. *)

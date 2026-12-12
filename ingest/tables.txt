@@ -105,3 +105,6 @@ ManifestInterfaceData
 
 # Not present in wowf 1.60.1.71346 (HTTP 400 at wago.tools on 2026-12-12):
 # SpellProcsPerMinuteMod, TraitNodeXTraitCond, ItemRandomProperties, ItemRandomSuffix
+Mount
+MountTypeXCapability
+MountCapability

@@ -27,7 +27,11 @@ type ctx = { dir : string; tables : (string, Table.t) Hashtbl.t }
    table, ID, column, English text, source. A line whose cell already has text is an error, so
    stale lines surface when an export starts carrying the row. *)
 let text_overrides dir =
-  let path = Filename.concat (Filename.dirname (Filename.dirname dir)) "curation/text.tsv" in
+  let path =
+    Filename.concat
+      (Filename.dirname (Filename.dirname dir))
+      "curation/text.tsv"
+  in
   if not (Sys.file_exists path) then []
   else
     In_channel.with_open_text path In_channel.input_lines
@@ -36,7 +40,12 @@ let text_overrides dir =
     |> List.map (fun (i, l) ->
         match String.split_on_char '\t' l with
         | t :: id :: col :: text :: _ -> (t, int_of_string id, col, text, i)
-        | _ -> failwith (sprintf "curation/text.tsv:%d: expected table, id, column, text, source" i))
+        | _ ->
+            failwith
+              (sprintf
+                 "curation/text.tsv:%d: expected table, id, column, text, \
+                  source"
+                 i))
 
 let table ctx name =
   match Hashtbl.find_opt ctx.tables name with
@@ -47,11 +56,19 @@ let table ctx name =
         (fun (tn, id, col, text, line) ->
           if String.equal tn name then begin
             let ci = Table.col t col and ii = Table.col t "ID" in
-            match Array.find_opt (fun r -> int_of_string r.(ii) = id) t.rows with
-            | None -> failwith (sprintf "curation/text.tsv:%d: %s has no row %d" line name id)
+            match
+              Array.find_opt (fun r -> int_of_string r.(ii) = id) t.rows
+            with
+            | None ->
+                failwith
+                  (sprintf "curation/text.tsv:%d: %s has no row %d" line name id)
             | Some r ->
                 if r.(ci) <> "" then
-                  failwith (sprintf "curation/text.tsv:%d: %s %d %s already has text %S; delete the line" line name id col r.(ci));
+                  failwith
+                    (sprintf
+                       "curation/text.tsv:%d: %s %d %s already has text %S; \
+                        delete the line"
+                       line name id col r.(ci));
                 r.(ci) <- text
           end)
         (text_overrides ctx.dir);

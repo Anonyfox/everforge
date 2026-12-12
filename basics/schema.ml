@@ -175,8 +175,8 @@ type spell_effect = {
   base_points : float;
       (** [EffectBasePointsF]: the midpoint at the spell's base level. *)
   real_points_per_level : float;
-      (** Growth per caster level above [levels.spell], capped at
-          [levels.max]. *)
+      (** Growth per caster level above [levels.spell], capped at [levels.max].
+      *)
   points_per_combo_point : float;  (** [EffectPointsPerResource]. *)
   variance : float;
       (** Total spread as a fraction of the value: the roll is uniform over
@@ -294,20 +294,19 @@ type talent_edge =
   | Requires of {
       node : Id.Talent_node.t;
       ranks : int;
-          (** From the matching legacy [Talent.PrereqRank]; the parent's
-              maximum when no legacy row says. *)
+          (** From the matching legacy [Talent.PrereqRank]; the parent's maximum
+              when no legacy row says. *)
       edge : int;  (** [TraitEdge.ID]. *)
       kind : int;  (** [TraitEdge.Type]. *)
     }
 
-(** One talent: a [TraitNode] of a class's live tree. In Forever each class
-    has one trait tree holding its three tabs side by side. *)
 type talent_node = {
   id : Id.Talent_node.t;  (** [TraitNode.ID]. *)
   tree : Id.Talent_tree.t;
   class_ : Id.Class.t;
   tab : int;  (** [TalentTab.ID]. *)
-  skill_line : Id.Skill_line.t;  (** The tab's spell school, e.g. Restoration. *)
+  skill_line : Id.Skill_line.t;
+      (** The tab's spell school, e.g. Restoration. *)
   path : string;
       (** ["shaman/restoration/improved-healing-wave"]: the class, the tab's
           skill line and the slug, as anonyfox.com addresses talents. *)
@@ -323,10 +322,12 @@ type talent_node = {
   definition : int;  (** [TraitDefinition.ID]. *)
   spell : Id.Spell.t;  (** [TraitDefinition.SpellID]: the node's spell. *)
   rank_spells : Id.Spell.t array;
-      (** Legacy [Talent.SpellRank_N], one spell per rank, when the client
-          keeps a legacy row for the node; empty otherwise. *)
+      (** Legacy [Talent.SpellRank_N], one spell per rank, when the client keeps
+          a legacy row for the node; empty otherwise. *)
   edges : talent_edge list;
 }
+(** One talent: a [TraitNode] of a class's live tree. In Forever each class has
+    one trait tree holding its three tabs side by side. *)
 
 type talent_tree = {
   id : Id.Talent_tree.t;  (** [TraitTree.ID]. *)
@@ -335,10 +336,25 @@ type talent_tree = {
       (** [TalentTab.ID], its skill line, its name; in client order. *)
 }
 
+(** {1 Mounts} *)
+
+type mount_capability = {
+  riding_skill : int;
+  requires_spell : Id.Spell.t option;
+  speed_spell : Id.Spell.t option;
+  flags : int;
+}
+(** A mount and what it can do: each capability names the riding skill and known
+    spell it needs and the spell whose aura sets the speed. *)
+
+type mount = {
+  spell : Id.Spell.t;
+  name : string;
+  capabilities : mount_capability list;
+}
+
 (** {1 Legacy perks} *)
 
-(** A Forever Legacy perk: a node of the account-wide Legacy trait trees
-    (TraitSystem 45: professions, adventure, utility). *)
 type legacy_perk = {
   node : Id.Talent_node.t;  (** [TraitNode.ID]. *)
   tree : Id.Talent_tree.t;
@@ -347,13 +363,15 @@ type legacy_perk = {
   spell : Id.Spell.t;
   icon : icon;
   max_ranks : int;
-      (** The entry's maximum, or the number of entries when each rank is its own
-          entry (Talented: five definitions, one rank each). *)
+      (** The entry's maximum, or the number of entries when each rank is its
+          own entry (Talented: five definitions, one rank each). *)
   definitions : int list;  (** [TraitDefinition.ID]s, in entry order. *)
   requires : Id.Talent_node.t list;  (** Incoming [TraitEdge] parents. *)
   x : int;
   y : int;
 }
+(** A Forever Legacy perk: a node of the account-wide Legacy trait trees
+    (TraitSystem 45: professions, adventure, utility). *)
 
 (** {1 Items} *)
 
@@ -400,7 +418,8 @@ type item = {
   max_stack : int;
   sell_price : int;
   flags : int array;
-  pet_food : int;  (** [Item.ItemPetFoodID]: which pet diets accept it, 0 none. *)
+  pet_food : int;
+      (** [Item.ItemPetFoodID]: which pet diets accept it, 0 none. *)
 }
 
 type item_set = {
@@ -411,10 +430,10 @@ type item_set = {
   bonuses : (int * Id.Spell.t) list;  (** Pieces required, granted spell. *)
 }
 
-(** One effect of an enchantment: [kind] is [SpellItemEnchantment.Effect_N]
-    (1 proc spell, 2 damage, 3 equip spell, 4 resistance, 5 stat, 6 totem,
-    7 use spell, 8 prismatic socket); [arg] is the spell, school or stat code. *)
 type enchant_effect = { kind : int; points : int; arg : int }
+(** One effect of an enchantment: [kind] is [SpellItemEnchantment.Effect_N] (1
+    proc spell, 2 damage, 3 equip spell, 4 resistance, 5 stat, 6 totem, 7 use
+    spell, 8 prismatic socket); [arg] is the spell, school or stat code. *)
 
 type enchant = {
   id : Id.Enchant.t;
@@ -429,23 +448,21 @@ type enchant = {
 
 (** {1 Pets} *)
 
-(** A creature family: Hunter pets and Warlock demons. *)
 type creature_family = {
   id : Id.Creature_family.t;
   slug : string;
   name : string;
   icon : icon;
-  skill_lines : Id.Skill_line.t list;  (** The family's own line, then shared ones. *)
+  skill_lines : Id.Skill_line.t list;
+      (** The family's own line, then shared ones. *)
   diet_mask : int;
       (** [CreatureFamily.PetFoodMask]: bit (food - 1) for 1 meat, 2 fish, 3
           cheese, 4 bread, 5 fungus, 6 fruit, 7 raw meat, 8 raw fish. *)
   pet_talent_type : int;
   demon : bool;  (** A Warlock demon family (curated in gen/roots.ml). *)
 }
+(** A creature family: Hunter pets and Warlock demons. *)
 
-(** A Warlock demon: what the Warlock summons, with the skill line its abilities
-    come from. Not a creature family: the Infernal has none and the Sayaad
-    line serves the Succubus and the Incubus. *)
 type demon = {
   slug : string;
   name : string;
@@ -455,3 +472,6 @@ type demon = {
       (** Summon spells and the creature each creates ([SPELL_EFFECT_SUMMON]
           misc value). *)
 }
+(** A Warlock demon: what the Warlock summons, with the skill line its abilities
+    come from. Not a creature family: the Infernal has none and the Sayaad line
+    serves the Succubus and the Incubus. *)

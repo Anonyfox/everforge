@@ -48,3 +48,5 @@ id	slug	group	note
 272428	enraged-idol	equipment	anonyfox.com catalog (Equipment(Relic))
 272427	howling-idol	equipment	anonyfox.com catalog (Equipment(Relic))
 8345	wolfshead-helm	equipment	anonyfox.com catalog (Equipment(Head))
+12640	lionheart-helm	armor	Reference item for stat and armor scaling (rules exam)
+19019	thunderfury-blessed-blade-of-the-windseeker	weapon	Reference item for weapon and resistance scaling; 19019 is the item-level-80 raid row (289294 is a rescaled duplicate at 45)

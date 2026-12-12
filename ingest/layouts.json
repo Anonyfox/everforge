@@ -8617,6 +8617,301 @@
      "relation": false
     }
    ]
+  },
+  "Mount": {
+   "hash": "96737A41",
+   "fields": [
+    {
+     "name": "Name_lang",
+     "type": "locstring",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "SourceText_lang",
+     "type": "locstring",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "Description_lang",
+     "type": "locstring",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "ID",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": true,
+     "relation": false
+    },
+    {
+     "name": "MountTypeID",
+     "type": "int",
+     "bits": 16,
+     "unsigned": true,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "Flags",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "SourceTypeEnum",
+     "type": "int",
+     "bits": 8,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "SourceSpellID",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "PlayerConditionID",
+     "type": "int",
+     "bits": 32,
+     "unsigned": true,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "MountFlyRideHeight",
+     "type": "float",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "UiModelSceneID",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "MountSpecialRiderAnimKitID",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "MountSpecialSpellVisualKitID",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    }
+   ]
+  },
+  "MountTypeXCapability": {
+   "hash": "28D9DEA9",
+   "fields": [
+    {
+     "name": "ID",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": true,
+     "id": true,
+     "relation": false
+    },
+    {
+     "name": "MountTypeID",
+     "type": "int",
+     "bits": 16,
+     "unsigned": true,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": true
+    },
+    {
+     "name": "MountCapabilityID",
+     "type": "int",
+     "bits": 16,
+     "unsigned": true,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "OrderIndex",
+     "type": "int",
+     "bits": 8,
+     "unsigned": true,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    }
+   ]
+  },
+  "MountCapability": {
+   "hash": "F66E0076",
+   "fields": [
+    {
+     "name": "ID",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": true,
+     "id": true,
+     "relation": false
+    },
+    {
+     "name": "Flags",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "ReqRidingSkill",
+     "type": "int",
+     "bits": 16,
+     "unsigned": true,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "ReqAreaID",
+     "type": "int",
+     "bits": 16,
+     "unsigned": true,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "ReqSpellAuraID",
+     "type": "int",
+     "bits": 32,
+     "unsigned": true,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "ReqSpellKnownID",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "ModSpellAuraID",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "ReqMapID",
+     "type": "int",
+     "bits": 16,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "PlayerConditionID",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "FlightCapabilityID",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "DriveCapabilityID",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    }
+   ]
   }
  }
 }

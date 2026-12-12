@@ -213,6 +213,24 @@
       "sha256": "71b82f75741b87ad38c82bb73cba99b3e3bdeb6c0c00e09dde1298dafce31441",
       "fetched": "2026-12-12"
     },
+    "Mount": {
+      "rows": 144,
+      "bytes": 7702,
+      "sha256": "0f6d71a1aea8984b5ef8376e6c7c6ed7b8feb7964ed750d413c679f24dc518b6",
+      "fetched": "2026-12-12"
+    },
+    "MountCapability": {
+      "rows": 27,
+      "bytes": 1054,
+      "sha256": "4cc8102aaeb0505dadf5c0e0383eef99e38165d2e9285c15942a4a3dc376c471",
+      "fetched": "2026-12-12"
+    },
+    "MountTypeXCapability": {
+      "rows": 31,
+      "bytes": 508,
+      "sha256": "24c77034c1e799ba920e44fbe51ace81766f809e2f7f947ebff2e5e7ab67acc1",
+      "fetched": "2026-12-12"
+    },
     "PlayerCondition": {
       "rows": 2033,
       "bytes": 709294,

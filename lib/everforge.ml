@@ -104,3 +104,6 @@ module Pursuit = Sim.Pursuit
 
 module Heap = Sim.Heap
 (** The engine's event queue, for custom engines. *)
+
+(* Formula self-test vector for native/JS parity (tests only). *)
+module Selftest = Selftest

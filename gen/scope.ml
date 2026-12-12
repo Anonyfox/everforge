@@ -15,10 +15,13 @@ let int_of where s =
 let kebab where s =
   let ok =
     s <> ""
-    && String.for_all (function 'a' .. 'z' | '0' .. '9' | '-' -> true | _ -> false) s
+    && String.for_all
+         (function 'a' .. 'z' | '0' .. '9' | '-' -> true | _ -> false)
+         s
     && s.[0] <> '-'
   in
-  if not ok then failwith (sprintf "%s: slug %S must be lower-case kebab" where s);
+  if not ok then
+    failwith (sprintf "%s: slug %S must be lower-case kebab" where s);
   s
 
 let unique what items key =
@@ -27,11 +30,30 @@ let unique what items key =
     (fun (where, x) ->
       let k = key x in
       match Hashtbl.find_opt h k with
-      | Some w -> failwith (sprintf "%s: duplicate %s %s (also %s)" where what k w)
+      | Some w ->
+          failwith (sprintf "%s: duplicate %s %s (also %s)" where what k w)
       | None -> Hashtbl.replace h k where)
     items
 
 let memo = ref None
+
+(* Items of any scope file (the shipped scope, or the test-only reference sample). *)
+let items_of_file ctx file =
+  let sparse = Table.index (table ctx "ItemSparse") "ID" in
+  let item_rows = Table.index (table ctx "Item") "ID" in
+  let items =
+    Curation.rows ctx file
+    |> List.map (function
+      | where, id :: slug :: group :: _ ->
+          let id = int_of where id in
+          if not (Hashtbl.mem sparse id && Hashtbl.mem item_rows id) then
+            failwith
+              (sprintf "%s: item %d is not in Item and ItemSparse" where id);
+          (where, { id; slug = kebab where slug; group = kebab where group })
+      | where, _ -> failwith (where ^ ": expected id, slug, group, note"))
+  in
+  unique "item" items (fun i -> string_of_int i.id);
+  List.map snd items
 
 let load ctx =
   match !memo with
@@ -45,7 +67,8 @@ let load ctx =
           | where, id :: slug :: group :: _ ->
               let id = int_of where id in
               if not (Hashtbl.mem sparse id && Hashtbl.mem item_rows id) then
-                failwith (sprintf "%s: item %d is not in Item and ItemSparse" where id);
+                failwith
+                  (sprintf "%s: item %d is not in Item and ItemSparse" where id);
               (where, { id; slug = kebab where slug; group = kebab where group })
           | where, _ -> failwith (where ^ ": expected id, slug, group, note"))
       in
@@ -57,7 +80,8 @@ let load ctx =
         |> List.map (function
           | where, id :: slug :: _ ->
               let id = int_of where id in
-              if not (Hashtbl.mem sets_t id) then failwith (sprintf "%s: no ItemSet %d" where id);
+              if not (Hashtbl.mem sets_t id) then
+                failwith (sprintf "%s: no ItemSet %d" where id);
               (where, { set_id = id; set_slug = kebab where slug })
           | where, _ -> failwith (where ^ ": expected id, slug, note"))
       in
@@ -82,12 +106,15 @@ let load ctx =
 let set_items ctx s =
   let t = table ctx "ItemSet" in
   let r = Hashtbl.find (Table.index t "ID") s.set_id in
-  List.init 17 (fun i -> Table.int t (sprintf "ItemID_%d" i) r) |> List.filter (fun i -> i > 0)
+  List.init 17 (fun i -> Table.int t (sprintf "ItemID_%d" i) r)
+  |> List.filter (fun i -> i > 0)
 
 (* Spells the scope brings into the closure: item effects, set bonuses, extra spells. *)
 let spell_roots ctx =
   let items, sets, _, spells = load ctx in
-  let ids = List.map (fun i -> i.id) items @ List.concat_map (set_items ctx) sets in
+  let ids =
+    List.map (fun i -> i.id) items @ List.concat_map (set_items ctx) sets
+  in
   let xe = table ctx "ItemXItemEffect" in
   let by_item = Table.group xe "ItemID" in
   let effects = Table.index (table ctx "ItemEffect") "ID" in
@@ -106,8 +133,8 @@ let spell_roots ctx =
   let set_spells =
     Array.to_list iss.rows
     |> List.filter_map (fun r ->
-        if List.exists (fun s -> s.set_id = Table.int iss "ItemSetID" r) sets then
-          Some (Table.int iss "SpellID" r)
+        if List.exists (fun s -> s.set_id = Table.int iss "ItemSetID" r) sets
+        then Some (Table.int iss "SpellID" r)
         else None)
   in
   item_spells @ set_spells @ spells

@@ -48,6 +48,7 @@ reference together with its evidence record (`data/forever/README.md`,
 - **Same results natively and in JS.**
   - Melange `int` is 32-bit. Store client masks as signed 32-bit values; the generator does this.
   - Mask the RNG to 32 bits.
+  - Float products are rounded on their own: `basics/strict_float.ml` is opened in every library module through `lib/dune` (`-open`), because arm64 ocamlopt fuses `a *. b +. c` into one multiply-add and JavaScript does not. Never remove that flag; `test/fixtures/rules.json` checks 1,039 formula values bit for bit.
   - Never rely on 63-bit overflow.
   - Every numeric public function gets a native/JS parity check.
 - **Keep the bundle lean.**

@@ -7,7 +7,10 @@ open Basics
 type t = Schema.creature_family
 
 let all = Array.to_list Data.Creature_families_data.all
-let find id = List.find_opt (fun (f : t) -> Id.Creature_family.equal f.id id) all
+
+let find id =
+  List.find_opt (fun (f : t) -> Id.Creature_family.equal f.id id) all
+
 let by_slug s = List.find_opt (fun (f : t) -> String.equal f.slug s) all
 let hunter_pets = List.filter (fun (f : t) -> not f.demon) all
 let demons = List.filter (fun (f : t) -> f.demon) all
@@ -22,5 +25,7 @@ module Demon = struct
 
   let all = Array.to_list Data.Demons_data.all
   let by_slug s = List.find_opt (fun (d : t) -> String.equal d.slug s) all
-  let of_skill_line l = List.find_opt (fun (d : t) -> Id.Skill_line.equal d.skill_line l) all
+
+  let of_skill_line l =
+    List.find_opt (fun (d : t) -> Id.Skill_line.equal d.skill_line l) all
 end

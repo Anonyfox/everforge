@@ -78,6 +78,21 @@
    "undecodable": 0,
    "sha256": "c8f5b278cb239930c644d0abb7bcb1c2d1d0f20df42a37c5024478c8cd875a40"
   },
+  "Mount": {
+   "rows": 1,
+   "undecodable": 0,
+   "sha256": "cc8382c80f7405dd522929119d92b0ff774e28eabf9cb66f59b0e396cfb84b10"
+  },
+  "MountCapability": {
+   "rows": 2,
+   "undecodable": 0,
+   "sha256": "92857b1c2a66450dff9dd077b8d6a3cf22a8f4ee815e651580128bc471cf6117"
+  },
+  "MountTypeXCapability": {
+   "rows": 2,
+   "undecodable": 0,
+   "sha256": "25d28dd93f87a0f98f9d75492818aef326a565e7b06034bbfd9c89977dd40cb7"
+  },
   "PlayerCondition": {
    "rows": 255,
    "undecodable": 0,

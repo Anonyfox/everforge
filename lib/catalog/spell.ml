@@ -23,18 +23,20 @@ let get id = match find id with Some s -> s | None -> raise Not_found
 let mem id = Option.is_some (find id)
 let count () = Array.length table
 let iter f = Array.iter f table
-
 let lower = String.lowercase_ascii
 
 let contains ~sub s =
   let n = String.length sub and m = String.length s in
-  let rec at i = i + n <= m && (String.equal (String.sub s i n) sub || at (i + 1)) in
+  let rec at i =
+    i + n <= m && (String.equal (String.sub s i n) sub || at (i + 1))
+  in
   n = 0 || at 0
 
 let search q =
   let q = lower q in
   Array.fold_right
-    (fun (s : t) acc -> if contains ~sub:q (lower s.name) then s :: acc else acc)
+    (fun (s : t) acc ->
+      if contains ~sub:q (lower s.name) then s :: acc else acc)
     table []
 
 let effect_at (s : t) i =

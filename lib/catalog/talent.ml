@@ -12,14 +12,24 @@ let tree c =
   | None -> raise Not_found
 
 let of_class c =
-  Array.fold_right (fun (n : node) acc -> if Id.Class.equal n.class_ c then n :: acc else acc) nodes []
+  Array.fold_right
+    (fun (n : node) acc -> if Id.Class.equal n.class_ c then n :: acc else acc)
+    nodes []
 
-let of_tab tab = Array.fold_right (fun (n : node) acc -> if Int.equal n.tab tab then n :: acc else acc) nodes []
-let find id = Array.find_opt (fun (n : node) -> Id.Talent_node.equal n.id id) nodes
+let of_tab tab =
+  Array.fold_right
+    (fun (n : node) acc -> if Int.equal n.tab tab then n :: acc else acc)
+    nodes []
+
+let find id =
+  Array.find_opt (fun (n : node) -> Id.Talent_node.equal n.id id) nodes
+
 let by_path p = Array.find_opt (fun (n : node) -> String.equal n.path p) nodes
 
 let by_slug c s =
-  Array.find_opt (fun (n : node) -> Id.Class.equal n.class_ c && String.equal n.slug s) nodes
+  Array.find_opt
+    (fun (n : node) -> Id.Class.equal n.class_ c && String.equal n.slug s)
+    nodes
 
 let of_spell s =
   Array.find_map
@@ -42,7 +52,11 @@ let rank_spell (n : node) r =
   else Spell.find n.spell
 
 let grants (n : node) =
-  let own = if Spell.mem n.spell && not (Spell.is_passive (Spell.get n.spell)) then [ n.spell ] else [] in
+  let own =
+    if Spell.mem n.spell && not (Spell.is_passive (Spell.get n.spell)) then
+      [ n.spell ]
+    else []
+  in
   let taught =
     List.concat_map
       (fun s -> match Spell.find s with Some sp -> sp.learns | None -> [])
@@ -53,7 +67,6 @@ let grants (n : node) =
 let points_required (n : node) = 5 * n.row
 let first_level = 10
 let point_cap = 51
-
 let talented_first_level = Curated.Legacy.talented_first_level
 
 let points_at_level ?(talented = 0) level =

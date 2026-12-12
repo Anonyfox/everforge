@@ -1,11 +1,40 @@
 ; Native tests. One executable per layer keeps failures readable; no test framework needed.
 
 (tests
- (names catalog_test sim_test)
- (modules check catalog_test sim_test)
- (libraries everforge))
+ (names catalog_test sim_test rules_test tooltip_exam)
+ (modules
+  check
+  catalog_test
+  sim_test
+  rules_test
+  tooltip_exam
+  test_items_data)
+ (libraries everforge everforge.basics str)
+ (deps
+  (source_tree fixtures)))
+
+; The rules exam's reference items (curation/scope/test-items.tsv), generated for tests only so
+; they never ship in the bundle.
+
+(rule
+ (targets test_items_data.ml)
+ (deps
+  (glob_files %{project_root}/inputs/wowf-1.60.1.71346/*)
+  (glob_files %{project_root}/inputs/wowf-1.60.1.71346/hotfixes/*)
+  (glob_files %{project_root}/curation/*.tsv)
+  (glob_files %{project_root}/curation/scope/*.tsv))
+ (action
+  (run
+   %{exe:../gen/everforge_gen.exe}
+   %{project_root}/inputs/wowf-1.60.1.71346
+   %{targets})))
 
 (executable
  (name rng_fixture)
  (modules rng_fixture)
+ (libraries everforge))
+
+(executable
+ (name rules_fixture)
+ (modules rules_fixture)
  (libraries everforge))

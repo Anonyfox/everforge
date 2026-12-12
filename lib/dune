@@ -13,4 +13,4 @@
  (modes :standard melange)
  (libraries everforge_basics everforge_data)
  (flags
-  (:standard -w +a-4-40-41-42-44-45-70)))
+  (:standard -w +a-4-40-41-42-44-45-70 -open Everforge_basics.Strict_float)))

@@ -37,7 +37,7 @@ to its own site built on everforge (decision O5).
 | 0 | Skeleton, build chains, interfaces | **done** (this commit) |
 | 1 | Gates and tooling | open |
 | 2 | Catalog data | Done except the corrections port (moved after 4.4): 4,645 spells with client hotfixes (D15), 1,333 families (547 of Rust's 577 identical, the rest explained), 467 talents, 67 curated items with exact weapon damage, 3 sets, 274 enchants, 26 creature families, 7 demons, 21 Legacy perks. Owner questions: `needs-owner` rows in `curation/review/*.tsv`. |
-| 3 | Rules | stubs, plus the trivially certain helpers |
+| 3 | Rules | Done: attributes, base stats (client pools, mangoszero attributes), armor, attack tables, spell hit, resistance, threat, regeneration and rage, spell scaling and downranking, item stats, ratings, armor and weapon damage (exam: 458 Forever tooltip values, 0 mismatches), movement and mounts. 1,039 formula values bit-identical native/JS. |
 | 4 | Mechanics | decoders drafted, audit open |
 | 5 | Tooltips | interfaces only |
 | 6 | Player | interfaces only |
@@ -167,6 +167,15 @@ lib/curated (hand-written, with provenance) ─┐
   `NOTICE.md` credits Blizzard, disclaims affiliation and links to the game; the code is MIT.
   Both npm names were free on 2026-12-12.
 - **D14: English only.** No locale tables, no locale parameter.
+- **D16: bit-identical floats (2026-12-12).** ocamlopt on arm64 fuses `a *. b +. c` into one
+  `fmadd` (rounded once); JavaScript rounds twice, so the last bit differed in 10 of 1,039
+  formula values. `basics/strict_float.ml` redefines `*.` with `Sys.opaque_identity` (inlined,
+  no call) and `lib/dune` opens it in every module. The native/JS fixture now matches bit for bit.
+- **D17: game tables from the client, validated (2026-12-12).** `ingest/casc.mjs` reads the
+  installed client's CASC storage; `ingest/gametables.mjs` snapshots 43 game tables. Only tables
+  checked against in-game readings are used: `basehp`, `basemp`, `hppersta`, `combatratings`,
+  `xp`. `armormitigationbylvl` is a retail leftover (a fifth of the measured constant) and is not
+  used.
 - **D15: the installed client's hotfixes are data (2026-12-12).** Blizzard changes live values
   between client builds by pushing hotfix records; the client keeps them in
   `Cache/ADB/<locale>/DBCache.bin` (114,448 entries on 2026-12-12). `ingest/hotfixes.mjs` decodes

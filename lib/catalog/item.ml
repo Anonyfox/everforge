@@ -39,7 +39,9 @@ let find id =
     else
       let mid = (lo + hi) lsr 1 in
       let c = Id.Item.to_int table.(mid).id in
-      if c = k then Some table.(mid) else if c < k then go (mid + 1) hi else go lo (mid - 1)
+      if c = k then Some table.(mid)
+      else if c < k then go (mid + 1) hi
+      else go lo (mid - 1)
   in
   go 0 (Array.length table - 1)
 
@@ -56,7 +58,9 @@ let search q =
     (fun (i : t) ->
       let s = String.lowercase_ascii i.name in
       let m = String.length s in
-      let rec at k = k + n <= m && (String.equal (String.sub s k n) q || at (k + 1)) in
+      let rec at k =
+        k + n <= m && (String.equal (String.sub s k n) q || at (k + 1))
+      in
       n = 0 || at 0)
     all
 
@@ -101,17 +105,26 @@ let spells_with trigger (i : t) =
 let equip_spells = spells_with 1
 let use_spells = spells_with 0
 let chance_on_hit_spells = spells_with 2
+
 let set (i : t) =
   match i.item_set with
-  | Some s -> Array.find_opt (fun (x : Schema.item_set) -> Id.Item_set.equal x.id s) sets
+  | Some s ->
+      Array.find_opt
+        (fun (x : Schema.item_set) -> Id.Item_set.equal x.id s)
+        sets
   | None -> None
 
-let set_by_slug s = Array.find_opt (fun (x : Schema.item_set) -> String.equal x.slug s) sets
+let set_by_slug s =
+  Array.find_opt (fun (x : Schema.item_set) -> String.equal x.slug s) sets
 
 let usable_by (i : t) ~class_ ~race =
-  let classes = i.allowable_class = -1 || i.allowable_class = 0
-                || i.allowable_class land (1 lsl (Id.Class.to_int class_ - 1)) <> 0 in
-  classes && (List.is_empty i.allowable_races || List.exists (Id.Race.equal race) i.allowable_races)
+  let classes =
+    i.allowable_class = -1 || i.allowable_class = 0
+    || i.allowable_class land (1 lsl (Id.Class.to_int class_ - 1)) <> 0
+  in
+  classes
+  && (List.is_empty i.allowable_races
+     || List.exists (Id.Race.equal race) i.allowable_races)
 
 (* An item effect's cooldown: -1 in the client means "the spell's own cooldown". *)
 let effect_cooldown_ms (e : item_effect) =
