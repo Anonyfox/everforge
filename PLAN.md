@@ -36,7 +36,7 @@ to its own site built on everforge (decision O5).
 | --- | --- | --- |
 | 0 | Skeleton, build chains, interfaces | **done** (this commit) |
 | 1 | Gates and tooling | open |
-| 2 | Catalog data | 2.1 partly (classes, races, factions, power types, skill lines are real) |
+| 2 | Catalog data | 2.0 done (D9); 2.2 skill-line rows; 2.3 spells (4,336, closure); 2.4 families (1,354; 533 of Rust's 577 identical, the rest under review); 2.5 talents next |
 | 3 | Rules | stubs, plus the trivially certain helpers |
 | 4 | Mechanics | decoders drafted, audit open |
 | 5 | Tooltips | interfaces only |
@@ -132,7 +132,16 @@ lib/curated (hand-written, with provenance) ─┐
 
 ### 4.4 Decisions taken with the owner (2026-12-12)
 
-- **D9: data encoding.** Reserved for rung 2.0's measurement.
+- **D9: data encoding (measured 2026-12-12).** Generated data is positional constructor calls
+  (`Pack.spell`, `Pack.effect_row`) over a pool of shared values (ranges, durations, cooldowns,
+  texts, masks are emitted once as `vN` and referenced). For the 4,336 player spells: 1.56 MB raw,
+  318 kB gzipped in the bundle; warm cold import 33 to 36 ms in Node (29 ms of it V8 parsing,
+  3 ms building records); `spell(id)` 39 ns cached in JS. Plain record literals were 14 MB of JS.
+  Packed strings were not needed.
+- **D9a: three libraries.** `basics/` (`everforge.basics`), `data/` (`everforge.data`, generated)
+  and `lib/` (`everforge`). The data library compiles with `-linscan`: ocamlopt's default graph
+  colouring took about 40 s per spell chunk, linear scan 0.7 s. Hot code in `lib/` keeps the
+  default allocator. Spell data is split into 16 chunk modules plus `spells_pool`.
 - **D10: curated scope.** Player spells are complete automatically: the generator closes over
   every class, race, pet, talent and profession root. Items, sets, enchants, recipes and
   extra spells ship only when listed in `curation/scope/*.tsv`, one line each, and each line
@@ -159,7 +168,7 @@ lib/curated (hand-written, with provenance) ─┐
   Both npm names were free on 2026-12-12.
 - **D14: English only.** No locale tables, no locale parameter.
 
-### 4.5 Measured facts from rung 0
+### 4.5 Measured facts
 
 - **Snapshot.** 81 tables. The whole client has 32,545 spells. The player-reachable closure is 7,667 spells: SkillLineAbility roots in class, weapon, armor, racial, language and profession lines, plus trait definitions, plus their triggered spells. Including item and set spells it is 13,448.
 - **Items.** 19,403 `ItemSparse` rows. This client stores **stat allocations, not stat values** (`StatPercentEditor_N` with `StatModifier_bonusStat_N`; for example Lionheart Helm 12640 has 4000/6222/4444 for codes 4/32/31). Armor and weapon damage are also derived. `Rules.Item_scaling` has to reproduce the in-game numbers from `RandPropPoints`, `ItemArmor*` and `ItemDamage*`.
@@ -167,7 +176,13 @@ lib/curated (hand-written, with provenance) ─┐
 - **Combo points.** `ChrClassesXPowerTypes` gives Warriors combo points; the Rust core models Overpower spending 1 to 5. Mages and Druids also carry power 4 rows. The rows stay in the data; what each means is decided in rung 7.7.
 - **Playable races.** `ChrRaces` has 58 rows. The playable ten (eight originals plus the Skyborne races 95 and 96) are a curated root in `gen/roots.ml`, because no client flag cleanly isolates them.
 - **Icon names.** `ManifestInterfaceData` maps a FileDataID to a texture name. Blizzard's render service (`render.worldofwarcraft.com/classic-us/icons/{18,36,56}/<name>.jpg`) and Wowhead's mirror (`wow.zamimg.com/images/wow/icons/{small,medium,large}/<name>.jpg`) both serve them.
-- **Bundle today.** 11.5 kB raw, 3.9 kB gzipped (with the RNG bindings). A cold import takes 0.4 ms. `Class.find` takes 28 ns natively and 97 ns in Node.
+- **Bundle.** Rung 0: 11.5 kB raw, 3.9 kB gzipped. With spells (rung 2.3): 1.56 MB raw, 318 kB gzipped, cold import 33 to 36 ms.
+- **Effect values.** `EffectBasePointsF` is the midpoint; `Variance` is the total spread (Lightning Bolt rank 1: 16 with 0.142857 shows 15 to 17). No player spell uses `ScalingClass`; the generator fails if one does.
+- **SupercedesSpell is mostly 0** (even Healing Wave's ten ranks). Families are keyed by owner scope, resolved class, skill line and base name; ranks by "Rank N" or a Roman numeral (poisons). `AcquireMethod 3` rows are alternate versions (Cat Swipe, rune copies) and never ranks of a family that has trainer rows.
+- **Learn level** is `SpellLevels.SpellLevel`; `BaseLevel` is 0 for most class spells.
+- **Talents are trait trees in Forever.** Lava Burst is a `TraitDefinition` on node 104708 of tree 1081 and has no `Talent` or SkillLineAbility row in 71346. Talent-granted abilities therefore come from the trait graph (rung 2.5).
+- **The Rust core spans five client builds** (70009, 70170, 70245, 70291, 70338), named in each ability file's header. Parity compares each ability against its own build (`node ingest/fetch.mjs --version ...` fetches reference builds into `.cache/reference/`).
+- **Client changes between the Rust builds and 71346: 646 field changes**, confirmed mechanically (`scripts/triage-parity.mjs`): reworked Lightning Bolt and Chain Lightning ranks, Hunter costs moved to 11% of base mana, Water Shield's proc mask widened (156328 to 221864), Mana Tide Totem gained rank 4, Chain Lightning's cast time went from 2.0 s back to 2.5 s.
 
 ## 5. Owner decisions
 
@@ -228,6 +243,13 @@ How the budgets are met:
 - The snapshot pipeline is pinned and hashed. The generator turns real data into classes, races, factions, power types and skill lines.
 - Every layer's interfaces are typed. Stubs name their rungs. The facade is in place.
 - The single-bundle JS build is ESM, CJS and IIFE with `.d.ts`. JS tests cover the catalog, ESM/CJS equality and RNG parity. Native tests and benchmarks run on both sides.
+
+### Parity review workflow (in use from rung 2)
+
+1. `npm run parity:abilities` and `node scripts/parity-families.mjs` compare everforge with the Rust core.
+2. `node scripts/triage-parity.mjs` labels each difference against the Rust file's own client build and writes `curation/review/<class>.diffs.json` and `.families.json`.
+3. Review workers (codex-cli, `gpt-6-luna`, brief in `curation/review/README.md`) decide every non-mechanical entry with evidence and write `curation/review/<class>.tsv` plus proposed patch lines.
+4. The orchestrator audits every patch line, generator finding and owner question before anything is applied. Patch lines from notes older than the client build are rejected (Chain Lightning 2.0 s).
 
 ### Rung 1: gates and tooling
 

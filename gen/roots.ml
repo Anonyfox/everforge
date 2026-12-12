@@ -10,3 +10,28 @@ let race_slug = function
   | 95 -> "high-order-skyborne"
   | 96 -> "windshaper-skyborne"
   | _ -> ""
+
+(* Class skill lines that are talent tabs: SkillLine.ID -> TalentTab.ID. The client does not
+   link the two tables; names match except Elemental <-> "Elemental Combat" and
+   Shadow <-> "Shadow Magic". Evidence: TalentTab and SkillLine rows of build 1.60.1.71346, each
+   pair has the same class (TalentTab.ClassMask = SkillRaceClassInfo.ClassMask). *)
+let talent_tab_lines =
+  [
+    (237, 81); (8, 41); (6, 61);
+    (26, 161); (256, 164); (257, 163);
+    (253, 182); (38, 181); (39, 183);
+    (613, 201); (56, 202); (78, 203);
+    (375, 261); (373, 263); (374, 262);
+    (574, 283); (134, 281); (573, 282);
+    (355, 302); (354, 303); (593, 301);
+    (50, 361); (163, 363); (51, 362);
+    (594, 382); (267, 383); (184, 381);
+  ]
+
+(* Skill lines never rooted: cosmetic companions, and the client's internal "GENERIC (DND)" line
+   (object interactions such as Opening and Closing). *)
+let excluded_lines = [ 778 (* Companions *); 183 (* GENERIC (DND) *) ]
+
+(* Warlock demon families (CreatureFamily.ID); every other pet family with a "Pet - " line is a
+   Hunter pet. The Infernal and Doomguard lines have no Hunter use. *)
+let demon_families = [ 15; 16; 17; 19; 23; 302; 310 ]

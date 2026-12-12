@@ -31,6 +31,7 @@
     "test": "npm run ingest:check && npm run build && npm run test:ocaml && npm run test:js && npm run test:types",
     "fmt": "dune fmt",
     "plan:stubs": "node scripts/stubs.mjs",
+    "parity:abilities": "node scripts/parity-abilities.mjs",
     "bench": "dune exec bench/bench.exe && node bench/bench.mjs"
   },
   "repository": { "type": "git", "url": "git+https://github.com/Anonyfox/everforge.git" },

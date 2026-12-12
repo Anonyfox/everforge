@@ -1,16 +1,18 @@
 open Basics
 
-type owner =
-  | Class of { class_ : Id.Class.t; skill_line : Id.Skill_line.t }
-  | Race of Id.Race.t
-  | Race_class of { race : Id.Race.t; class_ : Id.Class.t }
-  | Class_utility of Id.Class.t
-  | Pet of Id.Creature_family.t
-  | Demon of int
-  | Talent of Id.Talent_node.t
-  | Item of Id.Item.t
+type owner = Schema.ability_owner =
+  | Class_tab of {
+      class_ : Id.Class.t;
+      skill_line : Id.Skill_line.t;
+      tab : int;
+    }
+  | Class_utility of { class_ : Id.Class.t; skill_line : Id.Skill_line.t }
+  | Racial of { skill_line : Id.Skill_line.t }
+  | Hunter_pet of Id.Creature_family.t list
+  | Demon of Id.Creature_family.t
+  | General of Id.Skill_line.t
 
-type rank = {
+type rank = Schema.ability_rank = {
   number : int;
   spell : Id.Spell.t;
   learned_at : int;
@@ -18,31 +20,97 @@ type rank = {
   skill_line_ability : int;
 }
 
-type t = {
+type family = Schema.ability = {
+  path : string;
   slug : string;
   name : string;
-  icon : Icon.t;
+  icon : Schema.icon;
   owner : owner;
+  classes : Id.Class.t list;
+  races : Id.Race.t list;
+  talent : int option;
   ranks : rank array;
-  availability : Curated.Availability.status;
 }
 
-let todo f = Todo.todo ("Ability." ^ f ^ " (rung 2.4)")
-let all : t list = []
-let by_slug s = List.find_opt (fun a -> String.equal a.slug s) all
-let of_spell (_ : Id.Spell.t) : (t * rank) option = todo "of_spell"
-let of_class (_ : Id.Class.t) : t list = todo "of_class"
-let of_race (_ : Id.Race.t) : t list = todo "of_race"
-let of_skill_line (_ : Id.Skill_line.t) : t list = todo "of_skill_line"
-let pet_abilities (_ : Id.Creature_family.t) : t list = todo "pet_abilities"
+type t = { family : family; availability : Curated.Availability.status }
+
+(* Built once at load: families joined with their availability evidence. *)
+let table =
+  Array.map
+    (fun (f : family) ->
+      { family = f; availability = Curated.Availability.status f.ranks.(0).spell })
+    Data.Abilities_data.all
+
+let all = Array.to_list table
+let count () = Array.length table
+let by_path p = Array.find_opt (fun a -> String.equal a.family.path p) table
+
+let by_slug ?class_ s =
+  Array.find_opt
+    (fun a ->
+      String.equal a.family.slug s
+      &&
+      match class_ with
+      | None -> true
+      | Some c -> List.exists (Id.Class.equal c) a.family.classes)
+    table
+
+let of_spell id =
+  Array.find_map
+    (fun a ->
+      Array.find_map
+        (fun (r : rank) -> if Id.Spell.equal r.spell id then Some (a, r) else None)
+        a.family.ranks)
+    table
+
+let class_of_owner = function
+  | Class_tab { class_; _ } | Class_utility { class_; _ } -> Some class_
+  | Racial _ | Hunter_pet _ | Demon _ | General _ -> None
+
+let of_class c =
+  List.filter
+    (fun a ->
+      match class_of_owner a.family.owner with
+      | Some c' -> Id.Class.equal c c'
+      | None -> false)
+    all
+
+let of_race r =
+  List.filter
+    (fun a ->
+      match a.family.owner with
+      | Racial _ -> List.exists (Id.Race.equal r) a.family.races
+      | _ -> false)
+    all
+
+let skill_line_of = function
+  | Class_tab { skill_line; _ } | Class_utility { skill_line; _ } -> Some skill_line
+  | Racial { skill_line } | General skill_line -> Some skill_line
+  | Hunter_pet _ | Demon _ -> None
+
+let of_skill_line l =
+  List.filter
+    (fun a ->
+      match skill_line_of a.family.owner with
+      | Some l' -> Id.Skill_line.equal l l'
+      | None -> false)
+    all
+
+let pet_abilities f =
+  List.filter
+    (fun a ->
+      match a.family.owner with
+      | Hunter_pet [] -> true
+      | Hunter_pet fs -> List.exists (Id.Creature_family.equal f) fs
+      | Demon f' -> Id.Creature_family.equal f f'
+      | _ -> false)
+    all
 
 let ranks_at a ~level =
-  Array.to_list a.ranks |> List.filter (fun r -> r.learned_at <= level)
+  Array.to_list a.family.ranks |> List.filter (fun r -> r.learned_at <= level)
 
-let highest_rank a ~level =
-  List.fold_left (fun _ r -> Some r) None (ranks_at a ~level)
-
-let rank a n = Array.find_opt (fun r -> Int.equal r.number n) a.ranks
+let highest_rank a ~level = List.fold_left (fun _ r -> Some r) None (ranks_at a ~level)
+let rank a n = Array.find_opt (fun r -> Int.equal r.number n) a.family.ranks
 let spell r = Spell.get r.spell
 
 let playable a =

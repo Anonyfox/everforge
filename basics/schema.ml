@@ -105,6 +105,7 @@ type duration = { base_ms : int; per_level_ms : int; max_ms : int }
 type range = {
   min_yards : float;
   max_yards : float;
+  friendly_min_yards : float;
   friendly_max_yards : float;
   flags : int;
 }
@@ -146,6 +147,17 @@ type aura_options = {
   procs_per_minute : float option;
 }
 
+type aura_state = {
+  caster_state : int;
+  target_state : int;
+  exclude_caster_state : int;
+  exclude_target_state : int;
+  caster_spell : Id.Spell.t option;
+  target_spell : Id.Spell.t option;
+  exclude_caster_spell : Id.Spell.t option;
+  exclude_target_spell : Id.Spell.t option;
+}
+
 type categories = {
   dispel : int;
   mechanic : int;
@@ -161,9 +173,16 @@ type spell_effect = {
   aura : int;
       (** [EffectAura]: SPELL_AURA_* when [opcode] applies an aura, else 0. *)
   base_points : float;
+      (** [EffectBasePointsF]: the midpoint at the spell's base level. *)
   real_points_per_level : float;
-  points_per_combo_point : float;
+      (** Growth per caster level above [levels.spell], capped at
+          [levels.max]. *)
+  points_per_combo_point : float;  (** [EffectPointsPerResource]. *)
   variance : float;
+      (** Total spread as a fraction of the value: the roll is uniform over
+          [value * (1 -. variance /. 2.)] to [value * (1 +. variance /. 2.)].
+          Lightning Bolt rank 1: 16 with 0.142857 shows as 15 to 17. *)
+  attributes : int;  (** [EffectAttributes]. *)
   aura_period_ms : int;
   amplitude : float;
   chain_targets : int;
@@ -201,8 +220,14 @@ type spell = {
   categories : categories;
   class_options : class_options option;
   aura_options : aura_options option;
-  shapeshift_mask : int;  (** Required forms; 0 for none. *)
-  shapeshift_exclude : int;
+  shapeshift_mask : int array;
+      (** Required forms, two 32-bit words by form ID; all zero for none. *)
+  shapeshift_exclude : int array;
+  aura_state : aura_state option;
+      (** [SpellAuraRestrictions]: states and auras the caster or target must
+          (not) have, e.g. Execute's "target below 20%". *)
+  learns : Id.Spell.t list;
+      (** [SpellLearnSpell]: spells taught when this one is learned. *)
   equipped : (int * int * int) option;
       (** Item class, subclass mask, inventory type mask. *)
   max_targets : int;
@@ -213,6 +238,52 @@ type spell = {
   reagents : (Id.Item.t * int) list;
   effects : spell_effect array;  (** By [index]. *)
   labels : int list;
+}
+
+(** {1 Abilities} *)
+
+(** Who learns an ability. Decided from the skill line, its class and race
+    masks, and curated roots (gen/roots.ml) where the client does not say. *)
+type ability_owner =
+  | Class_tab of {
+      class_ : Id.Class.t;
+      skill_line : Id.Skill_line.t;
+      tab : int;  (** [TalentTab.ID]. *)
+    }  (** A spell of one of the class's three talent tabs. *)
+  | Class_utility of { class_ : Id.Class.t; skill_line : Id.Skill_line.t }
+      (** Class spells outside a tab: Beast Training, Poisons, Runes, ... *)
+  | Racial of { skill_line : Id.Skill_line.t }
+      (** Racial traits; [ability.races] says whose. *)
+  | Hunter_pet of Id.Creature_family.t list
+      (** Taught to these Hunter pet families; empty for every family. *)
+  | Demon of Id.Creature_family.t
+  | General of Id.Skill_line.t
+      (** Weapon, armor, language, riding and other shared lines. *)
+
+type ability_rank = {
+  number : int;  (** 1-based; single-rank spells are rank 1. *)
+  spell : Id.Spell.t;
+  learned_at : int;
+      (** Earliest level: trainer level ([SpellLevels.BaseLevel]), or the
+          talent's tier level for a rank 1 granted by a talent. *)
+  replaces : Id.Spell.t option;  (** The previous rank. *)
+  skill_line_ability : int;  (** [SkillLineAbility.ID]. *)
+}
+
+type ability = {
+  path : string;
+      (** Stable, unique address: scope and slug, e.g.
+          ["shaman/restoration/healing-wave"], ["hunter/pets/claw"],
+          ["races/orc/blood-fury"], ["priest/racials/dwarf/desperate-prayer"].
+          The same paths anonyfox.com uses. *)
+  slug : string;  (** Kebab-case name, unique within its scope. *)
+  name : string;
+  icon : icon;
+  owner : ability_owner;
+  classes : Id.Class.t list;  (** Who may learn it; empty for every class. *)
+  races : Id.Race.t list;  (** Who may learn it; empty for every race. *)
+  talent : int option;  (** [Talent.ID] whose first rank grants it. *)
+  ranks : ability_rank array;  (** In rank order. *)
 }
 
 (** {1 Talents} *)

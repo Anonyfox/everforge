@@ -1,0 +1,44 @@
+[
+ {
+  "kind": "levels_differ",
+  "slug": "amplify-curse",
+  "rust": "30",
+  "ours": "1",
+  "spells": "18288"
+ },
+ {
+  "kind": "levels_differ",
+  "slug": "curse-of-exhaustion",
+  "rust": "40",
+  "ours": "1",
+  "spells": "18223"
+ },
+ {
+  "kind": "levels_differ",
+  "slug": "demonic-sacrifice",
+  "rust": "30",
+  "ours": "1",
+  "spells": "18788"
+ },
+ {
+  "kind": "levels_differ",
+  "slug": "fel-domination",
+  "rust": "40",
+  "ours": "1",
+  "spells": "18708"
+ },
+ {
+  "kind": "levels_differ",
+  "slug": "soul-link",
+  "rust": "40",
+  "ours": "1",
+  "spells": "19028"
+ },
+ {
+  "kind": "levels_differ",
+  "slug": "bane-of-havoc",
+  "rust": "40",
+  "ours": "1",
+  "spells": "1225228"
+ }
+]

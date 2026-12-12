@@ -4,47 +4,69 @@
     carries its availability evidence.
 
     {[
-    let hw = Ability.by_slug "healing-wave" |> Option.get in
+    let hw = Ability.by_path "shaman/restoration/healing-wave" |> Option.get in
     let best = Ability.highest_rank hw ~level:40 |> Option.get in
-    (Spell.get best.spell).rank_text (* "Rank 7" *)
+    (Ability.spell best).rank_text (* "Rank 7" *)
     ]} *)
 
 open Basics
 
-type owner =
-  | Class of { class_ : Id.Class.t; skill_line : Id.Skill_line.t }
-  | Race of Id.Race.t  (** Racial traits and spells. *)
-  | Race_class of { race : Id.Race.t; class_ : Id.Class.t }
-      (** Race-gated class spells (Priest racials). *)
-  | Class_utility of Id.Class.t
-      (** Shared class utility outside a talent tab. *)
-  | Pet of Id.Creature_family.t  (** Hunter pet family skills. *)
-  | Demon of int  (** Warlock demon, by creature entry. *)
-  | Talent of Id.Talent_node.t  (** Granted by a talent node. *)
-  | Item of Id.Item.t
-      (** Learned from or granted by an item (books, tablets). *)
+type owner = Schema.ability_owner =
+  | Class_tab of {
+      class_ : Id.Class.t;
+      skill_line : Id.Skill_line.t;
+      tab : int;  (** [TalentTab.ID]. *)
+    }  (** A spell of one of the class's three talent tabs. *)
+  | Class_utility of { class_ : Id.Class.t; skill_line : Id.Skill_line.t }
+      (** Class spells outside a tab: Beast Training, Poisons, Runes, ... *)
+  | Racial of { skill_line : Id.Skill_line.t }
+      (** Racial traits; [family.races] says whose. *)
+  | Hunter_pet of Id.Creature_family.t list
+      (** Taught to these Hunter pet families; empty for every family. *)
+  | Demon of Id.Creature_family.t
+  | General of Id.Skill_line.t
+      (** Weapon, armor, language, riding and other shared lines. *)
 
-type rank = {
+type rank = Schema.ability_rank = {
   number : int;  (** 1-based. Passives and single-rank spells have rank 1. *)
   spell : Id.Spell.t;
   learned_at : int;
-      (** Level at which a player can learn it (includes talent gates). *)
+      (** Earliest level: trainer level, or the talent tier's level for the
+          first rank of a talent-granted ability. *)
   replaces : Id.Spell.t option;
-  skill_line_ability : int;
-      (** [SkillLineAbility.ID], 0 when not from a skill line. *)
+  skill_line_ability : int;  (** [SkillLineAbility.ID]. *)
+}
+
+type family = Schema.ability = {
+  path : string;
+      (** Unique address, e.g. ["shaman/restoration/healing-wave"],
+          ["hunter/pets/claw"], ["races/orc/blood-fury"]; the same paths
+          anonyfox.com uses. *)
+  slug : string;  (** Kebab-case name, unique within its scope. *)
+  name : string;
+  icon : Schema.icon;
+  owner : owner;
+  classes : Id.Class.t list;  (** Who may learn it; empty for every class. *)
+  races : Id.Race.t list;  (** Who may learn it; empty for every race. *)
+  talent : int option;  (** [Talent.ID] whose first rank grants it. *)
+  ranks : rank array;
 }
 
 type t = {
-  slug : string;  (** Stable kebab-case name, unique within the catalog. *)
-  name : string;
-  icon : Icon.t;
-  owner : owner;
-  ranks : rank array;
+  family : family;
   availability : Curated.Availability.status;
+      (** Evidence that a player can learn it in Forever. *)
 }
 
 val all : t list
-val by_slug : string -> t option
+val count : unit -> int
+val by_path : string -> t option
+(** By unique path: ["shaman/restoration/healing-wave"]. *)
+
+val by_slug : ?class_:Id.Class.t -> string -> t option
+(** The first family with this slug, optionally of one class. Slugs repeat
+    across scopes ([charge] is a Warrior spell and a Hunter pet skill), so
+    prefer [by_path] when it matters. *)
 
 val of_spell : Id.Spell.t -> (t * rank) option
 (** The family and rank a spell belongs to. *)
@@ -52,7 +74,9 @@ val of_spell : Id.Spell.t -> (t * rank) option
 val of_class : Id.Class.t -> t list
 val of_race : Id.Race.t -> t list
 val of_skill_line : Id.Skill_line.t -> t list
+
 val pet_abilities : Id.Creature_family.t -> t list
+(** Hunter pet and demon abilities of a creature family. *)
 
 val ranks_at : t -> level:int -> rank list
 (** Ranks learnable at [level], lowest first. *)

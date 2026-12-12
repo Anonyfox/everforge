@@ -1,0 +1,9 @@
+; IDs, enums, provenance and the record types every other layer uses. A library of its own so
+; the generated data (data/) can depend on it without depending on the rest.
+
+(library
+ (name everforge_basics)
+ (public_name everforge.basics)
+ (modes :standard melange)
+ (flags
+  (:standard -w +a-4-40-41-42-44-45-70)))

@@ -1,0 +1,30 @@
+[
+ {
+  "kind": "levels_differ",
+  "slug": "arcane-power",
+  "rust": "40",
+  "ours": "1",
+  "spells": "12042"
+ },
+ {
+  "kind": "levels_differ",
+  "slug": "presence-of-mind",
+  "rust": "30",
+  "ours": "1",
+  "spells": "12043"
+ },
+ {
+  "kind": "levels_differ",
+  "slug": "cold-snap",
+  "rust": "30",
+  "ours": "1",
+  "spells": "12472"
+ },
+ {
+  "kind": "levels_differ",
+  "slug": "ice-block",
+  "rust": "25",
+  "ours": "4",
+  "spells": "11958"
+ }
+]

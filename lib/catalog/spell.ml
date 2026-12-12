@@ -3,13 +3,39 @@ open Basics
 type t = Schema.spell
 type effect_row = Schema.spell_effect
 
-let todo f = Todo.todo ("Spell." ^ f ^ " (rung 2.3)")
-let find (_ : Id.Spell.t) : t option = todo "find"
+let table = Data.Spells_data.all
+
+(* The generator sorts by ID, so lookups are a binary search with no index to build. *)
+let find id =
+  let k = Id.Spell.to_int id in
+  let rec go lo hi =
+    if lo > hi then None
+    else
+      let mid = (lo + hi) lsr 1 in
+      let c = Id.Spell.to_int (Array.unsafe_get table mid).id in
+      if c = k then Some (Array.unsafe_get table mid)
+      else if c < k then go (mid + 1) hi
+      else go lo (mid - 1)
+  in
+  go 0 (Array.length table - 1)
+
 let get id = match find id with Some s -> s | None -> raise Not_found
 let mem id = Option.is_some (find id)
-let count () : int = todo "count"
-let iter (_ : t -> unit) : unit = todo "iter"
-let search (_ : string) : t list = todo "search"
+let count () = Array.length table
+let iter f = Array.iter f table
+
+let lower = String.lowercase_ascii
+
+let contains ~sub s =
+  let n = String.length sub and m = String.length s in
+  let rec at i = i + n <= m && (String.equal (String.sub s i n) sub || at (i + 1)) in
+  n = 0 || at 0
+
+let search q =
+  let q = lower q in
+  Array.fold_right
+    (fun (s : t) acc -> if contains ~sub:q (lower s.name) then s :: acc else acc)
+    table []
 
 let effect_at (s : t) i =
   Array.find_opt (fun (e : effect_row) -> Int.equal e.index i) s.effects

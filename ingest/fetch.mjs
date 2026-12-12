@@ -6,6 +6,10 @@
 //   node ingest/fetch.mjs            fetch missing tables
 //   node ingest/fetch.mjs --force    refetch everything
 //   node ingest/fetch.mjs --check    verify every snapshot against manifest.json, fetch nothing
+//
+// Reference builds for comparisons (never read by the generator, kept out of git):
+//   node ingest/fetch.mjs --version 1.60.1.70009 --tables Spell,SpellEffect
+//     -> .cache/reference/wowf-1.60.1.70009/
 import { createHash } from 'node:crypto';
 import { existsSync } from 'node:fs';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
@@ -15,11 +19,19 @@ import { gunzipSync, gzipSync } from 'node:zlib';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const build = JSON.parse(await readFile(resolve(root, 'ingest/build.json'), 'utf8'));
-const tables = (await readFile(resolve(root, 'ingest/tables.txt'), 'utf8'))
-  .split('\n')
-  .map((l) => l.trim())
-  .filter((l) => l && !l.startsWith('#'));
-const dir = resolve(root, 'inputs', `${build.product}-${build.version}`);
+const arg = (name) => {
+  const i = process.argv.indexOf(name);
+  return i < 0 ? null : process.argv[i + 1];
+};
+if (arg('--version')) build.version = arg('--version');
+const reference = arg('--version') !== null;
+const tables = arg('--tables')
+  ? arg('--tables').split(',')
+  : (await readFile(resolve(root, 'ingest/tables.txt'), 'utf8'))
+      .split('\n')
+      .map((l) => l.trim())
+      .filter((l) => l && !l.startsWith('#'));
+const dir = resolve(root, reference ? '.cache/reference' : 'inputs', `${build.product}-${build.version}`);
 const manifestPath = resolve(dir, 'manifest.json');
 const force = process.argv.includes('--force');
 const check = process.argv.includes('--check');

@@ -1,0 +1,54 @@
+; The generated client data: immutable values only, built from the pinned snapshot.
+; Compiled with the linear-scan register allocator: the default graph colouring is
+; superlinear on these modules (about 40 s per spell chunk against 0.7 s). Hot code lives
+; in lib/ and keeps the default allocator.
+
+(library
+ (name everforge_data)
+ (public_name everforge.data)
+ (modes :standard melange)
+ (libraries everforge_basics)
+ (flags
+  (:standard -w +a-4-40-41-42-44-45-70 -w -32-33))
+ (ocamlopt_flags
+  (:standard -linscan)))
+
+; Generated from the pinned DB2 snapshot by gen/everforge_gen.exe. To move to a new build:
+; update ingest/build.json, run `npm run ingest`, then change the directory below.
+
+(rule
+ (targets
+  build_info.ml
+  factions_data.ml
+  power_types_data.ml
+  classes_data.ml
+  races_data.ml
+  skill_lines_data.ml
+  spells_pool.ml
+  spells_data.ml
+  spells_data_00.ml
+  spells_data_01.ml
+  spells_data_02.ml
+  spells_data_03.ml
+  spells_data_04.ml
+  spells_data_05.ml
+  spells_data_06.ml
+  spells_data_07.ml
+  spells_data_08.ml
+  spells_data_09.ml
+  spells_data_10.ml
+  spells_data_11.ml
+  spells_data_12.ml
+  spells_data_13.ml
+  spells_data_14.ml
+  spells_data_15.ml
+  skill_line_abilities_data.ml
+  abilities_data.ml)
+ (deps
+  (glob_files %{project_root}/inputs/wowf-1.60.1.71346/*)
+  (glob_files %{project_root}/curation/*.tsv))
+ (action
+  (run
+   %{exe:../gen/everforge_gen.exe}
+   %{project_root}/inputs/wowf-1.60.1.71346
+   %{targets})))

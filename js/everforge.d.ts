@@ -63,6 +63,59 @@ export declare function iconUrl(
   icon: Pick<Icon, 'fileDataId' | 'name'>,
   opts?: { size?: 'small' | 'medium' | 'large'; cdn?: 'blizzard' | 'wowhead'; base?: string },
 ): string | null;
+export interface SpellEffect {
+  readonly index: number;
+  /** SPELL_EFFECT_* opcode. */
+  readonly opcode: number;
+  /** SPELL_AURA_* when the effect applies an aura, else 0. */
+  readonly aura: number;
+  /** Midpoint value at the spell's level. */
+  readonly basePoints: number;
+  readonly pointsPerLevel: number;
+  readonly pointsPerComboPoint: number;
+  /** Total spread as a fraction: rolls cover basePoints × (1 ± variance / 2). */
+  readonly variance: number;
+  readonly periodMs: number;
+  readonly spellPowerCoefficient: number;
+  readonly attackPowerCoefficient: number;
+  readonly chainTargets: number;
+  readonly radiusYards: number;
+  readonly triggerSpell: number | null;
+  readonly misc: number;
+}
+export interface SpellCost {
+  readonly power: Power;
+  /** Client units (Rage in tenths). */
+  readonly amount: number;
+  readonly perLevel: number;
+  readonly perSecond: number;
+  readonly percentOfBase: number;
+}
+export interface Spell {
+  readonly id: number;
+  readonly name: string;
+  /** "Rank 3", or "" */
+  readonly rank: string;
+  /** Tooltip template with $ tokens. */
+  readonly description: string;
+  readonly auraDescription: string;
+  readonly icon: Icon;
+  readonly schoolMask: number;
+  readonly level: number;
+  readonly baseLevel: number;
+  readonly maxLevel: number;
+  readonly castTimeMs: number;
+  readonly cooldownMs: number;
+  readonly gcdMs: number;
+  readonly rangeYards: number;
+  readonly costs: readonly SpellCost[];
+  readonly passive: boolean;
+  readonly channeled: boolean;
+  readonly effects: readonly SpellEffect[];
+}
+/** A client spell (one rank) by ID, or null. */
+export declare function spell(id: number): Spell | null;
+export declare function spellCount(): number;
 /** First `n` raw words of the deterministic generator for `seed` (same stream as native). */
 export declare function rngWords(seed: number, n: number): number[];
 export declare function rngFloats(seed: number, n: number): number[];

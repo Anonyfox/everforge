@@ -1,0 +1,89 @@
+(* dump spells: every shipped spell as one JSON line, for scripts/parity-*.mjs and audits. *)
+
+open Everforge
+
+let js s =
+  let b = Buffer.create (String.length s + 2) in
+  Buffer.add_char b '"';
+  String.iter
+    (function
+      | '"' -> Buffer.add_string b "\\\""
+      | '\\' -> Buffer.add_string b "\\\\"
+      | '\n' -> Buffer.add_string b "\\n"
+      | '\r' -> Buffer.add_string b "\\r"
+      | '\t' -> Buffer.add_string b "\\t"
+      | c when Char.code c < 0x20 -> Printf.bprintf b "\\u%04x" (Char.code c)
+      | c -> Buffer.add_char b c)
+    s;
+  Buffer.add_char b '"';
+  Buffer.contents b
+
+let num f = if Float.is_integer f then Printf.sprintf "%.0f" f else Printf.sprintf "%.9g" f
+let opt_spell = function Some s -> string_of_int (Id.Spell.to_int s) | None -> "null"
+
+let effect_json (e : Schema.spell_effect) =
+  Printf.sprintf
+    "{\"index\":%d,\"id\":%d,\"opcode\":%d,\"aura\":%d,\"base_points\":%s,\"per_level\":%s,\"per_combo\":%s,\"variance\":%s,\"period_ms\":%d,\"sp\":%s,\"ap\":%s,\"chain_targets\":%d,\"chain_amplitude\":%s,\"misc\":%d,\"trigger\":%s,\"targets\":[%d,%d],\"radius\":%s}"
+    e.index e.effect_id e.opcode e.aura (num e.base_points)
+    (num e.real_points_per_level)
+    (num e.points_per_combo_point)
+    (num e.variance) e.aura_period_ms
+    (num e.bonus_coefficient)
+    (num e.bonus_coefficient_from_ap)
+    e.chain_targets (num e.chain_amplitude) (fst e.misc) (opt_spell e.trigger_spell)
+    (fst e.implicit_target) (snd e.implicit_target)
+    (num (fst e.radius_yards))
+
+let cost (c : Schema.cost) =
+  Printf.sprintf "{\"power\":%s,\"flat\":%d,\"per_level\":%d,\"per_second\":%d,\"pct\":%s}"
+    (js (Power.name c.power)) c.flat c.per_level c.per_second (num c.percent_of_base)
+
+let spell (s : Spell.t) =
+  Printf.printf
+    "{\"id\":%d,\"name\":%s,\"rank\":%s,\"description\":%s,\"aura_description\":%s,\"icon\":%d,\"school\":%d,\"levels\":[%d,%d,%d],\"cast_ms\":%d,\"duration_ms\":%s,\"range\":[%s,%s,%s],\"recovery_ms\":%d,\"category_recovery_ms\":%d,\"gcd_ms\":%d,\"gcd_category\":%d,\"category\":%d,\"costs\":[%s],\"effects\":[%s]}\n"
+    (Id.Spell.to_int s.id) (js s.name) (js s.rank_text) (js s.description)
+    (js s.aura_description)
+    (Id.File_data.to_int s.icon.file_data_id)
+    s.school s.levels.base s.levels.spell s.levels.max s.cast_time_ms
+    (match s.duration with Some d -> string_of_int d.base_ms | None -> "null")
+    (num s.range.min_yards) (num s.range.max_yards) (num s.range.friendly_max_yards)
+    s.cooldowns.recovery_ms s.cooldowns.category_recovery_ms s.cooldowns.gcd_ms
+    s.cooldowns.gcd_category s.cooldowns.category
+    (String.concat "," (List.map cost s.costs))
+    (String.concat "," (Array.to_list (Array.map effect_json s.effects)))
+
+let ability (a : Ability.t) =
+  let f = a.family in
+  let owner =
+    match f.owner with
+    | Class_tab { class_; skill_line; tab } ->
+        Printf.sprintf "class-tab:%d:%d:%d" (Id.Class.to_int class_) (Id.Skill_line.to_int skill_line) tab
+    | Class_utility { class_; skill_line } ->
+        Printf.sprintf "class-utility:%d:%d" (Id.Class.to_int class_) (Id.Skill_line.to_int skill_line)
+    | Racial { skill_line } -> Printf.sprintf "racial:%d" (Id.Skill_line.to_int skill_line)
+    | Hunter_pet fs ->
+        "hunter-pet:" ^ String.concat "," (List.map (fun f -> string_of_int (Id.Creature_family.to_int f)) fs)
+    | Demon f -> Printf.sprintf "demon:%d" (Id.Creature_family.to_int f)
+    | General l -> Printf.sprintf "general:%d" (Id.Skill_line.to_int l)
+  in
+  Printf.printf
+    "{\"path\":%s,\"slug\":%s,\"name\":%s,\"owner\":%s,\"classes\":[%s],\"races\":[%s],\"talent\":%s,\"ranks\":[%s]}\n"
+    (js f.path) (js f.slug) (js f.name) (js owner)
+    (String.concat "," (List.map (fun c -> string_of_int (Id.Class.to_int c)) f.classes))
+    (String.concat "," (List.map (fun r -> string_of_int (Id.Race.to_int r)) f.races))
+    (match f.talent with Some t -> string_of_int t | None -> "null")
+    (String.concat ","
+       (Array.to_list
+          (Array.map
+             (fun (r : Ability.rank) ->
+               Printf.sprintf "{\"number\":%d,\"spell\":%d,\"learned_at\":%d,\"sla\":%d}" r.number
+                 (Id.Spell.to_int r.spell) r.learned_at r.skill_line_ability)
+             f.ranks)))
+
+let () =
+  match Sys.argv with
+  | [| _; "spells" |] -> Spell.iter spell
+  | [| _; "abilities" |] -> List.iter ability Ability.all
+  | _ ->
+      prerr_endline "usage: dump spells|abilities";
+      exit 2

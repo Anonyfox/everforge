@@ -1,0 +1,65 @@
+[
+ {
+  "kind": "ranks_differ",
+  "slug": "mutilate",
+  "everforge": "mutilate",
+  "rust": "1:1310707 2:399956 3:1241582 4:1241584",
+  "ours": "1:399956 2:1241582 3:1241584"
+ },
+ {
+  "kind": "levels_differ",
+  "slug": "cold-blood",
+  "rust": "25",
+  "ours": "1",
+  "spells": "14177"
+ },
+ {
+  "kind": "levels_differ",
+  "slug": "adrenaline-rush",
+  "rust": "40",
+  "ours": "1",
+  "spells": "13750"
+ },
+ {
+  "kind": "levels_differ",
+  "slug": "blade-flurry",
+  "rust": "30",
+  "ours": "1",
+  "spells": "13877"
+ },
+ {
+  "kind": "levels_differ",
+  "slug": "riposte",
+  "rust": "20",
+  "ours": "1",
+  "spells": "14251"
+ },
+ {
+  "kind": "levels_differ",
+  "slug": "ghostly-strike",
+  "rust": "20",
+  "ours": "1",
+  "spells": "14278"
+ },
+ {
+  "kind": "levels_differ",
+  "slug": "premeditation",
+  "rust": "25",
+  "ours": "20",
+  "spells": "14183"
+ },
+ {
+  "kind": "levels_differ",
+  "slug": "preparation",
+  "rust": "30",
+  "ours": "1",
+  "spells": "14185"
+ },
+ {
+  "kind": "missing",
+  "slug": "venom",
+  "spells": [
+   1310703
+  ]
+ }
+]

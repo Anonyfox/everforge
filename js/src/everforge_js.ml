@@ -62,6 +62,80 @@ let klass_by_id id = find_by (fun c -> c##id = id) (classes ())
 let race_by key = find_by (fun r -> r##slug = key) (races ())
 let race_by_id id = find_by (fun r -> r##id = id) (races ())
 
+(* Spells: converted on first request and cached per ID (the only cache in the library; the
+   OCaml side has none). *)
+let spell_id_opt = function
+  | Some id -> Js.Null.return (Id.Spell.to_int id)
+  | None -> Js.Null.empty
+
+let effect_obj (e : Spell.effect_row) =
+  [%mel.obj
+    {
+      index = e.index;
+      opcode = e.opcode;
+      aura = e.aura;
+      basePoints = e.base_points;
+      pointsPerLevel = e.real_points_per_level;
+      pointsPerComboPoint = e.points_per_combo_point;
+      variance = e.variance;
+      periodMs = e.aura_period_ms;
+      spellPowerCoefficient = e.bonus_coefficient;
+      attackPowerCoefficient = e.bonus_coefficient_from_ap;
+      chainTargets = e.chain_targets;
+      radiusYards = fst e.radius_yards;
+      triggerSpell = spell_id_opt e.trigger_spell;
+      misc = fst e.misc;
+    }]
+
+let cost_obj (c : Schema.cost) =
+  [%mel.obj
+    {
+      power = Power.name c.power;
+      amount = c.flat;
+      perLevel = c.per_level;
+      perSecond = c.per_second;
+      percentOfBase = c.percent_of_base;
+    }]
+
+let spell_obj (s : Spell.t) =
+  [%mel.obj
+    {
+      id = Id.Spell.to_int s.id;
+      name = s.name;
+      rank = s.rank_text;
+      description = s.description;
+      auraDescription = s.aura_description;
+      icon = icon s.icon;
+      schoolMask = s.school;
+      level = s.levels.spell;
+      baseLevel = s.levels.base;
+      maxLevel = s.levels.max;
+      castTimeMs = s.cast_time_ms;
+      cooldownMs = s.cooldowns.recovery_ms;
+      gcdMs = s.cooldowns.gcd_ms;
+      rangeYards = s.range.max_yards;
+      costs = Array.of_list (List.map cost_obj s.costs);
+      passive = Spell.is_passive s;
+      channeled = Spell.is_channeled s;
+      effects = Array.map effect_obj s.effects;
+    }]
+
+let spell_cache = Js.Dict.empty ()
+
+let spell id =
+  let key = Js.Int.toString id in
+  match Js.Dict.get spell_cache key with
+  | Some o -> Js.Null.return o
+  | None -> (
+      match Spell.find (Id.Spell.v id) with
+      | Some s ->
+          let o = spell_obj s in
+          Js.Dict.set spell_cache key o;
+          Js.Null.return o
+      | None -> Js.Null.empty)
+
+let spell_count () = Spell.count ()
+
 let icon_url file_data_id name size cdn base =
   let size =
     match size with

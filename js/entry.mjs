@@ -24,6 +24,11 @@ export function iconUrl(icon, opts = {}) {
   return b.icon_url(icon.fileDataId, icon.name, opts.size ?? 'large', opts.cdn ?? 'blizzard', opts.base ?? null);
 }
 
+/** A client spell by ID (one rank), or null. Cached per ID. */
+export const spell = b.spell;
+/** Number of spells shipped. */
+export const spellCount = b.spell_count;
+
 /** Raw 32-bit words of the deterministic generator (unsigned), for tests and custom sims. */
 export function rngWords(seed, n) {
   return Array.from(b.rng_words(seed, n), (w) => w >>> 0);

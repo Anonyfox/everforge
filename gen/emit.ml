@@ -8,9 +8,16 @@ let header b ~what =
 let str s = Printf.sprintf "%S" s
 let opt f = function None -> "None" | Some x -> "Some (" ^ f x ^ ")"
 
+(* Shortest decimal that reads back as the same float. *)
 let float f =
   if Float.is_integer f then Printf.sprintf "%.1f" f
-  else Printf.sprintf "%.17g" f
+  else
+    let rec go p =
+      let s = Printf.sprintf "%.*g" p f in
+      if p >= 17 || Float.equal (float_of_string s) f then s else go (p + 1)
+    in
+    let s = go 6 in
+    if String.contains s '.' || String.contains s 'e' then s else s ^ "."
 
 let list f xs = "[" ^ String.concat "; " (List.map f xs) ^ "]"
 let array f xs = "[|" ^ String.concat "; " (List.map f xs) ^ "|]"
