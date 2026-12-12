@@ -37,12 +37,25 @@ for (const f of readdirSync(dir).filter((f) => f.endsWith('.tsv')).sort()) {
       if (!values.split(',').every((v) => v.trim() !== '' && !Number.isNaN(Number(v)))) errors.push(`${where}: values ${values}`);
     }
     if (field === 'rule:threat_by_rank') {
+      // One rule:threat_bonus per rank spell, the rank spells from the Rust record. An array
+      // parameter with one entry per rank is split by rank; keys naming unmeasured or historical
+      // ranks go to the note.
       const p = JSON.parse(values);
-      const pairs = [...inputs.get(id).rust.matchAll(/spell_id: SpellId::new\((\d+)\),\s*flat_bonus: (\d+)/g)].map((m) => [+m[1], +m[2]]);
-      if (pairs.length !== p.flat_bonus.length || pairs.some(([, b], i) => b !== p.flat_bonus[i])) errors.push(`${where}: rank spells do not match the bonuses`);
-      for (const [s, b] of pairs) {
+      const pairs = [...inputs.get(id).rust.matchAll(/spell_id: SpellId::new\((\d+)\),\s*flat_bonus: (\d+)/g)].map((m) => +m[1]);
+      const aside = Object.keys(p).filter((k) => /^(unmeasured|historical)/.test(k));
+      for (const [i, s] of pairs.entries()) {
         if (!spells.has(s)) errors.push(`${where}: spell ${s} not in 71346`);
-        out.push([s, 'rule:threat_bonus', JSON.stringify({ flat: b, damage_percent: p.damage_percent, distribution: p.distribution }), provenance, clean(action), id]);
+        const rank = {};
+        for (const [k, v] of Object.entries(p)) {
+          if (aside.includes(k)) continue;
+          if (Array.isArray(v)) {
+            if (v.length !== pairs.length) errors.push(`${where}: ${k} has ${v.length} entries for ${pairs.length} ranks`);
+            rank[k === 'flat_bonus' ? 'flat' : k] = v[i];
+          } else rank[k] = v;
+        }
+        if (!('flat' in rank)) errors.push(`${where}: no flat_bonus`);
+        const note = [clean(action), ...aside.map((k) => `${k}: ${JSON.stringify(p[k])}`)].filter(Boolean).join('; ');
+        out.push([s, 'rule:threat_bonus', JSON.stringify(rank), provenance, note, id]);
       }
       continue;
     }

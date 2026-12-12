@@ -1,13 +1,18 @@
 (** Magic resistance: average mitigation and the distribution of partial
-    resists, from resistance points and the caster's level.
+    resists, from resistance points and the caster's level. Measured on Forever
+    by wowsims/forever (EV-0091, EV-0142):
 
-    Average: [R / (5 × caster level + R)]. Partials in 10% brackets, the model
-    of the Wrath-era simulators (wowsims spell_resistances.go). Forever's beta
-    PvP observations of 10% damage brackets agree with it (anonyfox.com
-    magic_resistance.rs); the server roll is not in the client, so this is a
-    historical estimate. *)
+    - Average: [R / (R + 8 × caster level + 19)], a fit to Spell Piercing logs
+      from levels 20 to 51 and to mobs casting at players of known resistance.
+    - Partials: 10% steps around the average (the roll the simulators use), but
+      no partial resist takes more than 75% of a hit.
+    - Binary spells (a damage row that also carries a non-damage aura, an
+      interrupt, a dummy, script, energize or area trigger effect) resist all or
+      nothing, with the average as the chance, and a landed hit takes no partial
+      resist.
+    - Damage shields take no resist. *)
 
-let constant ~caster_level = 5. *. float_of_int caster_level
+let constant ~caster_level = (8. *. float_of_int caster_level) +. 19.
 
 let average ~resistance ~caster_level =
   let r = Float.max 0. resistance in
@@ -39,13 +44,32 @@ let partial ~resistance ~caster_level ~percent =
 let partials ~resistance ~caster_level =
   Array.init 11 (fun i -> partial ~resistance ~caster_level ~percent:(10 * i))
 
+(** The share of damage a partial resist of [percent] removes: at most 75%. *)
+let resisted_share ~percent = Float.min 0.75 (float_of_int percent /. 100.)
+
+(** Average share a landed, non-binary hit loses, with the 75% cap. *)
+let mean_resisted ~resistance ~caster_level =
+  let ps = partials ~resistance ~caster_level in
+  let acc = ref 0. in
+  Array.iteri
+    (fun i p -> acc := !acc +. (p *. resisted_share ~percent:(10 * i)))
+    ps;
+  !acc
+
+(** Chance a binary spell lands (it is resisted whole at the average). *)
+let binary_hit_chance ~resistance ~caster_level =
+  1. -. average ~resistance ~caster_level
+
+(** Expected damage a non-binary spell loses to partial resists. *)
 let prevented ~resistance ~caster_level ~damage =
-  damage *. average ~resistance ~caster_level
+  damage *. mean_resisted ~resistance ~caster_level
 
 let source =
-  Basics.Provenance.Historical_estimate
+  Basics.Provenance.Measured
     {
-      source =
-        "wowsims spell_resistances.go; Forever beta PvP 10% brackets \
-         (anonyfox.com)";
+      date = "2026-11-27";
+      note =
+        "Forever logs: wowsims/forever EV-0091 (constant 8L + 19), EV-0142 \
+         (binary spells, 75% step) \
+         https://github.com/wowsims/forever/tree/master/docs/evidence";
     }

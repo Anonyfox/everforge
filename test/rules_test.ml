@@ -85,8 +85,10 @@ let () =
   close "warrior no mana" (mana_from_intellect ~class_:warrior 28.) 0.;
   check "hunter no int curve"
     (Option.is_none (intellect_per_spell_crit ~class_:hunter ~level:60));
-  close "stamina 18+5" (health_from_stamina 23. -. health_from_stamina 18.) 32.;
-  close "stamina 40+5" (health_from_stamina 45. -. health_from_stamina 40.) 50.;
+  (* 1 a point to 20, then 15 (Blizzard 2026-12-01; the Forever beta sheets read 10). *)
+  close "stamina 18+5" (health_from_stamina 23. -. health_from_stamina 18.) 47.;
+  close "stamina 40+5" (health_from_stamina 45. -. health_from_stamina 40.) 75.;
+  close "stamina 300" (health_from_stamina 300.) (20. +. (280. *. 15.));
   close "warrior crit rage x2" (basic_attack_crit_rage_multiplier warrior) 2.;
   close "shaman crit rage x1" (basic_attack_crit_rage_multiplier shaman) 1.
 
@@ -200,14 +202,22 @@ let () =
   let open Rules.Resistance in
   close "zero resistance" (average ~resistance:0. ~caster_level:60) 0.;
   close "zero partial" (partial ~resistance:0. ~caster_level:60 ~percent:0) 1.;
-  close "60 at 60 is 1/6" (average ~resistance:60. ~caster_level:60) (1. /. 6.);
+  (* K = 8L + 19 (wowsims/forever EV-0091): 499 at level 60. *)
+  close "constant 60" (constant ~caster_level:60) 499.;
+  close "499 at 60 is half" (average ~resistance:499. ~caster_level:60) 0.5;
+  close "binary hit" (binary_hit_chance ~resistance:499. ~caster_level:60) 0.5;
+  (* The 75% step (EV-0142): a target resisting 90% on average loses at most 75% a hit. *)
+  check "75% cap" (mean_resisted ~resistance:4491. ~caster_level:60 <= 0.75);
+  close "mean below the cap equals the average"
+    (mean_resisted ~resistance:100. ~caster_level:60)
+    (average ~resistance:100. ~caster_level:60);
   List.iter
     (fun (p, c) ->
       close
         (Printf.sprintf "bracket %d" p)
-        (partial ~resistance:60. ~caster_level:60 ~percent:p)
+        (partial ~resistance:(499. *. 0.2 /. 0.8) ~caster_level:60 ~percent:p)
         c)
-    [ (0, 1. /. 12.); (10, 1. /. 3.); (20, 5. /. 12.); (30, 1. /. 6.) ];
+    [ (0, 0.); (10, 0.25); (20, 0.5); (30, 0.25) ];
   List.iter
     (fun r ->
       let ps = partials ~resistance:r ~caster_level:60 in
@@ -237,23 +247,67 @@ let () =
     700.;
   close "healing split"
     (of_healing ~amount:1000. ~enemies:4 ~multiplier:1.)
-    125.
+    125.;
+  close "holy light 0.25"
+    (healing_threat_per_point_of (Spell.get (Id.Spell.v 635)))
+    0.25;
+  close "healing wave 0.5"
+    (healing_threat_per_point_of (Spell.get (Id.Spell.v 331)))
+    0.5;
+  close "bloodrage rage threat" (of_rage_gain ~amount:10. ~enemies:1 ()) 50.;
+  close "white hit rage no threat"
+    (of_rage_gain ~source:From_damage ~amount:10. ~enemies:1 ())
+    0.
 
-(* Regeneration (attributes.rs, resource.rs). *)
+(* Regeneration: Forever measurements (wowsims/forever EV-0253, EV-0158, EV-0053, EV-0118). *)
 let () =
   let open Rules.Regen in
-  let w = spirit_health_per_five ~class_:warrior ~spirit:46. in
+  (* Below 60 the Classic rule: a level 20 Forever Warrior's sheet reads 86 HP5 at 46 Spirit. *)
+  let w = spirit_health_per_five ~class_:warrior ~level:20 ~spirit:46. () in
   check "warrior 46 spirit near the beta sheet's 86 HP5"
     (Float.abs (w -. 86.) < 3.);
+  (* Level 60: 1.517 x (5/8 per Spirit to 50, 1/2 above) a 2.02 s tick for a Warrior. *)
+  close ~eps:1e-9 "warrior 60, 100 spirit tick x5/2.02"
+    (spirit_health_per_five ~class_:warrior ~spirit:100. ())
+    (1.517 *. ((0.625 *. 50.) +. (0.5 *. 50.)) *. 5000. /. 2020.);
   check "warrior has no spirit mana"
     (Option.is_none (spirit_mana_per_five ~class_:warrior ~spirit:46.));
-  close "shaman 205 spirit"
+  (* Spirit / 4 a second to 50, 6.25 + Spirit / 8 above; both 12.5 at 50. *)
+  close "mana 40 spirit" (spirit_mana_per_second ~spirit:40.) 10.;
+  close "mana 50 spirit" (spirit_mana_per_second ~spirit:50.) 12.5;
+  close "mana 100 spirit" (spirit_mana_per_second ~spirit:100.) 18.75;
+  close "shaman 205 spirit per five"
     (Option.get (spirit_mana_per_five ~class_:shaman ~spirit:205.))
-    145.;
-  (* Berserker Rage reference: a 100-damage hit at level 32 gives about 2.14 Rage. *)
-  close ~eps:0.005 "rage from 100 damage taken at 32"
-    (rage_from_damage_taken ~level:32 ~damage:100.)
-    2.14
+    (5. *. (6.25 +. (205. /. 8.)));
+  close "hp5 tick" (hp5_per_tick ~hp5:31.) (31. *. 0.404);
+  (* White hits: 3.46 a swing second, two-hand 4.5, off hand half, crit double. *)
+  close "1h 2.6 s"
+    (rage_from_white_hit ~swing_ms:2600 ~hand:Main_hand ~two_hand:false
+       ~crit:false)
+    (3.46 *. 2.6);
+  close "2h 3.6 s"
+    (rage_from_white_hit ~swing_ms:3600 ~hand:Main_hand ~two_hand:true
+       ~crit:false)
+    (4.5 *. 3.6);
+  close "2h 3.6 s crit"
+    (rage_from_white_hit ~swing_ms:3600 ~hand:Main_hand ~two_hand:true
+       ~crit:true)
+    (9. *. 3.6);
+  close "off hand 1.8 s"
+    (rage_from_white_hit ~swing_ms:1800 ~hand:Off_hand ~two_hand:false
+       ~crit:false)
+    (1.73 *. 1.8);
+  (* Taken: 2.5 x (1 - 0.218) = 1.955 x damage / c up to attacker level 38; spells twice. *)
+  close "taken white at 32"
+    (rage_from_damage_taken ~attacker_level:32 ~damage:100. ~kind:White_melee)
+    (1.955 *. 100. /. rage_conversion ~level:32);
+  close "taken spell at 32"
+    (rage_from_damage_taken ~attacker_level:32 ~damage:100.
+       ~kind:Spell_or_periodic)
+    (3.91 *. 100. /. rage_conversion ~level:32);
+  close "assumed armor 40"
+    (assumed_armor_reduction ~attacker_level:40)
+    (0.218 +. (0.021 /. 2.))
 
 (* Spell scaling: client ranges and the Forever downranking curve (spell_rank_scaling.rs). *)
 let () =
@@ -266,16 +320,31 @@ let () =
   let lo, hi = effect_range hw hw.effects.(0) ~caster_level:1 in
   close "healing wave r1 low" lo 34.;
   close "healing wave r1 high" hi 44.;
+  (* Heals: clamp((32 + MaxLevel - level) / 20, 0.1, 1) (EV-0243); Regrowth Rank 5 (MaxLevel 41)
+     measures 0.651 at 60 (EV-0274). Damage keeps its coefficient (EV-0246). *)
+  let regrowth5 = Spell.get (Id.Spell.v 8941) in
+  close "regrowth r5 at 60"
+    (effect_downrank_multiplier regrowth5 regrowth5.effects.(0) ~caster_level:60)
+    0.65;
+  close "rejuvenation r10 at 60 full"
+    (let r = Spell.get (Id.Spell.v 9841) in
+     effect_downrank_multiplier r r.effects.(0) ~caster_level:60)
+    1.;
+  close "heal floor 0.1"
+    (downrank_multiplier ~healing:true ~max_level:9 ~caster_level:60)
+    0.1;
+  close "lightning bolt r1 at 60 keeps its coefficient"
+    (effect_downrank_multiplier lb lb.effects.(0) ~caster_level:60)
+    1.;
+  (* Proc chances: anonyfox.com's estimated curve, full for 17 levels then -5% a level. *)
   List.iter
     (fun (level, expected) ->
       close
-        (Printf.sprintf "downrank at %d" level)
-        (downrank_multiplier ~learned_at:4 ~caster_level:level ~is_highest:false)
+        (Printf.sprintf "proc downrank at %d" level)
+        (proc_chance_multiplier ~learned_at:4 ~caster_level:level
+           ~is_highest:false)
         expected)
     [ (21, 1.0); (22, 0.95); (30, 0.55); (40, 0.05); (41, 0.0); (60, 0.0) ];
-  close "highest rank unreduced"
-    (downrank_multiplier ~learned_at:4 ~caster_level:60 ~is_highest:true)
-    1.;
   close "cast time rule 3.0s" (cast_time_rule ~cast_time_ms:3000) (3. /. 3.5);
   close "cast time rule clamps" (cast_time_rule ~cast_time_ms:500) (1.5 /. 3.5)
 
@@ -348,7 +417,10 @@ let () =
 
 (* Dwarf Shaman, a pair Forever added: level 60 measured (wowsims/forever EV-0181). *)
 let () =
-  match Curated.Base_stats.attributes ~class_:Class.shaman ~race:(Id.Race.v 3) ~level:60 with
+  match
+    Curated.Base_stats.attributes ~class_:Class.shaman ~race:(Id.Race.v 3)
+      ~level:60
+  with
   | Some a -> check "dwarf shaman 60" (a = [| 90; 48; 98; 86; 99 |])
   | None -> check "dwarf shaman 60 present" false
 

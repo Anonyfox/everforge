@@ -16,6 +16,8 @@
       − min(attacker skill, 5 × attacker level)); 40% against a boss. Damage:
       between [1.3 − 0.05 d] (at most 0.91) and [1.2 − 0.03 d] (0.2 to 0.99).
     - Crit suppression against creatures: 0.2% × d when d > 10, else 0.04% × d.
+      Classic Era logs (not Forever) show the extra suppression of aura crit
+      only against targets 3 or more levels above (wowsims/forever EV-0090).
     - The white table is one roll in that order; crit only fills what remains.
       Special (yellow) attacks have no glancing and roll crit on hits.
     - Spells: 4% miss against equal levels, +1% per level up to +2, then +11%

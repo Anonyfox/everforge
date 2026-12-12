@@ -2,7 +2,11 @@ open Basics
 
 type form = Humanoid | Cat | Bear | Other_form
 
-let health_per_stamina = 10.
+(* 15 since Blizzard's hotfix of 2026-12-01 ("Stamina now provides 15 health per point (was 10
+   health per point) of Stamina above 20 points"); the client's hppersta table still says 10.
+   302 level 60 players' logs read 10 before 21:40 UTC that day and 15 after (wowsims/forever
+   EV-0245). *)
+let health_per_stamina = 15.
 let mana_per_intellect = 15.
 let armor_per_agility = 2.
 let block_value_per_strength = 20.
@@ -90,6 +94,13 @@ let basic_attack_crit_rage_multiplier c =
 let crit_curve_source =
   Provenance.Historical_estimate
     { source = "CMaNGOS Classic Player.cpp crit and dodge curves" }
+
+let stamina_source =
+  Provenance.Official_notes
+    {
+      url = "https://us.forums.blizzard.com/en/wow/t/wow-forever-hotfixes/2403040";
+      date = "2026-12-01";
+    }
 
 let sheet_source =
   Provenance.Measured

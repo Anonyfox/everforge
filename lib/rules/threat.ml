@@ -3,8 +3,8 @@
     ThreatContainer::selectNextVictim). Taunt sets the caster's threat to the
     highest entry. Per-point threat of healing, resource gains and damage are
     Classic rules; stance, form and talent multipliers come from the client's
-    [MOD_THREAT] auras (mechanics, rung 4). All historical estimates until
-    measured in Forever. *)
+    [MOD_THREAT] auras (mechanics, rung 4). Historical estimates except the heal
+    and rage rules marked as measured. *)
 
 type range = Melee | Ranged
 
@@ -19,6 +19,14 @@ let mana_gain_threat_per_point = 0.5
 let rage_gain_threat_per_point = 5.0
 let energy_gain_threat_per_point = 5.0
 
+(** Threat a point healed for a heal spell: 0.25 for the Paladin's Holy Light,
+    Flash of Light and Holy Shock (measured in Forever, wowsims/forever EV-0057
+    and EV-0058), 0.5 for every other heal. *)
+let healing_threat_per_point_of (s : Basics.Schema.spell) =
+  match s.name with
+  | "Holy Light" | "Flash of Light" | "Holy Shock" -> 0.25
+  | _ -> healing_threat_per_point
+
 (** Healing threat lands on every enemy engaged with the healer, divided among
     them. *)
 let of_healing ~amount ~enemies ~multiplier =
@@ -28,8 +36,20 @@ let of_healing ~amount ~enemies ~multiplier =
 let of_mana_gain ~amount ~enemies =
   amount *. mana_gain_threat_per_point /. float_of_int (max 1 enemies)
 
-let of_rage_gain ~amount ~enemies =
-  amount *. rage_gain_threat_per_point /. float_of_int (max 1 enemies)
+type rage_source =
+  | From_ability  (** Bloodrage, talents, Shield Specialization... *)
+  | From_damage  (** White hits dealt and damage taken. *)
+  | Before_pull
+
+(** Rage gained makes 5 threat a point, split among engaged enemies, when it
+    comes from an ability; rage from white hits and damage taken, and any rage
+    gained before the pull, makes none (Forever logs, wowsims/forever EV-0044).
+*)
+let of_rage_gain ?(source = From_ability) ~amount ~enemies () =
+  match source with
+  | From_ability ->
+      amount *. rage_gain_threat_per_point /. float_of_int (max 1 enemies)
+  | From_damage | Before_pull -> 0.
 
 (** Taunt: the caster's threat after a successful taunt. *)
 let taunt ~caster_threat ~highest_threat =
@@ -38,3 +58,14 @@ let taunt ~caster_threat ~highest_threat =
 let source =
   Basics.Provenance.Historical_estimate
     { source = "CMaNGOS Classic ThreatManager; anonyfox.com threat.rs" }
+
+(** The heal and rage threat rules measured in Forever. *)
+let measured_source =
+  Basics.Provenance.Measured
+    {
+      date = "2026-11-06";
+      note =
+        "Forever: heal threat EV-0057/EV-0058, rage threat EV-0044; \
+         wowsims/forever \
+         https://github.com/wowsims/forever/tree/master/docs/evidence";
+    }

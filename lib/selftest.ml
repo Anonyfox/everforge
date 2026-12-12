@@ -21,7 +21,8 @@ let rules_vector () =
             (Rules.Attributes.melee_attack_power ~class_:c ~strength:123.
                ~agility:77. ());
           add (Rules.Attributes.mana_from_intellect ~class_:c 87.);
-          add (Rules.Regen.spirit_health_per_five ~class_:c ~spirit:150.);
+          add
+            (Rules.Regen.spirit_health_per_five ~class_:c ~level ~spirit:150. ());
           add
             (Option.value ~default:(-1.)
                (Rules.Regen.spirit_mana_per_five ~class_:c ~spirit:150.));
@@ -32,7 +33,10 @@ let rules_vector () =
   List.iter
     (fun lvl ->
       add (Rules.Armor.reduction ~attacker_level:lvl ~armor:3456.);
-      add (Rules.Regen.rage_from_damage_dealt ~level:lvl ~damage:500.);
+      add
+        (Rules.Regen.rage_from_damage_taken ~attacker_level:lvl ~damage:500.
+           ~kind:White_melee);
+      add (Rules.Regen.assumed_armor_reduction ~attacker_level:lvl);
       List.iter
         (fun skill ->
           let d = Rules.Combat_table.creature lvl in

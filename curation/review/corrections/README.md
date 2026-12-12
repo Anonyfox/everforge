@@ -122,3 +122,22 @@ Then rewrite the row in your class file: keep the verdict (`port-rule`/`port-val
 Classic Era with numbers or a log, or keep `historical:` when only emulator code supports it.
 Replace `measure:` in `action` with `settled: <one line>` when decided, or keep it, prefixed
 with the best evidence found, when nothing decides it. Change no other rows.
+
+## Third pass: published Forever measurements (wowsims/forever)
+
+`.cache/wowsims/evidence/` holds the 274 evidence files of wowsims/forever (pinned commit in
+`.cache/wowsims/HEAD`): Forever combat-log and character-sheet measurements, each with its claim,
+sources, game build and date. Many measure what the corrections hold as estimates (threat per
+rank, damage shares, proc behaviour). For every `port-value`/`port-rule` row of your class whose
+provenance is `historical:` or `assumption:`, search the evidence (`grep -ril` by spell name and
+ID) and, where a file measures that fact on Forever:
+
+- set `values` to the measured value or rule (keep the same `field`; extend the parameters when
+  the measurement says more, e.g. threat as a multiple of damage instead of a flat bonus),
+- set `provenance` to `measured:<the file's date, or its last date>|https://github.com/wowsims/forever/blob/master/docs/evidence/<file>`,
+- say in `evidence` what the file measured (counts, levels) and how it differs from Rust,
+- set `action` to `settled: <one line>`.
+
+A measurement from Classic Era, Season of Discovery or another game (the file says so) is not a
+Forever measurement: keep `historical:` and mention it. Where a file contradicts a `client-covers`
+or `drop` row, do not change that row; list it at the end of your summary. Change only your file.

@@ -19,6 +19,7 @@ open Basics
 type form = Humanoid | Cat | Bear | Other_form
 
 val health_per_stamina : float
+val stamina_source : Basics.Provenance.t
 val mana_per_intellect : float
 val armor_per_agility : float
 val block_value_per_strength : float
@@ -28,7 +29,8 @@ val defense_per_point : float
     point. *)
 
 val health_from_stamina : float -> float
-(** The first 20 Stamina give 1 health each, the rest 10. *)
+(** The first 20 Stamina give 1 health each, the rest 15 (Blizzard's hotfix of
+    2026-12-01; 10 before it, which the client's table still says). *)
 
 val mana_from_intellect : class_:Id.Class.t -> float -> float
 (** The first 20 Intellect give 1 mana each, the rest 15; 0 for classes without

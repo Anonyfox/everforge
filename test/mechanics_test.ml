@@ -685,8 +685,9 @@ let () =
     | Some c -> c.params
     | None -> ""
   in
-  eq_str "Hamstring r2 threat" (threat 7372)
-    {|{"flat":101,"damage_percent":100,"distribution":"hit_target"}|};
+  (* Measured on Forever (wowsims/forever EV-0174): Heroic Strike Rank 6 adds 100. *)
+  eq_str "Heroic Strike r6 threat" (threat 11565)
+    {|{"damage_percent":100,"distribution":"hit_target","flat":100}|};
   check "Sweeping Strikes rule"
     (Option.is_some
        (Correction.find (Id.Spell.v 12292)
