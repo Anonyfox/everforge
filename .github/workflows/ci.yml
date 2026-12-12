@@ -1,0 +1,36 @@
+# Native build and tests, the Melange bundle and its tests, type declarations, formatting,
+# snapshot integrity. Mirrors `npm test` locally.
+name: CI
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+permissions:
+  contents: read
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  build:
+    name: ocaml ${{ matrix.ocaml }} · node ${{ matrix.node }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        ocaml: ["5.3.x", "5.4.x"]
+        node: ["22", "24"]
+    steps:
+      - uses: actions/checkout@v5
+      - uses: ocaml/setup-ocaml@v3
+        with:
+          ocaml-compiler: ${{ matrix.ocaml }}
+      - uses: actions/setup-node@v5
+        with:
+          node-version: ${{ matrix.node }}
+          cache: npm
+      - run: opam install . --deps-only --with-test -y
+      - run: opam install ocamlformat.0.29.0 -y
+      - run: npm ci
+      - run: opam exec -- dune build @fmt
+      - run: opam exec -- npm test
+      - run: node scripts/stubs.mjs | tail -1

@@ -1,0 +1,470 @@
+# everforge: plan, ladder and status
+
+This file is the single source of truth for what comes next. Work on the lowest unticked rung.
+Tick a box only when the rung's exam passes in `npm test`, and land each rung as one commit
+with its numbers.
+
+## 1. Goal
+
+A standalone, drop-in library for any World of Warcraft: Forever tooling, on a server or in a
+browser. Four properties:
+
+1. **Complete data under Blizzard's IDs.** Classes, races, factions, specs and roles; every
+   player spell with all its ranks and every effect, cost, cooldown, range and duration;
+   talents as the client's trait graph; the curated items, sets and enchants that matter, with
+   derived stats; pets and demons; icons with links to Blizzard's originals and optional local
+   copies. English only.
+2. **The game's rules as pure functions.** Attributes, armor, attack tables, resistances,
+   threat, regeneration, spell and attack power scaling, downranking, item scaling, movement,
+   and the generic spell-modifier mechanism behind most talents.
+3. **Computation fast enough to drive UIs on every keystroke.**
+   - An analytic evaluator: microseconds per cast.
+   - A deterministic event-driven engine: under 1 ms per three-minute fight natively, under 5 ms in Node.
+   - Same results natively and in JS.
+4. **A perfect developer experience.** One import. Flat, discoverable names. Typed IDs.
+   Results that explain themselves (provenance, formulas, missing inputs named). Stubs and
+   errors that say where to look.
+
+**Definition of done for the library:** every tool, calculator and sim on anonyfox.com's WoW
+Forever pages can be rebuilt on everforge with the same numbers, in OCaml or JS. The
+inventory is in §8, rung 10. After that the Rust core is deleted, and the WoW content moves
+to its own site built on everforge (decision O5).
+
+## 2. Status
+
+| Rung | Area | State |
+| --- | --- | --- |
+| 0 | Skeleton, build chains, interfaces | **done** (this commit) |
+| 1 | Gates and tooling | open |
+| 2 | Catalog data | 2.1 partly (classes, races, factions, power types, skill lines are real) |
+| 3 | Rules | stubs, plus the trivially certain helpers |
+| 4 | Mechanics | decoders drafted, audit open |
+| 5 | Tooltips | interfaces only |
+| 6 | Player | interfaces only |
+| 7 | Simulation | 7.1 RNG done (native/JS parity tested); the rest are interfaces |
+| 8 | Assets | package entry points, CLI and self-hosted links done; no icons yet |
+| 9 | JS API | classes, races, icons, RNG |
+| 10 | Parity exam against anonyfox.com | open |
+| 11 | Release | open |
+
+`npm run plan:stubs` counts the stubs left: 43 at rung 0.
+
+## 3. Sources of truth
+
+Listed in order of precedence. Every value in the library is traceable to one of them.
+
+1. **The pinned client build.**
+   - Product `wowf`, version `1.60.1.71346`, enUS. The library is English only (O4). This is exactly the installed client (`/Applications/World of Warcraft/_forever_/.build.info`).
+   - Tables come from wago.tools' DB2 CSV exports for that build. The response's attachment filename proves the build. They are snapshotted in `inputs/` with SHA-256 hashes.
+   - 81 tables, about 4.5 MB gzipped.
+   - Four tables in the list do not exist in this build and are documented in `ingest/tables.txt`.
+2. **The installed client itself.** It is the arbiter when an export is in doubt.
+   - Numeric columns are locale-independent. Text is deDE locally, so English text always comes from the enUS export.
+   - Icons can be read from its CASC.
+   - The anonyfox.com work found some spell tables TACT-encrypted in beta builds. Re-check for this build in rung 8 before relying on CASC for anything but textures.
+3. **In-game observation.** Tooltips, combat logs, character sheet numbers: `Provenance.Measured` with date and note.
+4. **Official Blizzard notes:** `Provenance.Official_notes` with URL and date.
+5. **The Rust core** (`anonyfox.com/data/forever`).
+   - It is the port reference, and its tests and page models are the exam fixtures (rung 10).
+   - Its evidence ledger (README, `ABILITY_AVAILABILITY.json`) is ported into `lib/curated`.
+   - Where it disagrees with the client tables of this newer build, the client wins and the difference is recorded.
+6. **Historical sources** (Classic 1.12, CMaNGOS, TrinityCore enums, WoWDBDefs): `Provenance.Historical_estimate`, never presented as verified.
+
+The library never contacts any of these at runtime.
+
+## 4. Architecture
+
+### 4.1 Data flow
+
+```
+ingest/fetch.mjs ──(manual, network)──▶ inputs/wowf-<ver>/*.csv.gz + manifest.json
+                                              │  (committed, hashed)
+curation/scope/*.tsv   (what ships) ──────────┤
+curation/patches/*.tsv (Blizzard's changes) ──┤
+gen/everforge_gen.exe ──(dune rule, offline)──▶ lib/data/*_data.ml  (immutable literals,
+                                              │   patches applied, Patches ledger)
+lib/curated (hand-written, with provenance) ─┐
+                                              ▼
+           catalog → mechanics → rules → tooltip → player → sim
+                                              │
+                    lib/everforge.ml (facade) ├──▶ native OCaml users
+                    js/src/everforge_js.ml ───┴──▶ Melange → esbuild → dist/everforge.{js,cjs,global.js}
+```
+
+### 4.2 Layers
+
+| Layer | Responsibility | Key types |
+| --- | --- | --- |
+| `basics` | IDs (unboxed, one type per client table), enums (School, Power, Stat), `Provenance`, `Schema` (all record types), `Todo` | `Id.Spell.t`, `Schema.spell` |
+| `data` | Generated tables. Data only. | — |
+| `curated` | Availability ledger, corrections, base stats, Legacy perks, encounter names | `Availability.status`, `Correction.t` |
+| `catalog` | Client records and lookups; abilities as rank families; talents as the trait graph | `Spell.t`, `Ability.t`, `Talent.node`, `Item.t` |
+| `mechanics` | Opcode decoding (`Effect`, `Aura`), the `Spell_mod` table, `Proc` models, base values | `Effect.kind`, `Spell_mod.Table.t` |
+| `rules` | Formulas: `Attributes`, `Armor`, `Combat_table`, `Resistance`, `Threat`, `Regen`, `Spell_scaling`, `Item_scaling`, `Movement` | numbers in, numbers out |
+| `tooltip` | `Template.parse` (once per spell) and `Render.{formula, values, segments}` | `Template.t` |
+| `player` | `Talents` (legal builds, codes), `Loadout`, `Character`, `Sheet` (all derived stats plus the modifier table), `Reference` presets | `Sheet.t` |
+| `sim` | `Evaluate` (analytic), `Engine` (event-driven on `Heap`), `Policy`, `State`, `Scenario`, `Report`, `Monte_carlo`, `Pursuit`, `Rng` | `Outcome.t`, `Report.t` |
+
+### 4.3 Decisions taken (rung 0)
+
+- **D1: one bundle per format, no chunks, no subpaths.**
+  - Outputs: ESM, CJS and an IIFE that exposes the global `Everforge`.
+  - Data and code ship together: "a straight-up library which does it all".
+  - Icons are the only separate import (`everforge-assets`).
+- **D2: unboxed single-constructor IDs** (`type t = Spell of int [@@unboxed]`). They are type-safe, cost nothing natively, and are plain numbers in JS.
+- **D3: raw truth and interpretation are separate.**
+  - `Schema` records keep opcodes and masks exactly as the build stores them.
+  - `mechanics` decodes them.
+  - `curated` holds corrections with provenance. Nothing edits client values.
+- **D4: data-driven spell modifiers instead of per-ability fact structs.**
+  - The Rust core grew more than 300 hand-written `*Facts` / `*Talents` structs.
+  - The client already encodes most talent effects as `ADD_FLAT_MODIFIER` / `ADD_PCT_MODIFIER` auras on a SpellClassMask family. One `Spell_mod.Table`, built once per `Sheet`, applies them all.
+  - Spell-specific behaviour the tables cannot express (server scripts, dummy effects) is a curated `Correction.Rule` with provenance, implemented once in `mechanics` or `sim`.
+- **D5: the analytic and simulated paths share one evaluation.** `Engine` calls the same per-cast evaluation as `Evaluate` and adds randomness and time. A calculator and a sim cannot disagree on a mean.
+- **D6: determinism and parity.**
+  - The RNG is xoshiro128** masked to 32 bits.
+  - Every public numeric function gets a native/JS parity test.
+  - The engine breaks ties by insertion order.
+- **D7: a lean runtime.**
+  - No `Printf`, `Format`, `Str` or polymorphic compare in `lib/` (warning 102 is an error).
+  - The JS bindings convert to frozen camelCase objects with string enums, cached per ID.
+- **D8: typed stubs.** Interfaces are final before implementations, and every stub names its rung.
+
+### 4.4 Decisions taken with the owner (2026-12-12)
+
+- **D9: data encoding.** Reserved for rung 2.0's measurement.
+- **D10: curated scope.** Player spells are complete automatically: the generator closes over
+  every class, race, pet, talent and profession root. Items, sets, enchants, recipes and
+  extra spells ship only when listed in `curation/scope/*.tsv`, one line each, and each line
+  pulls in everything it needs (spells, set, icons). Adding content is one line and a rebuild;
+  nothing else changes. Formats: `curation/README.md`.
+- **D11: Blizzard's changes as patch files.** A patch note becomes one file in
+  `curation/patches/`, with its source in the header and one override per line. The generator
+  applies the overrides to the generated records (no runtime cost) and writes a `Patches`
+  ledger with the client's original value and the provenance of each override. So the client
+  snapshot stays untouched, every consumer sees the live value, and `Spell.provenance`
+  can say "patched by Blizzard's notes of 2026-09-24". When a client build carries a patched
+  value itself, `npm run patches:check` says the line can go. Mechanics that are code, not a
+  value, stay in `lib/curated` as `Correction.Rule`.
+- **D12: icons as a separate, optional package, three ways to use it.**
+  - `everforge` itself links to Blizzard's render service, or Wowhead's mirror.
+  - `everforge-assets` (npm and opam) carries the WebP files of every referenced icon, and
+    nothing else.
+  - Apps choose: jsDelivr for the exact package version (`cdnBase`), bundler-emitted files
+    (`iconFile`), or their own static folder (`iconsDir`, `npx everforge-assets copy`). In all
+    three, `Icon.url ~cdn:(Self_hosted base)` / `iconUrl(icon, { base })` builds the link.
+  - OCaml: dune's `share` install section, and `Everforge_assets.dir ()` via dune-site.
+- **D13: published as a fan project.** `everforge` and `everforge-assets` go to npm and opam.
+  `NOTICE.md` credits Blizzard, disclaims affiliation and links to the game; the code is MIT.
+  Both npm names were free on 2026-12-12.
+- **D14: English only.** No locale tables, no locale parameter.
+
+### 4.5 Measured facts from rung 0
+
+- **Snapshot.** 81 tables. The whole client has 32,545 spells. The player-reachable closure is 7,667 spells: SkillLineAbility roots in class, weapon, armor, racial, language and profession lines, plus trait definitions, plus their triggered spells. Including item and set spells it is 13,448.
+- **Items.** 19,403 `ItemSparse` rows. This client stores **stat allocations, not stat values** (`StatPercentEditor_N` with `StatModifier_bonusStat_N`; for example Lionheart Helm 12640 has 4000/6222/4444 for codes 4/32/31). Armor and weapon damage are also derived. `Rules.Item_scaling` has to reproduce the in-game numbers from `RandPropPoints`, `ItemArmor*` and `ItemDamage*`.
+- **Duplicate item rows.** Thunderfury exists twice: 19019 at item level 80 and 289294 at 45. `ItemSparse` carries re-scaled duplicates; the scope line names the live row (rung 2.7).
+- **Combo points.** `ChrClassesXPowerTypes` gives Warriors combo points; the Rust core models Overpower spending 1 to 5. Mages and Druids also carry power 4 rows. The rows stay in the data; what each means is decided in rung 7.7.
+- **Playable races.** `ChrRaces` has 58 rows. The playable ten (eight originals plus the Skyborne races 95 and 96) are a curated root in `gen/roots.ml`, because no client flag cleanly isolates them.
+- **Icon names.** `ManifestInterfaceData` maps a FileDataID to a texture name. Blizzard's render service (`render.worldofwarcraft.com/classic-us/icons/{18,36,56}/<name>.jpg`) and Wowhead's mirror (`wow.zamimg.com/images/wow/icons/{small,medium,large}/<name>.jpg`) both serve them.
+- **Bundle today.** 11.5 kB raw, 3.9 kB gzipped (with the RNG bindings). A cold import takes 0.4 ms. `Class.find` takes 28 ns natively and 97 ns in Node.
+
+## 5. Owner decisions
+
+All five open questions were answered on 2026-12-12; the designs are D10 to D14 in §4.4.
+
+- **O1: publish.** Yes: npm and opam, data included. It is a fan project that credits Blizzard
+  and links to Blizzard for the art; the formulas are maths, not secrets. (D13)
+- **O2: icons.** Ship the files, but as their own package, independent of the main import,
+  plugged in the way each platform expects. (D12)
+- **O3: scope.** Items, recipes and the like ship in the core bundle, but only the curated ones,
+  never all 19k rows. Adding content and applying Blizzard's patch notes must be quick. (D10,
+  D11)
+- **O4: English only.** (D14)
+- **O5: anonyfox.com.** When everforge is done, the Rust core and the WoW pages are deleted from
+  anonyfox.com. The WoW content becomes its own project on everforge, possibly a subdomain;
+  decided later. Consequence: the rung 10 fixtures and all evidence must live in this
+  repository before that deletion, since the Rust core will no longer exist to check against.
+
+## 6. Performance budgets
+
+`budgets.json` holds the limits; `npm run bench` prints native and JS numbers for the same
+workloads.
+
+| Workload | Native | Node |
+| --- | --- | --- |
+| Cold import of the bundle | — | ≤ 60 ms with full data |
+| `Spell.find` | ≤ 200 ns | ≤ 1 µs |
+| `Sheet.of_character` (full gear, talents, buffs) | ≤ 50 µs | ≤ 250 µs |
+| `Evaluate.cast` | ≤ 5 µs | ≤ 25 µs |
+| `Engine.run`, 180 s single-target fight | ≤ 1 ms | ≤ 5 ms |
+| `Monte_carlo.run`, 1,000 fights | ≤ 1 s | ≤ 5 s |
+| Bundle, gzipped | — | ≤ 1.5 MB, to be revised by rung 2.0 |
+
+How the budgets are met:
+
+- **Packed data** (rung 2.0).
+- **Spell modifiers indexed** by op and mask bit (rung 4.4).
+- **Templates parsed once** per spell.
+- **No allocation in the engine's hot loop.** The event heap is preallocated, auras sit in arrays per target, and the per-cast `Outcome` is computed once per sheet and spell, then reused.
+
+## 7. Testing strategy
+
+- **Unit tests** per module, natively (`test/`) and in JS (`js/test/`).
+- **Parity.** Every numeric public function has a fixture generated natively and checked in Node. RNG parity is in place (`test/fixtures/rng.json`).
+- **The exam** (rung 10). Fixtures exported from the Rust core:
+  - rank tables;
+  - the 1,795 rank descriptions and 947 aura descriptions as rendered tooltips;
+  - every `_model.rs` output at its presets.
+- **In-game samples.** Character-sheet numbers, tooltips at known stats, and combat-log captures, each recorded as `Measured`.
+- **Snapshot integrity.** `npm run ingest:check`, plus a generator determinism check: build twice, compare bytes.
+- **Opcode audit.** `npm run audit:opcodes` lists every effect or aura opcode used by the shipped closure that still decodes to `Other n` (rung 4.1).
+
+## 8. The ladder
+
+### Rung 0: skeleton (done)
+
+- The repository follows chatoyant and the celestine rewrite: dune with Melange, esbuild, ocamlformat 0.29, and CI on OCaml 5.3/5.4 × Node 22/24.
+- The snapshot pipeline is pinned and hashed. The generator turns real data into classes, races, factions, power types and skill lines.
+- Every layer's interfaces are typed. Stubs name their rungs. The facade is in place.
+- The single-bundle JS build is ESM, CJS and IIFE with `.d.ts`. JS tests cover the catalog, ESM/CJS equality and RNG parity. Native tests and benchmarks run on both sides.
+
+### Rung 1: gates and tooling
+
+1. Add `npm run size`, which fails when `dist` exceeds `budgets.json`.
+2. Add `npm run test:api`: diff the `.d.ts` against an `api-surface.json` snapshot, as chatoyant does.
+3. Add a generator determinism check: build twice and compare `lib/data` byte for byte.
+4. Add `npm run audit:opcodes`. It stays empty until rung 2.3.
+5. Add a stubs count to CI output, kept in step with the table in §2.
+6. Add a lib lint: forbid `Printf`, `Format`, `Str`, `Obj.magic`, polymorphic compare and top-level `ref` in `lib/`, with a reason for any exception.
+7. Add a `bench:check` gate against `budgets.json`, on the same machine class only.
+
+**Exam:** all gates run in `npm test` and CI.
+
+### Rung 2: catalog data
+
+- **2.0 Data encoding.** Decide by measurement, comparing two encodings at full data:
+  1. plain OCaml record literals, as now;
+  2. packed column strings decoded on demand into records, with a per-ID cache in the JS bindings only.
+
+  Measure the bundle size gzipped, the cold import in Node and a browser, `Spell.find` speed, and native compile time, at the spell closure plus the scope the Rust core has. Choose, and record the numbers in §4.4 as D9.
+- **2.1 Identity, complete.**
+  - `Race.classes` from `CharBaseInfo`, or curated evidence if the table is absent.
+  - Specs and roles: port `roles.rs` and `specs.rs` (Tank, Healer and Damage; damage style melee or ranged; Feral's secondary Tank role).
+  - Role icons from `UI-LFG-ICON-ROLES` (FileDataID 337499) as atlas regions; that needs an `Icon` variant for regions.
+  - Exam: the lists equal the Rust core's.
+- **2.2 Skill lines and SkillLineAbility.**
+  - Generate `Schema.skill_line_ability` rows, with acquire methods decoded and masks normalized.
+  - `Skill_line.abilities`.
+- **2.3 Spells.**
+  - Generate `Schema.spell` for the closure: roots from 2.2, trait definitions, item and set spells, enchant spells, curated encounter spells, then the transitive closure over `EffectTriggerSpell`, `SpellLearnSpell` and description references (`$123d`).
+  - Join `SpellName`, `Spell`, `SpellMisc`, `SpellEffect` (difficulty 0), `SpellLevels`, `SpellDuration`, `SpellRange`, `SpellCastTimes`, `SpellPower`, `SpellCooldowns`, `SpellCategories`, `SpellClassOptions`, `SpellAuraOptions` with `SpellProcsPerMinute`, `SpellShapeshift`, `SpellEquippedItems`, `SpellTargetRestrictions`, `SpellInterrupts`, `SpellRadius`, `SpellReagents`, `SpellDescriptionVariables`, `SpellLabel` and `SpellCastingRequirements`.
+  - Implement `Spell.find`, `iter`, `count` and `search`.
+  - Exam:
+    - every spell the Rust core references exists with equal ranks, costs, cooldowns and effect base points; differences against this newer build are listed and explained;
+    - the closure count is printed;
+    - the generator is deterministic.
+- **2.4 Abilities.**
+  - Rank families from `SupercedesSpell` chains, grouped per owner: class tab, class utility, race, race-class, pet family, demon, talent grant, item.
+  - Slugs equal to the Rust core's (an alias table where Forever renamed).
+  - `learned_at` uses trainer levels from `SpellLevels.BaseLevel` plus talent gates, exactly like Rust's `Ability::rank_unlock_level`.
+  - Exam: all 577 Rust entities map one to one: 461 class, 12 class utility, 12 race-class, 45 racial, 31 hunter pet, 16 pet. Their ranks and learn levels are equal; the two quarantined families and the removed Hammer of the Righteous are handled as tombstones.
+- **2.5 Talents.**
+  - Generate the trait graph: `TraitTree`, `TraitNode`, `TraitNodeEntry`, `TraitDefinition`, `TraitEdge`, `TraitCond`, `TraitNodeGroup*` and `SkillLineXTraitTree`, joined with the legacy `Talent` and `TalentTab` rows for tab, row and column.
+  - Implement `Talent.*` and `points_at_level`, including the Legacy "Talented" perk and the class point cap (Rust `legacy.rs`: `class_talent_points`, `CLASS_TALENT_POINT_CAP`, `FIRST_CLASS_TALENT_LEVEL`).
+  - Exam:
+    - all 27 talent tabs and every node match Rust (IDs, positions, prerequisites such as Death Wish → Flurry and Improved Bloodrage rank 2 → Last Stand);
+    - the three `TraitEdge.Type=2` thresholds are reproduced.
+- **2.6 Curated port and patch files.**
+  - Turn `ABILITY_AVAILABILITY.json` into `curation/availability.tsv`, generated into `Availability.ledger`: 134 verified, 2 quarantined, 1 removed.
+  - Implement D11 in the generator: parse `curation/patches/*.tsv`, validate targets and fields, apply overrides, emit the `Patches` ledger, and add `npm run patches:check` (stale `was` values and overrides the client now carries).
+  - Port the corrections from the Rust README as patch files where they are values (Bloodthrill, Improved Slam, Deep Wounds, Improved Hamstring, the totem pulse coefficients, every `HistoricalEstimate` / `OfficialPatchNotes` series), and as `Correction.Rule` where they are mechanics (Sweeping Strikes).
+  - Port the Legacy perks (`legacy.rs`), poisons (`poisons/`), encounter spells and debuffs (`encounter_spells.rs`, `encounter_debuffs/`), and the helper-spell roles (`ClientHelperRole`).
+  - Exam: every Rust provenance tag has a counterpart, and `Provenance.is_verified` agrees with Rust's classification.
+- **2.7 Items, sets and enchants, by scope (D10).**
+  - Implement the scope reader: `curation/scope/*.tsv` → roots, validated with file and line in every error.
+  - Seed the scope from Rust's `items/` (weapons, armor, relics, consumables, reagents, skill books, travel items, sets), poisons and encounter spells, with Rust's slugs.
+  - Generate items with their effects (`ItemXItemEffect`), sets (`ItemSet`, `ItemSetSpell`), enchants (`SpellItemEnchantment`), and recipes for the professions marked in `professions.tsv`.
+  - Resolve duplicate scaled rows (see §4.5) in the scope lines, with evidence.
+  - Add `npm run scope -- add item <id> --group <g>`: looks the row up, proposes a slug, warns about duplicate rows, appends the line.
+  - Exam: Rust's item catalog maps one to one, and nothing outside the scope is generated.
+- **2.8 Pets and demons.**
+  - `Creature_family` with skill lines, Hunter pet ability ranks and diets (Rust `HunterPetFamily`, `HUNTER_PET_SKILL_ROWS`, `PetFoodType`), and warlock demons (`WarlockPet`).
+  - Exam: Rust's 31 pet abilities, `BAT_SONIC_BLAST` and the demons are equal.
+
+### Rung 3: rules
+
+Every rule is ported from the Rust core with its provenance, checked against the client where
+a client value exists, and tested at the boundaries: level 1, 10, 59, 60, caps and zero.
+
+1. **Base stats** (`curated/base_stats.ml`): base health, mana and the five attributes per class, race and level. Port `base_mana.rs` and `attributes.rs`, and check level-60 values against in-game character sheets.
+2. **Attribute rates** (`Rules.Attributes`, `ClassStatRates`): health per Stamina, mana per Intellect, AP per Strength and Agility (the client's `ChrClasses` columns are already in the catalog), crit per Agility and Intellect by level, dodge, and armor per Agility.
+3. **Armor** (`armor_constant`, `physical_damage_reduction_with_constant`, the 75% cap).
+4. **Attack tables:**
+   - melee and ranged, white and yellow, with dual-wield miss, glancing, parry from behind, and block;
+   - weapon skill and defense;
+   - spell hit by level difference.
+5. **Resistance:** `MagicResistance`, the average and the partial bins.
+6. **Threat:** `threat.rs`, `AggroRange`, stance and form multipliers, and healing and resource threat.
+7. **Regeneration:** `SpiritRegen`, `ManaSpiritRule`, the five-second rule, MP5, Energy ticks and Rage decay.
+8. **Spell scaling:** `spell_rank_scaling.rs` (`RankScaling`, the low-level penalty), and spell and attack power coefficients from `SpellEffect` with documented fallbacks.
+9. **Item scaling:** stats from allocations, armor and weapon damage. Exam: 200 sampled items across slots and qualities match their in-game tooltips exactly, and every item the Rust core hand-entered matches.
+10. **Movement and travel:** `movement.rs` and `travel.rs`, base speeds, mounts, and snare and speed stacking.
+
+Also `combat_estimates.rs` (`reference_attributes`, `reference_attack_dps`, `physical_damage_gain`). These are assumptions and move to `Player.Reference` (6.5).
+
+### Rung 4: mechanics
+
+1. **Opcode audit.** Every effect and aura opcode used by the closure is named or explicitly justified as `Other`. Verify each enum value against a known spell of this build, because modern clients renumbered several auras. Confirm the `Spell_mod.op` enum the same way (Improved Healing Wave, Tidal Focus, Booming Voice).
+2. **Effect values.** `base_amount`, with per-level growth, combo points, variance and rounding as the client shows. Exam: the rank tooltips of every class-spell rank show the same ranges.
+3. **Procs.** `ProcTypeMask` decoding, PPM against flat chance, charges, internal cooldowns. Exam: Rust's `Proc` records (Windfury, Seal of Command, Omen of Clarity, Bloodthrill, Sweeping Strikes) are reproduced from data plus curated rules.
+4. **The spell-mod index.** `Spell_mod.Table` indexed by op and mask bit, O(1) per (spell, op). Exam:
+   - every Rust `TalentSpellLink` and `TalentModifierStat` effect is reproduced by data-driven modifiers;
+   - the about 14 page-local "sum the talent modifiers" helpers have one replacement.
+
+### Rung 5: tooltips
+
+1. **`Template.parse`.** Parses 100% of the closure's descriptions and aura descriptions without errors, and never raises.
+2. **`Render.formula`, `values` and `segments`.** Per-spell resolvers, like Execute's extra-Rage coefficient, become curated rules.
+   - Exam: the strings equal the Rust renderer's for all 1,795 rank descriptions and 947 aura descriptions, in both formula mode and values mode at the Rust test parameters.
+   - Where this newer build changed a template, the difference is listed.
+
+### Rung 6: player
+
+1. **Talents.** Legal builds (row gates, prerequisites, budget by level including Legacy perks), compact build codes that are URL-safe, and errors that say why.
+2. **Loadout.** Slots, two-hand and off-hand rules, class and race restrictions, enchants and temporary imbues.
+3. **`Character.known_spells`.**
+4. **`Sheet.of_character`.** Folds base stats, gear (via Item_scaling), set bonuses, enchants, buffs (aura effects), talents (stat and modifier auras), forms and Legacy perks, in the client's order. Exam: five real characters' in-game sheets per class at level 60, and three levelling characters, match exactly.
+5. **`Reference` presets.** One per class, role and level band (10/20/30/40/50/60), replacing the per-page preset tables of the site (about 24 models). Every preset is an `Assumption`.
+
+### Rung 7: simulation
+
+1. **Rng** (done).
+2. **`Evaluate.cast`.** Base amount → coefficient → low-level penalty → modifiers → mitigation or resistance → hit and crit → periodic schedule. Also `best_rank`, `stat_weights` and `time_to_oom`.
+3. **`State`,** the engine's view.
+4. **`Policy`:** priorities and conditions; JS callbacks through the bindings.
+5. **`Engine`:**
+   - casts, global cooldowns, channels, swing timers (next-melee abilities, Heroic Strike/Maul queueing), auras and ticks, procs, resources and regeneration, cooldown categories;
+   - incoming damage for healers and tanks, overhealing, threat;
+   - logging behind the `log` option.
+6. **`Pursuit`:** kiting and escape geometry (Earthbind kiting, Frost Shock escapes, travel routes).
+7. **Class resource models.** These were `EnergyPoolRules`, `RagePoolRules`, `ComboPointPoolRules`, Furor, Omen, totems and the totem-slot planner (`optimize_resto_totems`), seals and judgements, forms and shapeshift costs, pets with their happiness and abilities, Warlock Life Tap and demons, Shaman imbues (`ImbueEstimate`). Each is implemented on top of the engine with data first and curated rules second.
+8. **`Monte_carlo`** and stat weights by simulation.
+
+Exam: every sim-like model of the site (kiting, proc odds, refill policies) gives equal results with fixed seeds, and the engine's means equal `Evaluate`'s over 10,000 runs within 0.5%.
+
+### Rung 8: assets
+
+Done already: the npm package's entry points (`iconFile`, `cdnBase`, `everforge-assets/node`
+with `iconsDir`, `iconPath`, `copyIcons`), the `npx everforge-assets copy <dir>` CLI, and
+`Icon.Self_hosted` / `iconUrl(icon, { base })` in the library (D12).
+
+`npm run assets`:
+
+1. Collect every icon in the shipped data: spells, items, classes, talents, skill lines and role atlases. Since scope decides the data (D10), the package grows only with it.
+2. Reuse first: anonyfox.com already has 1,257 icons as 64 px WebP from the client (`web/assets/static/wow-forever/**`), and every Rust `Icon` record pairs its asset path with its FileDataID (`data/forever/src/icon.rs`). Map FileDataID → file and copy, renamed to texture names. For the rest, extract from the installed client's CASC (BLP → lossless WebP at the native 64 px), and fall back to Blizzard's render service at 56 px.
+3. Write `assets/icons/<name>.webp` and `assets/manifest.json`, with FileDataID, name, size, SHA-256 and source.
+4. Add the opam package `everforge-assets`: the same files in dune's `share` section and an `Everforge_assets.dir : unit -> string` built on dune-site.
+
+Exam: every `Icon.asset_path` in the data resolves to a file and every file is referenced; the package works from Node, from a Vite build, from jsDelivr (checked after the first publish) and from OCaml.
+
+### Rung 9: the JS API
+
+- **Everything the OCaml facade offers,** as camelCase functions over frozen plain objects with string enums:
+  - `spell(id)`, `ability(slug)`, `abilities({class, race})`;
+  - `talents(class)`, `talentBuild(...)`, `item(id)`, `items({slot, quality})`;
+  - `character({...})`, `sheet(character)`, `evaluate(sheet, spellId, target)`;
+  - `simulate(scenario, policy, {seed})`, `tooltip(spellId, ctx)`.
+- **Policy callbacks in JS** receive a read-only state object.
+- **Errors** are typed classes: `NotImplementedError`, `InvalidBuildError` and others, each with the OCaml message.
+- **Exam:** `.d.ts` coverage of 100% of `entry.mjs`; the api-surface snapshot; doc comments with an example for every export; a JAVASCRIPT.md and an OCAML.md guide, as chatoyant has.
+
+### Rung 10: parity exam against anonyfox.com
+
+Export fixtures from the Rust core with a small export binary added there. It does not touch
+pages. The fixtures are committed here (`test/fixtures/rust/`), with the Rust commit they came
+from, because the Rust core will be deleted afterwards (O5) and this exam must keep running
+without it. Inputs are each model's presets; outputs are numbers and rendered tooltips. Then
+rebuild each category of the site's tools as an everforge example (`examples/`, in OCaml and
+JS), with equal numbers. These examples are the starting point for the dedicated WoW site.
+
+| Category | What to rebuild | Site models |
+| --- | --- | --- |
+| A | Healing per mana, time to OOM, rank and downrank choice | healing_wave, lesser_healing_wave, chain_heal, riptide, healing_touch, regrowth, rejuvenation, wild_growth, tranquility, holy_light, flash_light, holy_shock, divine_favor, healing_stream, nature_swiftness, light, seal_light, hot_reference |
+| B | Mana economy over a fight | mana_spring, mana_tide, water_shield, lightning_shield, wisdom, seal_wisdom, innervate, judgement, cleansing, fire_resistance_totem |
+| C | Spell damage, DoTs, rank and shared-cooldown choice | lightning_bolt, chain_lightning, lava_burst, the shocks, wrath, starfire, moonfire, insect_swarm, hurricane, exorcism, holy_wrath, hammer_wrath, holy_shock, light_vigil, consecration, stormstrike, fire_nova, magma and searing totems |
+| D | Melee and weapon damage, armor, imbues and procs | claw, shred, rake, rip, ferocious_bite, ravage, maul, swipe, lacerate, primal_bite, holy_strike, the seals, the imbues, windfury_totem, flametongue_totem, the aspects, faerie_fire, imbues |
+| E | Energy, Rage and combo points | cat_form, bear_form, berserk, bash, pounce, shifting_power, cower, prowl |
+| F | Threat | fury, salvation, cower, stoneclaw, holy_shield, rockbiter, swift_judgement |
+| G | Mitigation, resistances, absorbs, reflected damage | the forms, auras, resistance totems, stoneskin, windwall, retribution_aura, thorns, bulwark, sacrifice, divine_protection, divine_shield, protection |
+| H | Stat buffs | kings, might, mark, gift, strength, grace, wisdom |
+| I | Movement, kiting, travel | aquatic_form, cheetah, pack, dash, travel_form, frost_shock, earthbind and earthbind_kiting, freedom |
+| J | Cooldown and global-cooldown windows | divine_protection, divine_shield, hammer, repentance, the swiftness spells, swiftmend, hibernate, roots, soothe_animal, natures_grasp, the cure detours |
+| K | Totem slot planning | call_elements, projection, totemic_recall, the totem pages, totems |
+| L | Cures and dispels | abolish_poison, cleanse, purify, cure_poison, remove_curse, cleansing, cures |
+| M | Resurrection budgets | ancestral_spirit, redemption, rebirth, revive, reincarnation |
+| N | Talent-point legality | about 24 models |
+
+Exam: every fixture is equal. A difference is resolved either by fixing everforge or by
+documenting a client change since the Rust core's build (70291 → 71346), with evidence.
+
+Hand-over check before the Rust core is deleted: every evidence file of `data/forever`
+(README notes, `ABILITY_AVAILABILITY.json`, `ABILITY_COVERAGE.md` policy, test comments with
+sources) has a counterpart in `curation/` or `lib/curated`, listed in `docs/handover.md`.
+
+### Rung 11: release
+
+1. Versioning: `<semver>+wowf.<build>`, for example `0.1.0+wowf.71346`. A new client build is at least a minor bump.
+2. Port chatoyant's release Makefile: npm, opam and the git tag in lockstep, with a dry run.
+3. Generated odoc API documentation.
+4. Publish `everforge` and `everforge-assets` on npm and opam with `NOTICE.md` in both (D13). The assets package version follows the library's.
+
+### Rung 12: maintenance
+
+**When Blizzard ships a new client build:**
+
+1. Bump `ingest/build.json` and run `npm run ingest`.
+2. Generate `npm run diff-build`: added, removed and changed spells, effects, items and talents.
+3. Review the diff against `curated/`. Corrections that the client now carries are retired; new availability questions go to the ledger.
+4. Run `npm test` and the rung 10 exam.
+5. Commit one build bump with the diff report.
+
+**Applying a Blizzard patch note** (D11):
+
+1. Add `curation/patches/<date>-<slug>.tsv` with the note's URL and one line per changed value.
+2. `npm test`. The generator rejects unknown targets or fields; the ledger shows the change.
+3. Commit with the note's link. Release as a patch version.
+
+**Adding items, sets, recipes or extra spells** (D10): `npm run scope -- add item <id>`, or
+one line in `curation/scope/`, then `npm test` and `npm run assets`.
+
+**Adding an ability-specific rule:**
+
+1. Check whether data already covers it (spell mods, procs).
+2. If not, add a curated `Correction.Rule` with provenance and implement it once in `mechanics` or `sim`, never in an app.
+
+**Adding a tool:** it lives in the app, not here. If it needed a formula the library did not
+have, add that formula to `rules` with tests first.
+
+## 9. Port map: Rust core → everforge
+
+| Rust (`data/forever/src`) | everforge |
+| --- | --- |
+| `ids.rs` | `basics/id.ml` |
+| `classes.rs`, `races.rs`, `factions.rs` | generated `data/*` plus `catalog/{class,race,faction}` |
+| `specs.rs`, `roles.rs`, `background.rs` | rung 2.1 (`catalog/spec`, `catalog/role`); talent backgrounds as assets |
+| `icon.rs` | `catalog/icon` (FileDataID plus name plus URLs). Atlas regions in 2.1. |
+| `abilities/**` (more than 300 `*Facts` structs) | data (`Spell`, `Ability`), plus `Spell_mod` and `Proc`, plus curated rules (D4) |
+| `abilities/effect.rs`, `proc.rs`, `resource.rs`, `damage.rs` | `mechanics/{effect,aura,proc}`, `Schema.cost` |
+| `talents/**` | generated trait graph plus `catalog/talent`, `player/talents` |
+| `tooltip_render*.rs` | `tooltip/{template,render}` |
+| `attributes.rs`, `base_mana.rs`, `client_levels.rs` | `rules/attributes`, `curated/base_stats` |
+| `magic_resistance.rs`, `threat.rs`, `movement.rs`, `travel.rs` | `rules/*` |
+| `spell_rank_scaling.rs` | `rules/spell_scaling` |
+| `combat_estimates.rs` | `player/reference` |
+| `items/**` | generated items plus `catalog/item`, `rules/item_scaling` |
+| `poisons/**` | data (spells and enchants) plus curated names |
+| `encounter_spells.rs`, `encounter_debuffs/**` | `curated/encounters` |
+| `legacy.rs` | `curated/legacy` |
+| `shaman_*.rs`, `paladin_cleansing.rs`, `priest_shield.rs` | data plus rung 7.7 class models |
+| `october_patch_tests.rs` | rung 2.6 corrections plus rung 10 fixtures |

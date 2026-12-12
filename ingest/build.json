@@ -1,0 +1,6 @@
+{
+  "product": "wowf",
+  "version": "1.60.1.71346",
+  "locale": "enUS",
+  "source": "https://wago.tools/db2/{table}/csv?build={version}&locale={locale}"
+}

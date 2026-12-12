@@ -1,0 +1,11 @@
+; Melange output of the library plus the JavaScript-facing bindings in js/src. js/build.mjs
+; bundles everforge_js.js into one self-contained file per format (no chunks, no subpaths).
+
+(include_subdirs unqualified)
+
+(melange.emit
+ (target generated)
+ (libraries everforge)
+ (preprocess
+  (pps melange.ppx))
+ (module_systems esm))

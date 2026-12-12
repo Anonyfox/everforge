@@ -1,0 +1,14 @@
+; The library. Subdirectories are qualified namespaces (lib/rules/armor.ml is Rules.Armor);
+; lib/everforge.ml is the public facade and flattens the names users need.
+; Layering, bottom to top (a module may only use layers below it):
+;   basics -> data (generated) -> catalog -> mechanics -> rules -> tooltip -> player -> sim
+;   curated sits beside catalog and only adds evidence to it.
+
+(include_subdirs qualified)
+
+(library
+ (name everforge)
+ (public_name everforge)
+ (modes :standard melange)
+ (flags
+  (:standard -w +a-4-40-41-42-44-45-70)))

@@ -1,0 +1,20 @@
+{
+  "name": "everforge-assets",
+  "version": "0.0.0",
+  "description": "Every icon the everforge library references, as WebP named by client texture (icons/<name>.webp). Optional companion to everforge. Fan project; the art is Blizzard Entertainment's.",
+  "license": "SEE LICENSE IN NOTICE.md",
+  "type": "module",
+  "exports": {
+    ".": { "types": "./index.d.ts", "default": "./index.js" },
+    "./node": { "types": "./node.d.ts", "default": "./node.js" },
+    "./icons/*": "./icons/*",
+    "./manifest.json": "./manifest.json",
+    "./package.json": "./package.json"
+  },
+  "bin": { "everforge-assets": "./bin/everforge-assets.js" },
+  "sideEffects": false,
+  "engines": { "node": ">=20.10" },
+  "files": ["index.js", "index.d.ts", "node.js", "node.d.ts", "bin", "manifest.json", "icons", "README.md", "NOTICE.md"],
+  "repository": { "type": "git", "url": "git+https://github.com/Anonyfox/everforge.git", "directory": "assets" },
+  "keywords": ["wow", "warcraft", "forever", "icons", "everforge"]
+}

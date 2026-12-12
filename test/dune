@@ -1,0 +1,11 @@
+; Native tests. One executable per layer keeps failures readable; no test framework needed.
+
+(tests
+ (names catalog_test sim_test)
+ (modules check catalog_test sim_test)
+ (libraries everforge))
+
+(executable
+ (name rng_fixture)
+ (modules rng_fixture)
+ (libraries everforge))

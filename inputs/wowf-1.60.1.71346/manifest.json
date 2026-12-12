@@ -1,0 +1,493 @@
+{
+  "product": "wowf",
+  "version": "1.60.1.71346",
+  "locale": "enUS",
+  "tables": {
+    "ArmorLocation": {
+      "rows": 23,
+      "bytes": 885,
+      "sha256": "e13b149874fe9f8075411009f9c4e0d4140dd3298a647700feb155e6ad71f2fa",
+      "fetched": "2026-12-12"
+    },
+    "ChrClasses": {
+      "rows": 9,
+      "bytes": 5164,
+      "sha256": "e08c2f00e1652ff6857734915d649a80d8a2a86419986f59dbe82ba3a6975597",
+      "fetched": "2026-12-12"
+    },
+    "ChrClassesXPowerTypes": {
+      "rows": 15,
+      "bytes": 128,
+      "sha256": "50a38c1e161eb315be8607ae851479f453ed5baa4c841c9c1497fde58c022c72",
+      "fetched": "2026-12-12"
+    },
+    "ChrRaces": {
+      "rows": 58,
+      "bytes": 18653,
+      "sha256": "8d61c45ec7d23535c3916642ae4b3a8341e38ac0cdca817144536b954488bd23",
+      "fetched": "2026-12-12"
+    },
+    "ChrSpecialization": {
+      "rows": 10,
+      "bytes": 641,
+      "sha256": "33ca41a9571ee42963534642f3480ccc5855b92175526e3dfbbb47d84004889b",
+      "fetched": "2026-12-12"
+    },
+    "CreatureFamily": {
+      "rows": 27,
+      "bytes": 1666,
+      "sha256": "7ba620ec805373038287cce591422996d963b85868c2e1f41a4b89d4e0713a6c",
+      "fetched": "2026-12-12"
+    },
+    "CreatureType": {
+      "rows": 13,
+      "bytes": 198,
+      "sha256": "d3d82cdc21fd8e59578e6b42c00061404866b84d11d0d8a6b7e09236bc69e854",
+      "fetched": "2026-12-12"
+    },
+    "Curve": {
+      "rows": 20340,
+      "bytes": 221737,
+      "sha256": "408eb1507f80b9ba818a75131951947e4fc77172809de2412cc9915a782ed169",
+      "fetched": "2026-12-12"
+    },
+    "CurvePoint": {
+      "rows": 43213,
+      "bytes": 1064815,
+      "sha256": "b1783e0b60daf39577d230dc8e4c4d1a31cf2dd658c2c9806f065b946e443c9f",
+      "fetched": "2026-12-12"
+    },
+    "DurabilityQuality": {
+      "rows": 18,
+      "bytes": 154,
+      "sha256": "c68cb370c03b3aeeff7e33e0ad167c546c1381088a921f6ee47161108b062c2c",
+      "fetched": "2026-12-12"
+    },
+    "FactionGroup": {
+      "rows": 4,
+      "bytes": 181,
+      "sha256": "a1e2887c5ca36138be6b6439701a8a9229c97e8c67bebc23711b04ef87ce9dbc",
+      "fetched": "2026-12-12"
+    },
+    "Item": {
+      "rows": 32011,
+      "bytes": 1443864,
+      "sha256": "6b1531b7bae6c08d7bc124c05d6b9fb7ddd7a9d90a3e3019e17ac2741af40bcd",
+      "fetched": "2026-12-12"
+    },
+    "ItemArmorQuality": {
+      "rows": 100,
+      "bytes": 8986,
+      "sha256": "1411c5bd3f36fc9faa8e27b6eb5dd29b839ad85880a19ba83e2cee7f5bdd7354",
+      "fetched": "2026-12-12"
+    },
+    "ItemArmorShield": {
+      "rows": 100,
+      "bytes": 3850,
+      "sha256": "741b0d7741dc4c91be5b45d3ced30a8198c3178ecdbdffe9bb055bb7479a8ff9",
+      "fetched": "2026-12-12"
+    },
+    "ItemArmorTotal": {
+      "rows": 100,
+      "bytes": 6798,
+      "sha256": "2cfdf38cc7dea5a92ca494eab45b4940d3415d3a137f6473716173d2d6413189",
+      "fetched": "2026-12-12"
+    },
+    "ItemBonus": {
+      "rows": 1126,
+      "bytes": 31178,
+      "sha256": "e98d45f544e806cf2dde3061a77e2ebb1debcbf7026ee94a054b55b581eeb6da",
+      "fetched": "2026-12-12"
+    },
+    "ItemClass": {
+      "rows": 17,
+      "bytes": 455,
+      "sha256": "f1fc0772fa4e98bfa53aaef6efbb390d46b2d96cdb2cd85a064254b4b243b1fb",
+      "fetched": "2026-12-12"
+    },
+    "ItemDamageAmmo": {
+      "rows": 1000,
+      "bytes": 114420,
+      "sha256": "c966f96b2238ccfd4c37b62ce9503d783fbbdbd40bb07e42e88f5b806f92d565",
+      "fetched": "2026-12-12"
+    },
+    "ItemDamageOneHand": {
+      "rows": 100,
+      "bytes": 10979,
+      "sha256": "591fd04d419f2cf878e614bec4c37aed120f00291c82b0c54799a24afbce6f7f",
+      "fetched": "2026-12-12"
+    },
+    "ItemDamageOneHandCaster": {
+      "rows": 100,
+      "bytes": 10979,
+      "sha256": "591fd04d419f2cf878e614bec4c37aed120f00291c82b0c54799a24afbce6f7f",
+      "fetched": "2026-12-12"
+    },
+    "ItemDamageRanged": {
+      "rows": 100,
+      "bytes": 10913,
+      "sha256": "8b1516f55d59eaa4e7c42f6ce1d7554dd263224cc7c54e482f6cb84f94a84095",
+      "fetched": "2026-12-12"
+    },
+    "ItemDamageThrown": {
+      "rows": 100,
+      "bytes": 10947,
+      "sha256": "8e22434b5099a25f5bf07807088373d86d3486ecee79168a0c25ebf0e1384626",
+      "fetched": "2026-12-12"
+    },
+    "ItemDamageTwoHand": {
+      "rows": 100,
+      "bytes": 10984,
+      "sha256": "36061d34a6a15fc594be9a69afa0e5f29d1e4892fe88e593e2fac67539ff3f44",
+      "fetched": "2026-12-12"
+    },
+    "ItemDamageTwoHandCaster": {
+      "rows": 100,
+      "bytes": 10984,
+      "sha256": "36061d34a6a15fc594be9a69afa0e5f29d1e4892fe88e593e2fac67539ff3f44",
+      "fetched": "2026-12-12"
+    },
+    "ItemDamageWand": {
+      "rows": 100,
+      "bytes": 11105,
+      "sha256": "652c2f8ea55caec49be8eff4a19249ef9b50a378482beb09fc907ccf3b684365",
+      "fetched": "2026-12-12"
+    },
+    "ItemEffect": {
+      "rows": 12696,
+      "bytes": 412728,
+      "sha256": "91cb8d9389de3088660965501c1ca720050abd48655e3369efb55565dcee5b99",
+      "fetched": "2026-12-12"
+    },
+    "ItemNameDescription": {
+      "rows": 93,
+      "bytes": 2558,
+      "sha256": "bc8c0524a8681283881ee34632f1797de2a8a4166c7b5a89d71c328b2619d479",
+      "fetched": "2026-12-12"
+    },
+    "ItemSet": {
+      "rows": 545,
+      "bytes": 52567,
+      "sha256": "227cea07f3595d34662640c5c761e56c6a3ea2867b84ec5ef53cceccab3298db",
+      "fetched": "2026-12-12"
+    },
+    "ItemSetSpell": {
+      "rows": 1505,
+      "bytes": 33535,
+      "sha256": "5249b13157f5cce2bad1e7aabd0231c289907323c03fc84ea877b02725be6b2e",
+      "fetched": "2026-12-12"
+    },
+    "ItemSparse": {
+      "rows": 19403,
+      "bytes": 5367676,
+      "sha256": "ee39b661e1d932df33a8833bb4fb515ebd393e1672e6881fca7bdb6b0ac024e7",
+      "fetched": "2026-12-12"
+    },
+    "ItemSubClass": {
+      "rows": 100,
+      "bytes": 3787,
+      "sha256": "b780c3fd8b6ef227c31164f42db2ee8ba94454461fa858b8590c98a1929e6c6f",
+      "fetched": "2026-12-12"
+    },
+    "ItemXItemEffect": {
+      "rows": 12682,
+      "bytes": 254349,
+      "sha256": "34545365043a710f0fc9a312fc547dec0162ac5b9ee97d5c58be1ff918bb7fd8",
+      "fetched": "2026-12-12"
+    },
+    "ManifestInterfaceData": {
+      "rows": 134284,
+      "bytes": 8780683,
+      "sha256": "71b82f75741b87ad38c82bb73cba99b3e3bdeb6c0c00e09dde1298dafce31441",
+      "fetched": "2026-12-12"
+    },
+    "PlayerCondition": {
+      "rows": 2033,
+      "bytes": 709294,
+      "sha256": "2608d22d05093d213f1e26f0c430f6703dc43db9f6d6e03007ff51d73d08a0e3",
+      "fetched": "2026-12-12"
+    },
+    "PowerType": {
+      "rows": 6,
+      "bytes": 485,
+      "sha256": "deaad1029fe860e3aea044ecfae8d4445bb691fbcf9041d073ee446c8758fe84",
+      "fetched": "2026-12-12"
+    },
+    "RandPropPoints": {
+      "rows": 300,
+      "bytes": 32214,
+      "sha256": "e4a41af2ea8dc344c0c1ce36b26cba741b7f393cb74197e52d9893e6cb223db5",
+      "fetched": "2026-12-12"
+    },
+    "SkillLine": {
+      "rows": 154,
+      "bytes": 14266,
+      "sha256": "f3867d43ab42d1f5278e6e5028d0151bc06e4ef8e5cbd790a20df6ee57aa654d",
+      "fetched": "2026-12-12"
+    },
+    "SkillLineAbility": {
+      "rows": 7854,
+      "bytes": 407573,
+      "sha256": "01be997e6dbf1c4d897477a734d58c186d85a917ea1976cdfcd2cb07e715205e",
+      "fetched": "2026-12-12"
+    },
+    "SkillLineXTraitTree": {
+      "rows": 9,
+      "bytes": 167,
+      "sha256": "e6774240ba1fda84bef060fda0d0b23e42d5ae9b4d8ae3323f7ccb31f38c5760",
+      "fetched": "2026-12-12"
+    },
+    "SkillRaceClassInfo": {
+      "rows": 186,
+      "bytes": 5246,
+      "sha256": "18ea77eac96dcc3a0a7b4935670d25725b7a613476190b99ccb26c3015ffb33f",
+      "fetched": "2026-12-12"
+    },
+    "Spell": {
+      "rows": 32545,
+      "bytes": 2248746,
+      "sha256": "4504f2fd5cbf07b5ef0d36f3913a57148db701ee8893b7f7345de3343618fb8f",
+      "fetched": "2026-12-12"
+    },
+    "SpellAuraOptions": {
+      "rows": 12745,
+      "bytes": 401166,
+      "sha256": "d6ff158bcf28d3f9796e79768c7112fe5134a07ee9c5eabc030e724dab33654e",
+      "fetched": "2026-12-12"
+    },
+    "SpellAuraRestrictions": {
+      "rows": 334,
+      "bytes": 14813,
+      "sha256": "0a6dc6d1bce435a0eaed90dc31d23e6d4fae35779e2923da33a7c1d768a64322",
+      "fetched": "2026-12-12"
+    },
+    "SpellCastingRequirements": {
+      "rows": 3300,
+      "bytes": 87777,
+      "sha256": "4b002985f0a16cfd2a90735d3e2a4dbdd21960ca40413e6caae94c75cd80b9e8",
+      "fetched": "2026-12-12"
+    },
+    "SpellCastTimes": {
+      "rows": 72,
+      "bytes": 982,
+      "sha256": "f94e1e3a3495d11af875fd7b007124fdd660a19ba626bc1de00a609da81f25d8",
+      "fetched": "2026-12-12"
+    },
+    "SpellCategories": {
+      "rows": 10839,
+      "bytes": 345758,
+      "sha256": "6bc9089052d51692a9386ef0ac5ea080fa08af69da9b4a57bf41c8c24c3bd49c",
+      "fetched": "2026-12-12"
+    },
+    "SpellCategory": {
+      "rows": 270,
+      "bytes": 9137,
+      "sha256": "1b1739a4f7a8c114667726592cdc41d0c9bbd631baa7e5c6b735d9363bb7f9da",
+      "fetched": "2026-12-12"
+    },
+    "SpellClassOptions": {
+      "rows": 6118,
+      "bytes": 168311,
+      "sha256": "79bbd63e3bfbbbe71baa5d36614dc55849d0db430ca59bea6591b49393dfeb93",
+      "fetched": "2026-12-12"
+    },
+    "SpellCooldowns": {
+      "rows": 4543,
+      "bytes": 120641,
+      "sha256": "00bc60aef48ea9848db613a8ede607a36a92b5f20df5ebe6c550ba0f27380e4f",
+      "fetched": "2026-12-12"
+    },
+    "SpellDescriptionVariables": {
+      "rows": 46,
+      "bytes": 12113,
+      "sha256": "79df159a5e88db2474404384781877c9f2f899e99f93a4008d37662db9a02f5b",
+      "fetched": "2026-12-12"
+    },
+    "SpellDuration": {
+      "rows": 136,
+      "bytes": 2871,
+      "sha256": "6c1f9c6888c769c771514794ca41cb51a6214a2349c37783067a64e919eddd46",
+      "fetched": "2026-12-12"
+    },
+    "SpellEffect": {
+      "rows": 43596,
+      "bytes": 3932811,
+      "sha256": "5553a57fd5025121d21fed544e1f7e23c28babe13e8759287cacb32aae147a8c",
+      "fetched": "2026-12-12"
+    },
+    "SpellEquippedItems": {
+      "rows": 1902,
+      "bytes": 43384,
+      "sha256": "79ca71d34e94e5170c20d6f421ed9c5023e5cdda79f8e170421134f6588ef30e",
+      "fetched": "2026-12-12"
+    },
+    "SpellInterrupts": {
+      "rows": 10031,
+      "bytes": 272407,
+      "sha256": "ed5b464c9d438a83c12bf6b701fc4f730cdcc3e8c55b343e2e97da8fb6e2632f",
+      "fetched": "2026-12-12"
+    },
+    "SpellItemEnchantment": {
+      "rows": 2220,
+      "bytes": 206006,
+      "sha256": "730a40dfa21572097b8baae708dd3d2213b1ca0a0fbfaacdc31f7a945cea6ca9",
+      "fetched": "2026-12-12"
+    },
+    "SpellLabel": {
+      "rows": 4692,
+      "bytes": 79927,
+      "sha256": "a888495afc6d0e895bd71246f805242dc9e5cb995d315fd48d9ac812e43b44bf",
+      "fetched": "2026-12-12"
+    },
+    "SpellLearnSpell": {
+      "rows": 66,
+      "bytes": 1397,
+      "sha256": "bb89710b0c18872f428dcf49e0dc76d9e77ece560e45643ac0ca99c105cbeaf2",
+      "fetched": "2026-12-12"
+    },
+    "SpellLevels": {
+      "rows": 13094,
+      "bytes": 316411,
+      "sha256": "44a0cee399e1203655a12709c7d5773975be90fa0545df4b41101043c901c229",
+      "fetched": "2026-12-12"
+    },
+    "SpellMechanic": {
+      "rows": 36,
+      "bytes": 443,
+      "sha256": "b8ef3056b17d534a23574081d73507d8b8565e45b27d8100604aaaee3f0bb7a6",
+      "fetched": "2026-12-12"
+    },
+    "SpellMisc": {
+      "rows": 32523,
+      "bytes": 3090365,
+      "sha256": "d5b59a0d170e78bb465276a3788f52e0b3e5753fa6b3d018a4bf7d2eb8a771aa",
+      "fetched": "2026-12-12"
+    },
+    "SpellName": {
+      "rows": 32545,
+      "bytes": 852523,
+      "sha256": "974e658c82e1ff04caaa9d40980f4edbaaedac0bd3bd86049b1b4645b80e2fff",
+      "fetched": "2026-12-12"
+    },
+    "SpellPower": {
+      "rows": 3506,
+      "bytes": 141590,
+      "sha256": "d43b0717da328aee33d4ad6b4ca4ad27f2be0cade45404c93761a15cca4adbe4",
+      "fetched": "2026-12-12"
+    },
+    "SpellProcsPerMinute": {
+      "rows": 11,
+      "bytes": 123,
+      "sha256": "19c84bbe18e542006cf44e803f528bc604e5bc2bbb469c6b0d517839188bc774",
+      "fetched": "2026-12-12"
+    },
+    "SpellRadius": {
+      "rows": 54,
+      "bytes": 770,
+      "sha256": "0012d7de3a0c45f2a290790c5a3aff332623c3b38ed71749a6157c300f13805b",
+      "fetched": "2026-12-12"
+    },
+    "SpellRange": {
+      "rows": 61,
+      "bytes": 2736,
+      "sha256": "30734ead3acfb44c57737ed7c9f8ff2feafda2fbffa291711d4c4afef989b1b3",
+      "fetched": "2026-12-12"
+    },
+    "SpellReagents": {
+      "rows": 3319,
+      "bytes": 291445,
+      "sha256": "12f41a3abe439c23fece723807278d5a0794c7cfbbf5a42cd480c616b1997e7f",
+      "fetched": "2026-12-12"
+    },
+    "SpellShapeshift": {
+      "rows": 3457,
+      "bytes": 82687,
+      "sha256": "1e007eb321086516603acd5eaf935aed556f3e9c29e7fa8f8303afdb01a43833",
+      "fetched": "2026-12-12"
+    },
+    "SpellShapeshiftForm": {
+      "rows": 32,
+      "bytes": 1827,
+      "sha256": "3b3cf8eed89b35c298962b19cfdea1d676962c40d33ee73ef9527f0a1c05fa56",
+      "fetched": "2026-12-12"
+    },
+    "SpellTargetRestrictions": {
+      "rows": 4548,
+      "bytes": 132378,
+      "sha256": "f384f791ddea65cdd4bab8095187b3f2671ffba3eefb4aca42cef43587da5ba1",
+      "fetched": "2026-12-12"
+    },
+    "SpellXDescriptionVariables": {
+      "rows": 193,
+      "bytes": 3089,
+      "sha256": "107b3d23691955ed29b9f7a51705423b88e91a6672d1579ca53b8db59c3ddef3",
+      "fetched": "2026-12-12"
+    },
+    "Talent": {
+      "rows": 432,
+      "bytes": 31447,
+      "sha256": "ef5518c5a3aaa7458e074a7e41e87837f8a1c74da00938244019e2e8c0428b4a",
+      "fetched": "2026-12-12"
+    },
+    "TalentTab": {
+      "rows": 27,
+      "bytes": 1555,
+      "sha256": "9539a388c0e697381f7574247488da528f2647099db4c39096bdb2a8695139b9",
+      "fetched": "2026-12-12"
+    },
+    "TraitCond": {
+      "rows": 171,
+      "bytes": 8912,
+      "sha256": "a31a62336d785cc8a5b4bf98a5bc27c62917ecbdcdc26a1a8e87188f70cc894a",
+      "fetched": "2026-12-12"
+    },
+    "TraitDefinition": {
+      "rows": 665,
+      "bytes": 15177,
+      "sha256": "2f5ed7e34ff6b2d648efeb7560c12feb08d29aa4a98e093000d26eb536d5f991",
+      "fetched": "2026-12-12"
+    },
+    "TraitEdge": {
+      "rows": 99,
+      "bytes": 2528,
+      "sha256": "f9ca4c42cfa671c7e8b7bb80f12854a1a62a8a78d86e18b4205b3015219c2d85",
+      "fetched": "2026-12-12"
+    },
+    "TraitNode": {
+      "rows": 556,
+      "bytes": 15654,
+      "sha256": "b464b5ce83bee1abc213445d9ff141df6721f2111e1efecc1558f491e21621fb",
+      "fetched": "2026-12-12"
+    },
+    "TraitNodeEntry": {
+      "rows": 666,
+      "bytes": 13369,
+      "sha256": "b8af8d51dcee7f47d302ac292f65315d8b957fd0dcac060b229f71f84226b4cc",
+      "fetched": "2026-12-12"
+    },
+    "TraitNodeGroup": {
+      "rows": 372,
+      "bytes": 4857,
+      "sha256": "84a49cd14fb71f1ace9e139ad44aeebc80172e430e2152756a6cfe6882e875cf",
+      "fetched": "2026-12-12"
+    },
+    "TraitNodeGroupXTraitNode": {
+      "rows": 2154,
+      "bytes": 47998,
+      "sha256": "8f3c52a658fef99616d495b42041afc8d0119833fa805e3bf04ed1d0837dc3d4",
+      "fetched": "2026-12-12"
+    },
+    "TraitNodeXTraitNodeEntry": {
+      "rows": 559,
+      "bytes": 13996,
+      "sha256": "707904b63bcf5908b7c10552cb692e22daf4c30b6779a9b02bbdb091fb4cfd7c",
+      "fetched": "2026-12-12"
+    },
+    "TraitTree": {
+      "rows": 17,
+      "bytes": 533,
+      "sha256": "6f63def42b6b42b7524e36aef48f7afd9a399b6968b5a979e8c3f349f163f3a6",
+      "fetched": "2026-12-12"
+    }
+  }
+}

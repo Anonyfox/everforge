@@ -1,0 +1,42 @@
+{
+  "name": "everforge",
+  "version": "0.0.0",
+  "description": "World of Warcraft: Forever as a library: classes, races, every spell rank, talents and items under Blizzard's IDs, the game's formulas, tooltips and a deterministic combat simulator. OCaml first; one self-contained bundle for Node and browsers.",
+  "license": "MIT",
+  "type": "module",
+  "main": "./dist/everforge.cjs",
+  "module": "./dist/everforge.js",
+  "types": "./dist/everforge.d.ts",
+  "unpkg": "./dist/everforge.global.js",
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "import": { "types": "./dist/everforge.d.ts", "default": "./dist/everforge.js" },
+      "require": { "types": "./dist/everforge.d.cts", "default": "./dist/everforge.cjs" }
+    },
+    "./global": "./dist/everforge.global.js",
+    "./package.json": "./package.json"
+  },
+  "files": ["dist", "README.md", "LICENSE", "NOTICE.md"],
+  "engines": { "node": ">=18" },
+  "scripts": {
+    "ingest": "node ingest/fetch.mjs",
+    "ingest:check": "node ingest/fetch.mjs --check",
+    "build:ocaml": "dune build",
+    "build:js": "node js/build.mjs",
+    "build": "npm run build:ocaml && npm run build:js",
+    "test:ocaml": "dune test",
+    "test:js": "node --test --test-reporter=dot 'js/test/**/*.test.mjs'",
+    "test:types": "tsc --noEmit -p js/tsconfig.json",
+    "test": "npm run ingest:check && npm run build && npm run test:ocaml && npm run test:js && npm run test:types",
+    "fmt": "dune fmt",
+    "plan:stubs": "node scripts/stubs.mjs",
+    "bench": "dune exec bench/bench.exe && node bench/bench.mjs"
+  },
+  "repository": { "type": "git", "url": "git+https://github.com/Anonyfox/everforge.git" },
+  "keywords": ["wow", "warcraft", "forever", "theorycraft", "simulation", "ocaml", "melange"],
+  "devDependencies": {
+    "esbuild": "^0.28.1",
+    "typescript": "^5.9.0"
+  }
+}

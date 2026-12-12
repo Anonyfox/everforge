@@ -1,0 +1,105 @@
+# DB2 tables snapshotted into inputs/<product>-<version>/ by ingest/fetch.mjs.
+# One name per line. Add a table here, run `npm run ingest`, commit the snapshot.
+
+# Identity: classes, races, factions, specs, power types
+ChrClasses
+ChrRaces
+ChrSpecialization
+ChrClassesXPowerTypes
+FactionGroup
+PowerType
+
+# Skill lines: how spells belong to classes, races, professions, pets
+SkillLine
+SkillLineAbility
+SkillRaceClassInfo
+
+# Spells
+Spell
+SpellName
+SpellMisc
+SpellEffect
+SpellLevels
+SpellDuration
+SpellRange
+SpellCastTimes
+SpellPower
+SpellCooldowns
+SpellCategories
+SpellCategory
+SpellClassOptions
+SpellShapeshift
+SpellShapeshiftForm
+SpellEquippedItems
+SpellAuraOptions
+SpellAuraRestrictions
+SpellCastingRequirements
+SpellTargetRestrictions
+SpellInterrupts
+SpellRadius
+SpellReagents
+SpellProcsPerMinute
+SpellLearnSpell
+SpellMechanic
+SpellDescriptionVariables
+SpellXDescriptionVariables
+SpellItemEnchantment
+
+# Talents: legacy rows and the trait graph Forever uses
+Talent
+TalentTab
+TraitTree
+TraitNode
+TraitNodeEntry
+TraitNodeXTraitNodeEntry
+TraitDefinition
+TraitEdge
+TraitCond
+TraitNodeGroup
+TraitNodeGroupXTraitNode
+SkillLineXTraitTree
+
+# Items
+Item
+ItemSparse
+ItemEffect
+ItemXItemEffect
+ItemSet
+ItemSetSpell
+ItemClass
+ItemSubClass
+ItemNameDescription
+ItemBonus
+DurabilityQuality
+
+# Item scaling: this client stores stat allocations (ItemSparse.StatPercentEditor) and derives
+# stat values, armor and weapon damage from item level through these tables.
+RandPropPoints
+ItemArmorQuality
+ItemArmorShield
+ItemArmorTotal
+ArmorLocation
+ItemDamageOneHand
+ItemDamageOneHandCaster
+ItemDamageTwoHand
+ItemDamageTwoHandCaster
+ItemDamageAmmo
+ItemDamageRanged
+ItemDamageThrown
+ItemDamageWand
+
+# Curves and conditions referenced by items, traits and spells
+Curve
+CurvePoint
+PlayerCondition
+SpellLabel
+
+# Creatures and pets
+CreatureFamily
+CreatureType
+
+# File names for icons (FileDataID -> Interface\ICONS\<name>.blp)
+ManifestInterfaceData
+
+# Not present in wowf 1.60.1.71346 (HTTP 400 at wago.tools on 2026-12-12):
+# SpellProcsPerMinuteMod, TraitNodeXTraitCond, ItemRandomProperties, ItemRandomSuffix

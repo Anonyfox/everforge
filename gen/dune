@@ -1,0 +1,6 @@
+; Build-time generator: reads the committed DB2 snapshot in inputs/ and prints OCaml data
+; modules for lib/data. Never shipped, never linked into the library, never touches the network.
+
+(executable
+ (name everforge_gen)
+ (libraries unix str))

@@ -1,0 +1,299 @@
+(** The record types of the catalog: the client's tables normalized into one
+    value per game entity. Generated data modules (lib/data) construct these;
+    the catalog modules re-export them with lookups and helpers. Nothing here is
+    interpreted: opcodes and raw masks are kept exactly as the pinned build
+    stores them, and [mechanics/] decodes them.
+
+    Conventions:
+    - IDs are the client's ([Id.*]).
+    - Times are milliseconds ([_ms]), distances yards, percentages as the client
+      stores them.
+    - 32-bit masks are stored as signed 32-bit values, so [land]/[lor] give the
+      same result natively and in JavaScript.
+    - [string] fields are English ([enUS]); [""] means the client has no text.
+*)
+
+type rgb = { r : int; g : int; b : int }
+
+(** {1 Icons} *)
+
+type icon = {
+  file_data_id : Id.File_data.t;
+  name : string;
+      (** Lower-case texture name without path or extension, e.g.
+          ["spell_nature_healingwavelesser"]. [""] when the client has no file
+          name for it. *)
+}
+
+(** {1 Identity} *)
+
+type faction = { id : Id.Faction.t; name : string; token : string }
+
+type power_type = {
+  power : Power.t;
+  token : string;  (** [PowerType.NameGlobalStringTag], e.g. ["MANA"]. *)
+  max_base : int;
+  regen_peace : float;  (** Per second, client units. *)
+  regen_combat : float;
+  regen_interrupt_ms : int;
+}
+
+type class_ = {
+  id : Id.Class.t;
+  name : string;
+  token : string;  (** [ChrClasses.Filename], e.g. ["PALADIN"]. *)
+  slug : string;
+  color : rgb;
+  icon : icon;
+  powers : Power.t list;  (** Primary first. *)
+  spell_class_set : int;
+      (** [ChrClasses.SpellClassSet]: the family whose [SpellClassMask] bits
+          talents and auras use to select "this class's spells". *)
+  armor_mask : int;
+  roles_mask : int;
+  attack_power_per_strength : int;
+  attack_power_per_agility : int;
+  ranged_attack_power_per_agility : int;
+}
+
+type race = {
+  id : Id.Race.t;
+  name : string;
+  token : string;  (** [ChrRaces.ClientFileString], e.g. ["Scourge"]. *)
+  slug : string;
+  faction : Id.Faction.t;
+  playable : bool;
+  creature_type : int;
+  flags : int;
+}
+
+(** {1 Skill lines} *)
+
+type skill_line = {
+  id : Id.Skill_line.t;
+  name : string;
+  category : int;
+      (** [SkillLine.CategoryID]: 7 class, 11 profession, 7/racial etc. *)
+  parent : Id.Skill_line.t option;
+  icon : icon option;
+}
+
+(** How a skill-line row says a spell is acquired. A row alone never proves that
+    a player can learn the spell in Forever: see [Curated.Availability]. *)
+type acquire =
+  | Trainer_or_quest
+  | Learned_on_skill
+  | Automatic
+  | Other_acquire of int
+
+type skill_line_ability = {
+  row_id : int;  (** [SkillLineAbility.ID]. *)
+  skill_line : Id.Skill_line.t;
+  spell : Id.Spell.t;
+  supersedes : Id.Spell.t option;  (** The previous rank this one replaces. *)
+  acquire : acquire;
+  class_mask : int;  (** Bit (ClassID - 1); 0 means all. *)
+  race_mask : int;
+  min_skill_rank : int;
+}
+
+(** {1 Spells} *)
+
+type duration = { base_ms : int; per_level_ms : int; max_ms : int }
+(** [SpellDuration]. A negative [base_ms] means "until cancelled". *)
+
+type range = {
+  min_yards : float;
+  max_yards : float;
+  friendly_max_yards : float;
+  flags : int;
+}
+
+type cost = {
+  power : Power.t;
+  flat : int;  (** [ManaCost] (client units; Rage in tenths). *)
+  per_level : int;
+  per_second : int;
+  percent_of_base : float;  (** [PowerCostPct]: percent of base mana. *)
+  max_percent : float;
+  optional : int;
+      (** Extra amount that may be spent, e.g. Ferocious Bite energy. *)
+  required_aura : Id.Spell.t option;
+}
+
+type cooldowns = {
+  recovery_ms : int;  (** The spell's own cooldown. *)
+  category_recovery_ms : int;
+  gcd_ms : int;  (** [StartRecoveryTime]. *)
+  gcd_category : int;
+  category : int;  (** Shared cooldown category, 0 for none. *)
+  charge_category : int;
+}
+
+type levels = { base : int; spell : int; max : int; max_passive_aura : int }
+
+type class_options = {
+  set : int;  (** [SpellClassSet], matches [class_.spell_class_set]. *)
+  mask : int array;  (** [SpellClassMask_0..3]. *)
+}
+
+type aura_options = {
+  max_stacks : int;
+  proc_chance : int;  (** Percent; 101 is "always". *)
+  proc_charges : int;  (** 0 is unlimited. *)
+  proc_type_mask : int array;
+  proc_cooldown_ms : int;
+  procs_per_minute : float option;
+}
+
+type categories = {
+  dispel : int;
+  mechanic : int;
+  defense : int;  (** 0 none, 1 magic, 2 melee, 3 ranged. *)
+  prevention : int;
+  diminish : int;
+}
+
+type spell_effect = {
+  effect_id : int;  (** [SpellEffect.ID]. *)
+  index : int;
+  opcode : int;  (** [SpellEffect.Effect]: SPELL_EFFECT_* *)
+  aura : int;
+      (** [EffectAura]: SPELL_AURA_* when [opcode] applies an aura, else 0. *)
+  base_points : float;
+  real_points_per_level : float;
+  points_per_combo_point : float;
+  variance : float;
+  aura_period_ms : int;
+  amplitude : float;
+  chain_targets : int;
+  chain_amplitude : float;
+  bonus_coefficient : float;  (** Spell power coefficient. *)
+  bonus_coefficient_from_ap : float;  (** Attack power coefficient. *)
+  pvp_multiplier : float;
+  misc : int * int;
+  radius_yards : float * float;
+  trigger_spell : Id.Spell.t option;
+  class_mask : int array;
+      (** Which spells of the family a modifier aura affects. *)
+  implicit_target : int * int;
+  mechanic : int;
+  item_type : int;
+}
+
+type spell = {
+  id : Id.Spell.t;
+  name : string;
+  rank_text : string;  (** [NameSubtext], e.g. ["Rank 3"]. *)
+  description : string;  (** Tooltip template with [$] tokens; see [Tooltip]. *)
+  aura_description : string;
+  description_variables : string;  (** [SpellDescriptionVariables.Variables]. *)
+  icon : icon;
+  school : School.Mask.t;
+  attributes : int array;  (** [SpellMisc.Attributes_0..16]. *)
+  levels : levels;
+  cast_time_ms : int;
+  duration : duration option;
+  range : range;
+  speed : float;  (** Missile speed, yards per second; 0 for instant arrival. *)
+  costs : cost list;
+  cooldowns : cooldowns;
+  categories : categories;
+  class_options : class_options option;
+  aura_options : aura_options option;
+  shapeshift_mask : int;  (** Required forms; 0 for none. *)
+  shapeshift_exclude : int;
+  equipped : (int * int * int) option;
+      (** Item class, subclass mask, inventory type mask. *)
+  max_targets : int;
+  target_creature_type : int;
+  interrupt_flags : int;
+  channel_interrupt_flags : int array;
+  aura_interrupt_flags : int array;
+  reagents : (Id.Item.t * int) list;
+  effects : spell_effect array;  (** By [index]. *)
+  labels : int list;
+}
+
+(** {1 Talents} *)
+
+type talent_edge = Requires of { node : Id.Talent_node.t; ranks : int }
+
+type talent_node = {
+  id : Id.Talent_node.t;
+  tree : Id.Talent_tree.t;
+  tab : int;  (** Talent tab order within the class (0..2). *)
+  tab_name : string;
+  row : int;
+  column : int;
+  max_ranks : int;
+  spells : Id.Spell.t array;  (** One spell per rank, in rank order. *)
+  edges : talent_edge list;
+  icon : icon;
+}
+
+type talent_tree = {
+  id : Id.Talent_tree.t;
+  class_ : Id.Class.t;
+  name : string;
+  tabs : (string * icon) list;
+}
+
+(** {1 Items} *)
+
+type item_effect = {
+  trigger : int;
+      (** 0 use, 1 equip, 2 chance on hit, 4 soulstone, 5 use without delay, 6
+          learn spell. *)
+  spell : Id.Spell.t;
+  charges : int;
+  cooldown_ms : int;
+  category_cooldown_ms : int;
+  category : int;
+}
+
+type item = {
+  id : Id.Item.t;
+  name : string;
+  description : string;
+  icon : icon;
+  quality : int;
+  item_level : int;
+  required_level : int;
+  class_id : int;  (** [ItemClass]: 2 weapon, 4 armor, 0 consumable, ... *)
+  subclass_id : int;
+  inventory_type : int;
+  material : int;
+  bonding : int;
+  allowable_class : int;
+  allowable_race : int;
+  stat_alloc : (Stat.item * int) list;
+      (** [StatModifier_bonusStat_N] with [StatPercentEditor_N]: budget shares,
+          not values. [Rules.Item_scaling] turns them into stat values. *)
+  damage_variance : float;
+  quality_modifier : float;
+  delay_ms : int;  (** Weapon speed. *)
+  damage_school : int;
+  item_set : Id.Item_set.t option;
+  effects : item_effect list;
+  required_skill : int * int;
+  max_stack : int;
+  sell_price : int;
+  flags : int array;
+}
+
+type item_set = {
+  id : Id.Item_set.t;
+  name : string;
+  items : Id.Item.t list;
+  bonuses : (int * Id.Spell.t) list;  (** Pieces required, granted spell. *)
+}
+
+type enchant = {
+  id : Id.Enchant.t;
+  name : string;
+  effects : (int * int * int) list;  (** Effect type, points, argument. *)
+  charges : int;
+  duration_s : int;
+  icon : icon option;
+}

@@ -1,0 +1,7 @@
+{
+  "comment": "Limits enforced by `npm run size` and the bench gate (PLAN.md, Performance budgets). Bundle sizes are gzipped bytes. Raised only with a recorded reason.",
+  "bundleGzipBytes": { "dist/everforge.js": 1500000 },
+  "coldImportMs": 60,
+  "nativeNs": { "spell.find": 200, "evaluate.cast": 5000, "sheet.of_character": 50000 },
+  "engineMsPer180sFight": { "native": 1.0, "node": 5.0 }
+}
