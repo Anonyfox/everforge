@@ -1,0 +1,2 @@
+id	verdict	spell	field	values	provenance	evidence	action
+evidence:blizzard-hotfix-2026-12-01	port-rule	1260189,1260201	rule:proc_skips_breakable_cc_or_rooted_targets	{"skip_targets_with":["breakable_crowd_control","root"]}	official:https://worldofwarcraft.blizzard.com/en-us/news/24315281|2026-12-01	Blizzard hotfix 2026-12-01: Touch of the Grave "can no longer activate on targets affected by breakable crowd control or roots". No client field carries it.	settled: official server rule for both versions (martial 1260189, caster 1260201)

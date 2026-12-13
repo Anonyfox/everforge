@@ -242,7 +242,6 @@ spell	text	mode	category
 10223	aura_description	formula	rust-resolver
 10225	description	formula	rust-resolver
 10225	aura_description	formula	rust-resolver
-2121	aura_description	formula	rust-resolver
 10	aura_description	formula	helper-terms
 6141	aura_description	formula	helper-terms
 8427	aura_description	formula	helper-terms
@@ -584,5 +583,3 @@ spell	text	mode	category
 11281	description	bare	weapon-percent
 25300	description	formula	weapon-percent
 25300	description	bare	weapon-percent
-14251	description	formula	rust-resolver
-14251	description	bare	rust-resolver

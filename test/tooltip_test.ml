@@ -270,13 +270,14 @@ let () =
 let () =
   let listed = differences "fixtures/rust/tooltip-differences.tsv" ~key_columns:3 in
   let equal = ref 0 and conventions = ref 0 and gone = ref 0 and changed = ref 0 in
+  let gone_ids = Hashtbl.create 16 in
   let counts = module_counts () in
   List.iter
     (fun l ->
       let spell = int_of_string (Option.get (field l "spell")) in
       let which = Option.get (field l "text") in
       match Spell.find (Id.Spell.v spell) with
-      | None -> incr gone
+      | None -> incr gone; Hashtbl.replace gone_ids spell ()
       | Some s ->
           let text = if String.equal which "description" then R.Description else R.Aura_description in
           let src = match text with R.Description -> s.description | Aura_description -> s.aura_description in
@@ -311,6 +312,16 @@ let () =
   show_counts "listed" counts;
   eq_int "Rust ranks whose template changed in this build" !changed 361;
   eq_int "Rust ranks whose spell is gone" !gone 22;
+  (* The 16 spells behind them: 7 the client deleted (the Blessings of Light 19977-19979,
+     Greater Blessing of Salvation 25895 and Light 25890, Blessing of Salvation 1038, the old
+     Mutilate strike 1310707), and 9 old rank copies it keeps without any way to learn them
+     (no SkillLineAbility, SpellLearnSpell or TraitDefinition row): Primal Bite 1238073,
+     Lava Burst 1238299/1238300, Binding Heal 1240770-1240774 and Savage 20574. The
+     abilities themselves are in the catalog under their current spells. *)
+  eq_str "Rust spells gone"
+    (Hashtbl.fold (fun k () a -> k :: a) gone_ids [] |> List.sort compare
+     |> List.map string_of_int |> String.concat " ")
+    "1038 19977 19978 19979 20574 25890 25895 1238073 1238299 1238300 1240770 1240771 1240772 1240773 1240774 1310707";
   check "most Rust renders equal" (!equal >= 3200)
 
 
@@ -378,5 +389,67 @@ let () =
   has "Astral Recall formula" (R.formula (sp 556)) "back to hearthstone destination";
   eq_str "format 139.5" (R.format_number 139.5) "139.5";
   eq_str "format 2.4827586" (R.format_number (72. /. 29.)) "2.482759"
+
+(* References to spells the client does not ship: every one is resolved by an alias
+   (Curated.Spell_alias: Riposte, Berserking, Flamestrike's aura) or sits in text a Forever
+   player never reads. The expected set, by reason:
+   - helper and superseded copies whose own text the game never shows (the player versions
+     401859, 413259, 439748 and 1240826/7 carry complete templates): Prayer of Mending 401863
+     (41635, 48111, 48113), Mind Sear 413260 (48045), Starfall 439753/439756 (48505, 50288,
+     50294), Wild Strikes 407975 (8514);
+   - Season of Discovery engraving text (skill line 2851) and the rune override spells it
+     describes: 399963, 403338, 407613, 407624, 407631, 407669, 407676, 407993, 409541,
+     409552, 426158. *)
+let () =
+  let module T = Tooltip.Template in
+  let found = Hashtbl.create 32 in
+  let unresolved id =
+    (not (Spell.mem id)) && Option.is_none (Curated.Spell_alias.find id)
+  in
+  let note id = if unresolved id then Hashtbl.replace found (Id.Spell.to_int id) () in
+  let rec expr = function
+    | T.Var (T.Other id, _) -> note id
+    | T.Neg e -> expr e
+    | T.Binop (_, a, b) -> expr a; expr b
+    | T.Call (_, es) -> List.iter expr es
+    | T.If (c, a, b) -> cond c; expr a; expr b
+    | _ -> ()
+  and cond = function
+    | T.Compare (a, _, b) -> expr a; expr b
+    | T.Not c -> cond c
+    | T.Any cs | T.All cs -> List.iter cond cs
+    | _ -> ()
+  in
+  let rec nodes ns =
+    List.iter
+      (function
+        | T.Value { expr = e; _ } -> expr e
+        | T.Choice { cond = c; yes; no } -> cond c; nodes yes; nodes no
+        | T.Include { spell; _ } -> note spell
+        | _ -> ())
+      ns
+  in
+  Spell.iter (fun s ->
+      List.iter
+        (fun t -> match T.parse t with Ok n -> nodes n | Error _ -> ())
+        [ s.description; s.aura_description ];
+      match T.variables s.description_variables with
+      | Ok vs -> List.iter (fun (_, n) -> nodes n) vs
+      | Error _ -> ());
+  let got = Hashtbl.fold (fun k () acc -> k :: acc) found [] |> List.sort compare in
+  let expected =
+    [ 8514; 41635; 48045; 48111; 48113; 48505; 50288; 50294; 399963; 403338; 407613; 407624;
+      407631; 407669; 407676; 407993; 409541; 409552; 426158 ]
+  in
+  eq_str "unresolved references, each with a reason"
+    (String.concat " " (List.map string_of_int got))
+    (String.concat " " (List.map string_of_int expected));
+  let sp id = Spell.get (Id.Spell.v id) in
+  eq_str "Riposte resolves its disarm"
+    (R.formula (sp 14251))
+    "A strike that becomes active after parrying an opponent's attack.  This attack deals 150% weapon damage and disarms the target for 6 sec.";
+  eq_str "Berserking resolves its duration"
+    (R.formula (sp 20554))
+    "Increases your spellcasting and attack speed by 10% for 15 sec."
 
 let () = finish ()

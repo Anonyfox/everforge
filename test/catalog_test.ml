@@ -123,4 +123,16 @@ let () =
        (fun (a : Ability.t) -> not (String.equal a.family.name ""))
        Ability.all)
 
+(* Talent-granted abilities open with their talent row, not the client's SpellLevel. *)
+let () =
+  let first path =
+    let a = Option.get (Ability.by_path path) in
+    Ability.unlock_level a (Option.get (Ability.rank a 1))
+  in
+  eq_int "Counterattack on row 4" (first "hunter/survival/counterattack") 25;
+  eq_int "Blade Flurry on row 5" (first "rogue/combat/blade-flurry") 30;
+  eq_int "Premeditation on row 3" (first "rogue/subtlety/premeditation") 20;
+  let ca = Option.get (Ability.by_path "hunter/survival/counterattack") in
+  eq_int "Counterattack rank 2 from the trainer" (Ability.unlock_level ca (Option.get (Ability.rank ca 2))) 30
+
 let () = finish ()

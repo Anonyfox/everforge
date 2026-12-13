@@ -286,21 +286,26 @@ let justified_other =
 
 type amount = { min : float; max : float }
 
-(** The caster level the client uses for per-level growth: clamped to the
-    spell's base level below and its max level above (0 means no cap). *)
-let scaling_level (s : Schema.spell) ~level =
-  (* Never below the spell's own level: growth is never negative (Conjure Water
-     468766, learned at 60, would otherwise conjure -98 bottles at level 1). *)
-  let l = max level (max s.levels.base s.levels.spell) in
-  if s.levels.max > 0 then min l s.levels.max else l
+(** The levels of per-level growth: from the spell's base level up to the
+    caster level, which stops at the spell's max level (0 means no cap); never
+    negative.
+
+    Base level, not spell level: Forever's logs show it (wowsims/forever
+    EV-0257, 2026-11-11 to 12-02, 9,637 hits). Frost Oil and Shadow Oil, base
+    level 0 and spell levels 8 and 12, land for 39 to 44 and 63 to 72 at their
+    caps, as counting from 0 gives; counting from the spell level would give 33
+    to 38 and 52 to 61. 48 spells of the closure have the two levels apart
+    (Cower, Prowl, Vindication's debuff 440667). *)
+let growth_levels (s : Schema.spell) ~level =
+  let l = if s.levels.max > 0 then min level s.levels.max else level in
+  max 0 (l - s.levels.base)
 
 (** The client's value of an effect for a caster level and combo points, before
     spell power, talents and modifiers.
 
     - Variance spreads the base points only: [base × (1 ∓ variance / 2)].
     - Per-level growth is added after:
-      [points_per_level × (level − spell level)], the level clamped by
-      [scaling_level].
+      [points_per_level × growth_levels].
     - Combo points add [points_per_combo_point × combo_points].
 
     The order is the Rust core's, measured on Healing Touch tooltips (build
@@ -310,10 +315,7 @@ let scaling_level (s : Schema.spell) ~level =
     from 5 to 6). *)
 let base_amount (s : Schema.spell) (e : Schema.spell_effect) ~level
     ~combo_points : amount =
-  let growth =
-    e.real_points_per_level
-    *. float_of_int (scaling_level s ~level - s.levels.spell)
-  in
+  let growth = e.real_points_per_level *. float_of_int (growth_levels s ~level) in
   let extra =
     growth +. (e.points_per_combo_point *. float_of_int combo_points)
   in

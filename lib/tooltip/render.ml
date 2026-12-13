@@ -205,12 +205,16 @@ let json_number params key =
 (* Coefficients Blizzard announced for the server that the client lacks
    (Curated.Correction, official notes): Swipe's 3% of attack power, Thorns'
    and Retribution Aura's 6% of spell power. A rule recorded on one rank holds
-   for the whole family. *)
+   for the whole family. Only announced ones: shares measured from logs
+   (Eviscerate's, Rend's) are server behaviour the game's tooltip never
+   shows, and the simulation reads them from Correction directly. *)
 let corrected_coefficients (s : Schema.spell) (e : Schema.spell_effect) =
   let rules spell =
     List.filter_map
       (fun (c : Curated.Correction.t) ->
-        match c.field with Rule r -> Some (r, c.params) | _ -> None)
+        match (c.field, c.source) with
+        | Rule r, Basics.Provenance.Official_notes _ -> Some (r, c.params)
+        | _ -> None)
       (Curated.Correction.of_spell spell)
   in
   let own = rules s.id in
@@ -352,12 +356,16 @@ let rec var st (self : Schema.spell) (r : T.spell_ref) (x : T.var) : v =
   let spell =
     match r with
     | Self -> Some self
-    | Other id -> Catalog.Spell.find id
+    | Other id -> (
+        match Catalog.Spell.find id with
+        | Some s -> Some s
+        | None -> Option.bind (Curated.Spell_alias.find id) Catalog.Spell.find)
   in
   let name = var_name r x in
   match spell with
   | None ->
-      (* 22 references of this build name spells the client does not have. *)
+      (* Spells the client does not ship and no alias resolves
+         (Curated.Spell_alias). *)
       miss st name "the spell is not in this build";
       F ((match st.mode with Formula -> "?" | Values _ -> name), Atom)
   | Some s -> (

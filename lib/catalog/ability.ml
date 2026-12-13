@@ -119,7 +119,10 @@ let unlock_level ?(talented = 0) a (r : rank) =
   match a.family.talent with
   | Some node when Int.equal r.number a.family.ranks.(0).number -> (
       match Talent.find node with
-      | Some n -> max r.learned_at (Talent.level_for_row ~talented n.row)
+      (* The talent grants the first rank when its row opens; the client's SpellLevel is not kept
+         in step with the trees (Counterattack 19306 says 30 though Blizzard moved it to row 4,
+         level 25, on 2026-09-30; Blade Flurry 13877 says 1 at row 5). *)
+      | Some n -> Talent.level_for_row ~talented n.row
       | None -> r.learned_at)
   | _ -> r.learned_at
 

@@ -18,6 +18,7 @@ let workloads =
   [
     ("class.find", fun () -> ignore (Class.find Class.druid));
     ("race.by_slug", fun () -> ignore (Race.by_slug "windshaper-skyborne"));
+    ("spell.find", fun () -> ignore (Spell.find (Id.Spell.v 25292)));
     ( "rng.float x1000",
       fun () ->
         let r = Rng.make 1 in
@@ -26,8 +27,16 @@ let workloads =
         done );
   ]
 
+(* Tooltips: the self-test vector renders 2,227 tooltips (formula and values modes over the
+   sampled spells and talents); the line is the cost per tooltip. *)
+let tooltip_per_render () =
+  let n = Array.length (Everforge.Selftest.tooltip_vector ()) in
+  let t = time_ns ~runs:1 (fun () -> Everforge.Selftest.tooltip_vector ()) in
+  t /. float_of_int n
+
 let () =
   List.iter
     (fun (name, f) ->
       Printf.printf "%-24s %10.1f ns\n" name (time_ns ~runs:10_000 f))
-    workloads
+    workloads;
+  Printf.printf "%-24s %10.1f ns\n" "tooltip.render" (tooltip_per_render ())

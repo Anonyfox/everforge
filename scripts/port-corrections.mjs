@@ -27,7 +27,9 @@ for (const f of readdirSync(dir).filter((f) => f.endsWith('.tsv')).sort()) {
     const [id, verdict, spell, field, values, provenance, , action] = r.split('\t');
     if (!['port-value', 'port-rule'].includes(verdict)) continue;
     const where = `${f} ${id}`;
-    if (!inputs.has(id)) errors.push(`${where}: unknown id`);
+    // Rows ported from the Rust core name its record; rows added from research since name their
+    // evidence instead ("wowsims:EV-0073", "evidence:blizzard-hotfix-2026-12-01").
+    if (!inputs.has(id) && !/^(wowsims|evidence):\S+$/.test(id)) errors.push(`${where}: unknown id`);
     if (!/^(client:.+|official:\S+\|\d{4}-\d{2}-\d{2}|measured:\d{4}-\d{2}-\d{2}\|.+|historical:.+|assumption:.+)$/.test(provenance ?? '')) errors.push(`${where}: provenance ${provenance}`);
     if (verdict === 'port-rule') {
       if (!/^rule:[a-z0-9_]+$/.test(field)) errors.push(`${where}: field ${field}`);
@@ -43,6 +45,8 @@ for (const f of readdirSync(dir).filter((f) => f.endsWith('.tsv')).sort()) {
       const p = JSON.parse(values);
       const pairs = [...inputs.get(id).rust.matchAll(/spell_id: SpellId::new\((\d+)\),\s*flat_bonus: (\d+)/g)].map((m) => +m[1]);
       const aside = Object.keys(p).filter((k) => /^(unmeasured|historical)/.test(k));
+      if (p.historical_ranks && !(Array.isArray(p.historical_ranks) && p.historical_ranks.every((n) => Number.isInteger(n) && n >= 1)))
+        errors.push(`${where}: historical_ranks must list rank numbers`);
       for (const [i, s] of pairs.entries()) {
         if (!spells.has(s)) errors.push(`${where}: spell ${s} not in 71346`);
         const rank = {};
@@ -55,7 +59,11 @@ for (const f of readdirSync(dir).filter((f) => f.endsWith('.tsv')).sort()) {
         }
         if (!('flat' in rank)) errors.push(`${where}: no flat_bonus`);
         const note = [clean(action), ...aside.map((k) => `${k}: ${JSON.stringify(p[k])}`)].filter(Boolean).join('; ');
-        out.push([s, 'rule:threat_bonus', JSON.stringify(rank), provenance, note, id]);
+        // Ranks the row names in historical_ranks were not measured: they keep the row's value but
+        // say so in their provenance instead of borrowing the measured ranks'.
+        const unmeasured = (p.historical_ranks ?? []).includes(i + 1);
+        const prov = unmeasured ? `historical:unmeasured rank ${i + 1} (${id}); see note` : provenance;
+        out.push([s, 'rule:threat_bonus', JSON.stringify(rank), prov, note, id]);
       }
       continue;
     }
@@ -69,6 +77,13 @@ for (const f of readdirSync(dir).filter((f) => f.endsWith('.tsv')).sort()) {
       out.push([s, field, v, provenance, clean(action), id]);
     }
   }
+}
+// One row per spell and field: Correction.find returns the first, so a second would be lost.
+const keys = new Map();
+for (const r of out) {
+  const k = `${r[0]}\t${r[1]}`;
+  if (keys.has(k)) errors.push(`spell ${r[0]} ${r[1]}: from both ${keys.get(k)} and ${r[5]}`);
+  else keys.set(k, r[5]);
 }
 if (errors.length) { console.error(errors.join('\n')); process.exit(1); }
 out.sort((a, b) => a[0] - b[0] || a[1].localeCompare(b[1]));

@@ -661,7 +661,7 @@ let () =
    built by scripts/port-corrections.mjs from curation/review/corrections/). *)
 let () =
   let all = Correction.all in
-  eq_int "corrections" (List.length all) 134;
+  eq_int "corrections" (List.length all) 244;
   List.iter
     (fun (c : Correction.t) ->
       let name =
@@ -699,15 +699,15 @@ let () =
      with
     | Some { source = Provenance.Official_notes _; _ } -> true
     | _ -> false);
-  (* Vindication: rank/3 of helper 440667's effect at the caster level. The client grows it
-     from spell level 1 (Forever's talent tooltip reads -2/-4/-6 at level 1), so level 60 gives
-     200.5 at full rank, not the Rust port's 204. *)
+  (* Vindication: rank/3 of helper 440667's effect at the caster level, growing from its
+     BaseLevel 0 (wowsims/forever EV-0257): 204 at level 60 at full rank. *)
   let helper l =
     let s = spell 440667 in
     (Effect.base_amount s s.effects.(0) ~level:l ~combo_points:0).min
   in
-  check "Vindication helper at 1 is 6" (Float.equal (helper 1) 6.);
-  check "Vindication helper at 60 is -200.5" (Float.equal (helper 60) (-200.5));
+  check "Vindication helper at 1 is 2.5" (Float.equal (helper 1) 2.5);
+  check "Vindication helper at 60 is -204" (Float.equal (helper 60) (-204.));
+  check "Vindication helper stops at 60" (Float.equal (helper 65) (-204.));
   let contains s sub =
     let n = String.length sub in
     let rec go i =
@@ -720,9 +720,7 @@ let () =
        Correction.find (Id.Spell.v 9452)
          (Correction.Rule "vindication_attack_power_reduction")
      with
-    | Some c ->
-        contains c.params
-          "[66.83333333333333,133.66666666666666,200.5]"
+    | Some c -> contains c.params "[68,136,204]"
     | None -> false)
 
 let () = finish ()

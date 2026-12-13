@@ -82,8 +82,10 @@ val pet_abilities : Id.Creature_family.t -> t list
 
 val unlock_level : ?talented:int -> t -> rank -> int
 (** The first level a character can have this rank: the trainer level, and for
-    the first rank of a talent-granted ability also the level its talent row
-    opens ([Talent.level_for_row]). [talented] is the Legacy perk's rank. *)
+    the first rank of a talent-granted ability the level its talent row opens
+    ([Talent.level_for_row]) instead, since the talent grants it (Counterattack
+    rank 1 at 25 on row 4, though its client SpellLevel still says 30).
+    [talented] is the Legacy perk's rank. *)
 
 val ranks_at : ?talented:int -> t -> level:int -> rank list
 (** Ranks available at [level], lowest first. *)

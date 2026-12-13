@@ -1,7 +1,29 @@
 {
-  "comment": "Limits enforced by `npm run size` and the bench gate (PLAN.md, Performance budgets). Bundle sizes are gzipped bytes. Raised only with a recorded reason.",
-  "bundleGzipBytes": { "dist/everforge.js": 1500000 },
+  "comment": "Limits enforced by `npm run budgets` (scripts/check-budgets.mjs; run on a quiet machine, not inside npm test, since timings follow machine load; required before a release): the gzipped bundle, the cold import and every benchmarked workload, native and Node (PLAN.md, Performance budgets). Bundle sizes are gzipped bytes; times are per call. A workload listed here but not yet benchmarked is reported as pending, never silently passed. Raised only with a recorded reason.",
+  "bundleGzipBytes": {
+    "dist/everforge.js": 1500000
+  },
   "coldImportMs": 60,
-  "nativeNs": { "spell.find": 200, "evaluate.cast": 5000, "sheet.of_character": 50000 },
-  "engineMsPer180sFight": { "native": 1.0, "node": 5.0 }
+  "nativeNs": {
+    "class.find": 200,
+    "race.by_slug": 200,
+    "spell.find": 200,
+    "tooltip.render": 100000,
+    "evaluate.cast": 5000,
+    "sheet.of_character": 50000,
+    "rng.float x1000": 20000
+  },
+  "nodeNs": {
+    "class.find": 1000,
+    "race.by_slug": 1000,
+    "spell.find": 1000,
+    "tooltip.render": 250000,
+    "evaluate.cast": 25000,
+    "sheet.of_character": 250000,
+    "rng.float x1000": 60000
+  },
+  "engineMsPer180sFight": {
+    "native": 1.0,
+    "node": 5.0
+  }
 }
