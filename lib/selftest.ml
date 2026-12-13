@@ -125,3 +125,20 @@ let tooltip_vector () =
       done)
     (Catalog.Talent.nodes ());
   Array.of_list (List.rev !out)
+
+(* Rung 6: every reference preset's sheet, for the native/JS parity test. *)
+let sheet_vector () =
+  let out = ref [] in
+  let add x = out := x :: !out in
+  List.iter
+    (fun c ->
+      List.iter
+        (fun (p : Player.Reference.preset) ->
+          let s = Player.Sheet.of_character p.character in
+          List.iter add
+            [ s.health; s.mana; s.armor; s.attack_power; s.ranged_attack_power; s.melee_crit;
+              s.spell_crit.(2); s.dodge; s.parry; s.block; s.healing_power; s.spell_power.(2) ];
+          Array.iter add s.primary)
+        (Player.Reference.presets ~class_:(Basics.Id.Class.v c)))
+    [ 1; 2; 3; 4; 5; 7; 8; 9; 11 ];
+  Array.of_list (List.rev !out)

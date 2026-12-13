@@ -31,6 +31,9 @@ type t = {
   dodge : float;
   parry : float;
   block : float;
+      (** As the character sheet shows it, for every class that may use a
+          shield; blocks happen only with one worn ([shield]). *)
+  shield : bool;
   block_value : float;
   mp5 : float;
   mana_regen_casting : float;
@@ -42,9 +45,36 @@ type t = {
   mods : Mechanics.Spell_mod.Table.t;
 }
 
+(** What the equipment adds before any aura. *)
+type gear = {
+  stats : (Stat.item * float) list;  (** Item and enchant stats. *)
+  item_armor : float;  (** The items' own armor, which percent armor auras scale. *)
+  shield : bool;
+  main : (float * float * int) option;  (** Min, max, speed ms. *)
+  off : (float * float * int) option;
+  ranged : (float * float * int) option;
+  spells : Id.Spell.t list;  (** Equip spells, enchant equip spells, active set bonuses. *)
+  worn : (int * int) list;
+      (** Item class and subclass of each item worn: spells that need a weapon
+          type (Hack and Slash with a dagger) count only with one. *)
+}
+
+val no_gear : gear
+
+val gear_of : Loadout.t -> gear
+(** From catalog items: [Rules.Item_scaling] stats and armor, weapon damage,
+    enchants, equip spells, set bonuses by pieces worn. *)
+
+val compute : Character.t -> gear -> t
+(** The fold with gear given directly, e.g. a profile's server-side item stats. *)
+
 val of_character : Character.t -> t
+(** [compute c (gear_of c.gear)]. *)
 
 val with_extra : t -> (Stat.item * float) list -> t
 (** Re-derive with extra stats; for stat weights and comparisons. *)
 
-val crit_multiplier : t -> [ `Melee | `Spell | `Heal ] -> float
+val crit_multiplier : ?spell:Schema.spell -> t -> [ `Melee | `Spell | `Heal ] -> float
+(** 2 for melee and ranged, 1.5 for spells and heals; with [spell], the
+    character's crit damage modifiers for it raise the bonus part (Impale +20%:
+    2.2). *)

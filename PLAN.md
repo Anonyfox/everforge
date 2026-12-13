@@ -40,7 +40,7 @@ to its own site built on everforge (decision O5).
 | 3 | Rules | Done, refined 2026-12-13 with Forever measurements (wowsims/forever evidence; Blizzard hotfixes): 15 health per Stamina since 2026-12-01; Spirit mana Spirit/4 a second to 50, 6.25 + Spirit/8 above; level 60 health regen 1.517 × class rates on a 2.02 s tick; Rage from white hits by swing time (3.46, two-hand 4.5, crit ×2) and from damage taken with the assumed-armor curve; resistance constant 8L + 19, 75% partial cap, binary spells; downranking only for heals (clamp((32 + MaxLevel − level)/20, 0.1, 1)); heal threat 0.25 for Holy Light, Flash of Light, Holy Shock. Base attributes measured 2026-12-13 from Blizzard's Profile API (11,009 characters; `scripts/base-attributes`): class row plus race offset for all 56 pairs at levels 10 to 60, Hunter and Shaman with new class rows, values before percentage racials; levels 1 to 9 use Classic's class rows. Before: attributes, base stats (client pools, mangoszero attributes), armor, attack tables, spell hit, resistance, threat, regeneration and rage, spell scaling and downranking, item stats, ratings, armor and weapon damage (exam: 458 Forever tooltip values, 0 mismatches), movement and mounts. 1,039 formula values bit-identical native/JS. |
 | 4 | Mechanics | Done. 4.1–4.4: every effect, aura and modifier op of the shipped data named against the modern client numbering (audit test: no unexplained `Other`); effect values (variance on base points, growth and combo points on top); procs (41 of 45 Rust records identical, 4 client changes); talent ranks from `TraitDefinitionEffectPoints` curves (exam: 467 talents, 1,760 per-rank values against Forever tooltips); the indexed modifier table with the server's special cases. 4.5 and the 2026-12-13 closing pass: 244 corrections in `curation/corrections.tsv` (143 measured in Forever logs or sheets, 44 from Blizzard's notes, 10 client rows, 9 historical and 38 rank expansions still to read in a log), each with its origin. The closing pass researched every open estimate and owner question and audited everforge against wowsims/forever's 498 server-side overrides (62 measured values added, 3 contradicted values replaced). What still needs data is in `curation/review/corrections/MEASURE.md`. |
 | 5 | Tooltips | Done. `Template.parse` reads all 5,870 templates and variable sets of the build, with no token left as text; `Render.formula`, `values` and `segments` render them (talent ranks, talent and aura modifiers, official coefficients from `Correction`). Exams: Forever's own tooltips on 60.tools (1,314 spells and 1,210 talent ranks equal; 60 and 65 differences, each with a named cause); the Rust renderer (3,351 of its formula and values renders equal, 587 differences categorised); native and JS identical on 2,227 renders. |
-| 6 | Player | interfaces only |
+| 6 | Player | Done 2026-12-13, examined against Blizzard's Profile API (real Forever characters): talent builds (2,000 real builds legal at their level, codes read back), loadouts (slots, two-hand, unique, class, race, armor and weapon skills by level from SkillRaceClassInfo, Dual Wield), known spells, the character sheet (2,199 real sheets: attributes, armor, attack power, ranged attack power, spell crit, dodge, parry, block; per-level crit, dodge and spell-crit rates measured into curation/sheet-curves.tsv), 101 reference presets of typical real characters. |
 | 7 | Simulation | 7.1 RNG done (native/JS parity tested); the rest are interfaces |
 | 8 | Assets | package entry points, CLI and self-hosted links done; no icons yet |
 | 9 | JS API | classes, races, icons, RNG |
@@ -401,13 +401,42 @@ Also `combat_estimates.rs` (`reference_attributes`, `reference_attack_dps`, `phy
    - Native and JS: `Selftest.tooltip_vector` (2,227 renders) is identical in both builds (`js/test/rules.test.mjs`).
 4. **Settled after the rung (2026-12-13).** Per-level growth counts from a spell's base level, as Forever's logs show (wowsims/forever EV-0257: Frost Oil and Shadow Oil, 9,637 hits); `Effect.growth_levels` replaces the spell-level reading, which moved 48 spells (60.tools counts from the spell level: named differences `60tools-growth-from-spell-level`). Vindication's 68/136/204 at level 60 follows and stands. References to spells the client does not ship: Riposte, Berserking and Flamestrike's aura resolve through `Curated.Spell_alias`; the other 19 sit in text no Forever player reads and are pinned by reason in the exam.
 
-### Rung 6: player
+### Rung 6: player (done)
 
-1. **Talents.** Legal builds (row gates, prerequisites, budget by level including Legacy perks), compact build codes that are URL-safe, and errors that say why.
-2. **Loadout.** Slots, two-hand and off-hand rules, class and race restrictions, enchants and temporary imbues.
-3. **`Character.known_spells`.**
-4. **`Sheet.of_character`.** Folds base stats, gear (via Item_scaling), set bonuses, enchants, buffs (aura effects), talents (stat and modifier auras), forms and Legacy perks, in the client's order. Exam: five real characters' in-game sheets per class at level 60, and three levelling characters, match exactly.
-5. **`Reference` presets.** One per class, role and level band (10/20/30/40/50/60), replacing the per-page preset tables of the site (about 24 models). Every preset is an `Assumption`.
+Examined against Blizzard's Profile API (`profile-forever-eu`, read 2026-12-13): talent builds,
+equipment and the game's own character sheets of real Forever characters
+(`scripts/base-attributes`, fixtures in `test/fixtures/profiles/`, names never kept).
+
+1. **Talents.** Builds checked as a whole (class, max rank, row gates of five points a row above,
+   prerequisites, points by level with Legacy Talented). TraitEdge type 2 is "sufficient for
+   availability": one parent with the ranks opens a node (Intimidation has two). Codes
+   `<class>.<tab>.<tab>.<tab>`, one digit per node; errors say why. Exam: 2,000 real builds legal at
+   their level (255 with Talented), tree totals equal the API's, every code reads back.
+2. **Loadout.** Slots by InventoryType, two-hand against off-hand, unique-equipped, item class and
+   race restrictions, required level, armor and weapon skills from SkillRaceClassInfo (Plate Mail
+   and Mail at 40, Dual Wield at 10 for Rogues and 20 for Warriors and Hunters, from the start for
+   Shamans), temporary enchants on weapons. Races map to mask bits by ChrRaces.PlayableRaceBit.
+3. **Known spells.** Class, racial and equipment-skill families at the level; talent-granted
+   ones with their talent (the first rank at the talent row's level); what taken talents teach.
+4. **Sheet.** TrinityCore's fold: attributes ((base × base %) + flat) × total %, one floor; health
+   and mana; armor (item and enchant armor as base); attack power (3 or 2 × level − 20, −10, −20 by
+   class); ranged attack power (2 × level − 20 Hunters, level − 20 Warriors and Rogues, else 0);
+   crit, dodge and spell crit from the measured per-level rates; parry, block (shown for every
+   shield class, as the game does) and Defense; the modifier table. Talents count when passive, in
+   their form, and with their weapon type; stance passives only in their stance; granted passives
+   scale with the talent's rank. Exam: 2,199 real sheets whose attributes match; health 1,780,
+   armor 2,116, attack power 1,920, ranged attack power 2,072, spell crit 2,140, dodge 2,090, parry
+   2,160, block 2,197 equal. The rest is logout state the profiles cannot show (health below
+   maximum, Hunters' aspects and Shamans' imbues); melee crit carries weapon skill (0.04% a point
+   below the level's maximum, not in the profiles): 95% are exact or whole skill points short.
+   The level 60 rates equal wowsims/forever's published ones.
+5. **Reference presets.** 101: per class, role and level band the most common build legal
+   without Legacy perks and the median gear of real characters (`curation/presets.tsv`); each an
+   `Assumption` that says so. Missing: a level 10 Restoration Shaman (one character listed).
+
+Open: a character's trained Defense and weapon skill are not modelled (the sheet assumes the
+level's maximum); Hunter and Shaman base attributes and all rates below level 10 are Classic's,
+interpolated (the API lists no character below 10).
 
 ### Rung 7: simulation
 

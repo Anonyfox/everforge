@@ -44,49 +44,32 @@ let armor_from_agility a = a *. armor_per_agility
 let block_value_from_strength s =
   Float.floor (Float.max 0. s /. block_value_per_strength)
 
-(* Classic level-1 and level-60 Agility per 1% crit and dodge (CMaNGOS Player.cpp
-   GetMeleeCritFromAgility / GetDodgeFromAgility), interpolated linearly in level. *)
-let curve c =
-  match Id.Class.to_int c with
-  | 1 -> (3.9, 20.0, 3.9, 20.0)
-  | 2 | 7 | 11 -> (4.6, 20.0, 4.6, 20.0)
-  | 3 -> (3.5, 53.0, 1.8, 26.5)
-  | 4 -> (2.2, 29.0, 1.1, 14.5)
-  | 5 -> (11.0, 20.0, 11.0, 20.0)
-  | 8 -> (12.9, 20.0, 12.9, 20.0)
-  | 9 -> (8.4, 20.0, 8.4, 20.0)
-  | _ -> (20.0, 20.0, 20.0, 20.0)
+(* Per class and level, from curation/sheet-curves.tsv (Forever profiles, 2026-12-13): percent of
+   dodge and melee crit per Agility, of spell crit per Intellect, and the class bases. *)
+let curve_row ~class_ ~level =
+  let c = Id.Class.to_int class_ and l = max 1 (min 60 level) in
+  Array.find_opt (fun (c', l', _, _, _, _, _, _) -> c = c' && l = l') Data.Sheet_curves_data.rows
 
-let interpolate at1 at60 level =
-  let level = float_of_int (max 1 (min 60 level)) in
-  at1 +. ((at60 -. at1) *. (level -. 1.) /. 59.)
+let per_point f ~class_ ~level =
+  match curve_row ~class_ ~level with Some r -> f r | None -> 0.
 
-let agility_per_melee_crit ~class_ ~level =
-  let c1, c60, _, _ = curve class_ in
-  interpolate c1 c60 level
+let melee_crit_per_agility = per_point (fun (_, _, _, k, _, _, _, _) -> k)
+let dodge_per_agility = per_point (fun (_, _, d, _, _, _, _, _) -> d)
+let spell_crit_per_intellect = per_point (fun (_, _, _, _, s, _, _, _) -> s)
+let inverse x = if x > 0. then 1. /. x else Float.infinity
+let agility_per_melee_crit ~class_ ~level = inverse (melee_crit_per_agility ~class_ ~level)
+let agility_per_dodge ~class_ ~level = inverse (dodge_per_agility ~class_ ~level)
 
-let agility_per_dodge ~class_ ~level =
-  let _, _, d1, d60 = curve class_ in
-  interpolate d1 d60 level
+let melee_crit_from_agility ~class_ ~level a = a *. melee_crit_per_agility ~class_ ~level
+let dodge_from_agility ~class_ ~level a = a *. dodge_per_agility ~class_ ~level
 
-let melee_crit_from_agility ~class_ ~level a =
-  a /. agility_per_melee_crit ~class_ ~level
-
-let dodge_from_agility ~class_ ~level a = a /. agility_per_dodge ~class_ ~level
-
-(* Classic Intellect per 1% spell crit: base + per level (CMaNGOS Player.cpp). *)
 let intellect_per_spell_crit ~class_ ~level =
-  let l = float_of_int level in
-  match Id.Class.to_int class_ with
-  | 2 | 8 -> Some (14.77 +. (0.65 *. l))
-  | 5 -> Some (10.03 +. (0.82 *. l))
-  | 7 -> Some (11.51 +. (0.80 *. l))
-  | 9 -> Some (11.30 +. (0.82 *. l))
-  | 11 -> Some (12.41 +. (0.79 *. l))
-  | _ -> None
+  let x = spell_crit_per_intellect ~class_ ~level in
+  if x > 0. then Some (1. /. x) else None
 
 let spell_crit_from_intellect ~class_ ~level i =
-  Option.map (fun per -> i /. per) (intellect_per_spell_crit ~class_ ~level)
+  let x = spell_crit_per_intellect ~class_ ~level in
+  if x > 0. then Some (i *. x) else None
 
 let basic_attack_crit_rage_multiplier c =
   if class_is c [ 1; 11 ] then 2. else 1.
@@ -110,3 +93,26 @@ let sheet_source =
         "Forever beta character sheets (anonyfox.com attributes.rs): Shaman \
          13, Druid 16, Warrior 20";
     }
+
+(* {1 Level and class bases} Fitted on Forever character profiles (Blizzard's Profile API,
+   3,000 characters, 2026-12-13; scripts/base-attributes); see the .mli. *)
+
+let attack_power_from_level ~class_ ?(form = Humanoid) ~level () =
+  let l = float_of_int level in
+  match (Id.Class.to_int class_, form) with
+  | (1 | 2), _ -> (3. *. l) -. 20.
+  | (3 | 4 | 7), _ -> (2. *. l) -. 20.
+  | 11, (Cat | Bear) -> (2. *. l) -. 20.
+  | 11, _ -> -20.
+  | _ -> -10.
+
+let ranged_attack_power_from_level ~class_ ~level =
+  let l = float_of_int level in
+  match Id.Class.to_int class_ with
+  | 3 -> (2. *. l) -. 20.
+  | 1 | 4 -> l -. 20.
+  | _ -> 0.
+
+let base_melee_crit = per_point (fun (_, _, _, _, _, _, bc, _) -> bc)
+let base_spell_crit = per_point (fun (_, _, _, _, _, _, _, bs) -> bs)
+let base_dodge = per_point (fun (_, _, _, _, _, bd, _, _) -> bd)

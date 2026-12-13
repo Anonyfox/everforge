@@ -190,3 +190,36 @@ let corrections ctx b =
             (where ^ ": expected spell, field, values, provenance, note, origin"))
     (rows ctx "corrections.tsv");
   Printf.bprintf b "]\n"
+
+(* curation/sheet-curves.tsv: per class and level, percent of dodge and melee crit per Agility and
+   of spell crit per Intellect, with the class bases (Forever profiles; scripts/base-attributes). *)
+let sheet_curves ctx b =
+  Printf.bprintf b
+    "(* class, level, dodge, melee crit, spell crit per point (percent), base dodge, base crit, \
+     base spell crit *)\n\
+     let rows : (int * int * float * float * float * float * float * float) array = [|\n";
+  List.iter
+    (function
+      | where, c :: l :: d :: k :: s :: bd :: bc :: bs :: _ ->
+          let f x = match float_of_string_opt x with Some v -> v | None -> failwith (where ^ ": not a number") in
+          let n x = match int_of_string_opt x with Some v -> v | None -> failwith (where ^ ": not a number") in
+          Printf.bprintf b "  (%d, %d, %s, %s, %s, %s, %s, %s);\n" (n c) (n l) (Emit.float (f d))
+            (Emit.float (f k)) (Emit.float (f s)) (Emit.float (f bd)) (Emit.float (f bc)) (Emit.float (f bs))
+      | where, _ -> failwith (where ^ ": expected 8 columns and a source"))
+    (rows ctx "sheet-curves.tsv");
+  Printf.bprintf b "|]\n"
+
+(* curation/presets.tsv: reference characters per class, role and level band (rung 6.5). *)
+let presets ctx b =
+  Printf.bprintf b
+    "(* class, role, level, characters behind the build, characters behind the gear, talents \
+     (TraitDefinition:rank), gear totals (stat=value), item armor *)\n\
+     let rows : (int * string * int * int * int * string * string * int) array = [|\n";
+  List.iter
+    (function
+      | where, c :: role :: l :: nb :: ng :: talents :: gear :: armor :: _ ->
+          let n x = match int_of_string_opt x with Some v -> v | None -> failwith (where ^ ": not a number") in
+          Printf.bprintf b "  (%d, %S, %d, %d, %d, %S, %S, %d);\n" (n c) role (n l) (n nb) (n ng) talents gear (n armor)
+      | where, _ -> failwith (where ^ ": expected 8 columns"))
+    (rows ctx "presets.tsv");
+  Printf.bprintf b "|]\n"

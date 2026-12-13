@@ -21,6 +21,7 @@
   build_info.ml
   factions_data.ml
   power_types_data.ml
+  skill_access_data.ml
   classes_data.ml
   races_data.ml
   skill_lines_data.ml
@@ -53,6 +54,8 @@
   legacy_data.ml
   game_tables_data.ml
   base_attributes_data.ml
+  sheet_curves_data.ml
+  presets_data.ml
   mounts_data.ml
   corrections_data.ml)
  (deps

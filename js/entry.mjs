@@ -38,3 +38,4 @@ export const rngFloats = b.rng_floats;
 export const _rulesVector = b.rules_vector;
 /** Tooltip self-test vector (tests only; same texts as the native build). */
 export const _tooltipVector = b.tooltip_vector;
+export const _sheetVector = b.sheet_vector;

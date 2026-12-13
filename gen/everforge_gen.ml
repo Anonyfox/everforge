@@ -57,6 +57,28 @@ let power_types ctx b =
     t.rows;
   bprintf b "]\n"
 
+(* SkillRaceClassInfo rows of the equipment skills: which classes and races may use an armor
+   type, a weapon type or Dual Wield, and from which level (Plate Mail at 40 for Warriors and
+   Paladins; Dual Wield at 10 for Rogues, 20 for Warriors and Hunters, from the start for
+   Shamans in Forever). *)
+let equipment_skills =
+  [ 43; 44; 45; 46; 54; 55; 118; 136; 160; 172; 173; 176; 226; 228; 229; 293; 413; 414; 415; 433; 473 ]
+
+let skill_access ctx b =
+  let t = table ctx "SkillRaceClassInfo" in
+  let i = Table.int t in
+  bprintf b
+    "(* skill line, class mask, race masks (two words, -1 every race), availability, min level *)\n\
+     let rows : (int * int * int * int * int * int) array = [|\n";
+  Array.iter
+    (fun r ->
+      let skill = i "SkillID" r in
+      if List.mem skill equipment_skills then
+        bprintf b "  (%d, %d, %d, %d, %d, %d);\n" skill (i "ClassMask" r) (i "RaceMasks_0" r)
+          (i "RaceMasks_1" r) (i "Availability" r) (i "MinLevel" r))
+    t.rows;
+  bprintf b "|]\n"
+
 let classes ctx b =
   let t = table ctx "ChrClasses" in
   let g = Table.int t and s = Table.str t in
@@ -133,10 +155,11 @@ let races ctx b =
         bprintf b
           "  { id = Id.Race.Race %d; name = %S; token = %S; slug = %S; faction \
            = Id.Faction.Faction %d;\n\
-          \    playable = true; creature_type = %d; flags = %d };\n"
+          \    playable = true; creature_type = %d; flags = %d; race_bit = %d };\n"
           id (s "Name_lang" r) (s "ClientFileString" r) slug faction
           (g "CreatureType" r)
           (i32 (g "Flags" r))
+          (g "PlayableRaceBit" r)
       end)
     t.rows;
   bprintf b "]\n\n(* Named IDs, so callers can write [Race.night_elf]. *)\n";
@@ -169,6 +192,7 @@ let generators =
     ("build_info", build_info);
     ("factions_data", factions);
     ("power_types_data", power_types);
+    ("skill_access_data", skill_access);
     ("classes_data", classes);
     ("races_data", races);
     ("skill_lines_data", skill_lines);
@@ -184,6 +208,8 @@ let generators =
     ("legacy_data", Talents.legacy);
     ("game_tables_data", Items.game_tables);
     ("base_attributes_data", Curation.base_attributes);
+    ("sheet_curves_data", Curation.sheet_curves);
+    ("presets_data", Curation.presets);
     ("corrections_data", Curation.corrections);
     ("mounts_data", Items.mounts);
     ("test_items_data", Items.test_items);

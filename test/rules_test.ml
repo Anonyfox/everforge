@@ -55,36 +55,26 @@ let () =
     (ranged_attack_power ~class_:warrior ~agility:36.)
     72.;
   close "defense 5 points" (5. *. defense_per_point) 0.20;
-  (* Level 60 rates (attributes.rs). *)
-  close "rogue 29 agi 1% crit"
-    (melee_crit_from_agility ~class_:rogue ~level:60 29.)
-    1.;
-  close "rogue 29 agi 2% dodge"
-    (dodge_from_agility ~class_:rogue ~level:60 29.)
-    2.;
-  close "hunter 53 agi 1% crit"
-    (melee_crit_from_agility ~class_:hunter ~level:60 53.)
-    1.;
+  (* Level 60 rates, measured on Forever profiles (curation/sheet-curves.tsv): the client
+     tables' four-decimal values, which wowsims/forever's CritPerAgiMaxLevel also has. *)
+  close "rogue 29 agi crit" (melee_crit_from_agility ~class_:rogue ~level:60 29.) (29. *. 0.0345);
+  close "rogue 29 agi dodge, twice the crit" (dodge_from_agility ~class_:rogue ~level:60 29.) (29. *. 0.0690);
+  close "hunter 53 agi crit" (melee_crit_from_agility ~class_:hunter ~level:60 53.) (53. *. 0.0189);
   close "hunter ranged ap"
     (ranged_attack_power ~class_:hunter ~agility:53.)
     106.;
-  close "shaman 89 agi"
-    (melee_crit_from_agility ~class_:shaman ~level:60 89.)
-    4.45;
-  (* Intellect per spell crit and the 20-point break. *)
-  close "shaman int 20"
-    (Option.get (spell_crit_from_intellect ~class_:shaman ~level:20 27.51))
-    1.;
-  close "shaman int 60"
-    (Option.get (spell_crit_from_intellect ~class_:shaman ~level:60 59.51))
-    1.;
+  close "shaman 89 agi" (melee_crit_from_agility ~class_:shaman ~level:60 89.) (89. *. 0.0508);
+  close "warrior 10 dodge" (dodge_from_agility ~class_:warrior ~level:10 26.) (26. *. 0.1923);
+  close "shaman int 60" (Option.get (spell_crit_from_intellect ~class_:shaman ~level:60 100.)) 1.69;
+  close "mage base spell crit" (base_spell_crit ~class_:Class.mage ~level:60) 0.2;
+  close "priest base dodge" (base_dodge ~class_:Class.priest ~level:30) 3.0;
   close "mage 18+5 int"
     (mana_from_intellect ~class_:mage 23.
     -. mana_from_intellect ~class_:mage 18.)
     47.;
   close "warrior no mana" (mana_from_intellect ~class_:warrior 28.) 0.;
-  check "hunter no int curve"
-    (Option.is_none (intellect_per_spell_crit ~class_:hunter ~level:60));
+  check "warrior no spell crit from intellect"
+    (Option.is_none (intellect_per_spell_crit ~class_:warrior ~level:60));
   (* 1 a point to 20, then 15 (Blizzard 2026-12-01; the Forever beta sheets read 10). *)
   close "stamina 18+5" (health_from_stamina 23. -. health_from_stamina 18.) 47.;
   close "stamina 40+5" (health_from_stamina 45. -. health_from_stamina 40.) 75.;

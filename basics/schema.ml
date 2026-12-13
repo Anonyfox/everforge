@@ -65,6 +65,9 @@ type race = {
   playable : bool;
   creature_type : int;
   flags : int;
+  race_bit : int;
+      (** [ChrRaces.PlayableRaceBit]: the race's bit in the client's two-word
+          race masks (Skyborne 32 and 33). *)
 }
 
 (** {1 Skill lines} *)
