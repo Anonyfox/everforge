@@ -3,8 +3,8 @@
     ThreatContainer::selectNextVictim). Taunt sets the caster's threat to the
     highest entry. Per-point threat of healing, resource gains and damage are
     Classic rules; stance, form and talent multipliers come from the client's
-    [MOD_THREAT] auras (mechanics, rung 4). Historical estimates except the heal
-    and rage rules marked as measured. *)
+    [MOD_THREAT] auras (mechanics). Historical estimates except the heal and
+    rage rules marked as measured. *)
 
 type range = Melee | Ranged
 

@@ -9,7 +9,7 @@ Entertainment.
   Entertainment's. The formulas are the game's rules written down as maths.
 - **Icons:** the art belongs to Blizzard Entertainment. The library only links to Blizzard's own
   render service (`render.worldofwarcraft.com`); the optional `everforge-assets` package carries
-  copies so apps can work offline.
+  copies, read from the game client's files, so apps can work offline.
 
 World of Warcraft, Warcraft and Blizzard Entertainment are trademarks or registered trademarks of
 Blizzard Entertainment, Inc. in the U.S. and/or other countries. Play the game at

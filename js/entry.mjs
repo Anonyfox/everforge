@@ -1,41 +1,127 @@
-// The npm package's single entry. Re-exports the Melange bindings under their JS names.
-// Everything is in one module graph that esbuild flattens into one file per format.
+// The npm package's single entry: the public names and argument shapes of the Melange bindings
+// (js/src/everforge_js.ml). esbuild flattens the module graph into one file per format.
+// Types and documentation: js/everforge.d.ts.
 import * as b from './generated/js/src/everforge_js.js';
 
-/** Pinned client build the data comes from. */
+const opt = (v) => (v === undefined ? null : v);
+
+// {1 Build, classes, races, icons}
+
 export const build = b.build;
-/** All nine classes. */
 export const classes = b.classes;
-/** All playable races. */
 export const races = b.races;
-/** A class by slug ("paladin") or client token ("PALADIN"); null if unknown. */
 export const klass = b.klass;
 export const classById = b.klass_by_id;
 export const race = b.race_by;
 export const raceById = b.race_by_id;
 
-/**
- * Link to Blizzard's original icon, Wowhead's mirror, or your own copy of the
- * everforge-assets icons: `iconUrl(icon, { base: '/static/icons/' })`.
- * @param {{fileDataId:number,name:string}} icon
- * @param {{size?:'small'|'medium'|'large', cdn?:'blizzard'|'wowhead', base?:string}} [opts]
- */
 export function iconUrl(icon, opts = {}) {
-  return b.icon_url(icon.fileDataId, icon.name, opts.size ?? 'large', opts.cdn ?? 'blizzard', opts.base ?? null);
+  return b.icon_url(icon.fileDataId, icon.name, opts.size ?? 'large', opts.cdn ?? 'blizzard', opt(opts.base));
 }
 
-/** A client spell by ID (one rank), or null. Cached per ID. */
+// {1 Spells and abilities}
+
 export const spell = b.spell;
-/** Number of spells shipped. */
 export const spellCount = b.spell_count;
+export const searchSpells = b.search_spells;
 
-/** Raw 32-bit words of the deterministic generator (unsigned), for tests and custom sims. */
-export function rngWords(seed, n) {
-  return Array.from(b.rng_words(seed, n), (w) => w >>> 0);
+export function ability(slugOrPath, opts = {}) {
+  return b.ability(slugOrPath, opt(opts.class));
 }
-export const rngFloats = b.rng_floats;
-/** Formula self-test vector (tests only; same numbers as the native build). */
+export function abilities(opts = {}) {
+  return b.abilities(opt(opts.class), opt(opts.race));
+}
+export const abilityOfSpell = b.ability_of_spell;
+
+// {1 Talents}
+
+export const talentTree = b.talent_tree;
+export function talentBuild(code, opts = {}) {
+  return b.talent_build(code, opts.level ?? 60, opts.talented ?? 0);
+}
+
+// {1 Items}
+
+export function item(idOrSlug) {
+  return typeof idOrSlug === 'number' ? b.item_by_id(idOrSlug) : b.item_by_slug(idOrSlug);
+}
+export function items(opts = {}) {
+  return b.items(opt(opts.group));
+}
+export const searchItems = b.search_items;
+export function itemSet(idOrSlug) {
+  return typeof idOrSlug === 'number' ? b.item_set_by_id(idOrSlug) : b.item_set_by_slug(idOrSlug);
+}
+export const enchant = b.enchant;
+
+// {1 Characters}
+
+const gearRows = (gear = {}) =>
+  Object.entries(gear).map(([slot, g]) =>
+    typeof g === 'number' ? [slot, g, 0, 0] : [slot, g.item, g.enchant ?? 0, g.temporary ?? 0],
+  );
+
+function character(spec) {
+  if (!spec || typeof spec !== 'object') throw new TypeError('everforge: a character spec is an object');
+  return b.character(
+    spec.class,
+    spec.race,
+    spec.level ?? 60,
+    opt(spec.talents),
+    gearRows(spec.gear),
+    spec.buffs ?? [],
+    opt(spec.form),
+    Object.entries(spec.skills ?? {}).map(([k, v]) => [Number(k), v]),
+    Object.entries(spec.legacy ?? {}),
+    Object.entries(spec.extra ?? {}),
+  );
+}
+
+export function sheet(spec) {
+  return b.sheet(character(spec));
+}
+export function validate(spec) {
+  return b.validate(character(spec));
+}
+export const presets = b.presets;
+
+// {1 Tooltips}
+
+export function tooltip(spellId, opts = {}) {
+  const aura = opts.text === 'aura';
+  if (opts.character) return b.character_tooltip(spellId, aura, character(opts.character));
+  return b.tooltip(
+    spellId,
+    aura,
+    opts.level ?? 60,
+    opts.spellPower ?? 0,
+    opts.healing ?? 0,
+    opts.attackPower ?? 0,
+    opts.rangedAttackPower ?? 0,
+    opts.spirit ?? 0,
+    opts.comboPoints ?? 0,
+    opts.stacks ?? 1,
+    opts.female ?? false,
+  );
+}
+export function formula(spellId, opts = {}) {
+  return b.formula(spellId, opts.text === 'aura');
+}
+
+// {1 Random numbers}
+
+export function rng(seed) {
+  const r = b.rng(seed);
+  return {
+    float: () => r.float(),
+    bits32: () => r.bits32() >>> 0,
+    chance: (p) => r.chance(p),
+    range: (lo, hi) => r.range(lo, hi),
+  };
+}
+
+// {1 Parity vectors: tests only, not API}
+
 export const _rulesVector = b.rules_vector;
-/** Tooltip self-test vector (tests only; same texts as the native build). */
 export const _tooltipVector = b.tooltip_vector;
 export const _sheetVector = b.sheet_vector;

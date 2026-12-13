@@ -1,4 +1,4 @@
-(* Talents: the live trait trees (PLAN rung 2.5).
+(* Talents: the live trait trees.
 
    Forever gives each class one trait tree holding its three tabs side by side. The live trees
    are the nine that SkillLineXTraitTree names; other trees in the client are alternates or
@@ -52,14 +52,16 @@ let curve_at ctx =
   let x = Table.float t "Pos_0" and y = Table.float t "Pos_1" in
   fun curve at ->
     match Hashtbl.find_opt by_curve curve with
-    | None | Some [] -> failwith (sprintf "talents: curve %d has no points" curve)
+    | None | Some [] ->
+        failwith (sprintf "talents: curve %d has no points" curve)
     | Some rows ->
         let pts = List.map (fun r -> (x r, y r)) rows |> List.sort compare in
         let rec go = function
           | [ (_, v) ] -> v
           | (x0, v0) :: ((x1, v1) :: _ as rest) ->
               if at <= x0 then v0
-              else if at <= x1 then v0 +. ((v1 -. v0) *. (at -. x0) /. (x1 -. x0))
+              else if at <= x1 then
+                v0 +. ((v1 -. v0) *. (at -. x0) /. (x1 -. x0))
               else go rest
           | [] -> assert false
         in
@@ -75,7 +77,8 @@ let rank_points ctx definition max_ranks =
   |> List.map (fun r ->
       let op = Table.int t "OperationType" r in
       if op <> 0 && op <> 1 then
-        failwith (sprintf "talents: definition %d has operation %d" definition op);
+        failwith
+          (sprintf "talents: definition %d has operation %d" definition op);
       let curve = Table.int t "CurveID" r in
       ( Table.int t "EffectIndex" r,
         op = 1,

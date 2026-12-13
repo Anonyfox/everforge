@@ -1,7 +1,7 @@
 (** Procs: when an aura fires. Decodes [SpellAuraOptions.ProcTypeMask] (the
     modern client's PROC_FLAG bits, TrinityCore master [ProcFlags], checked in
-    rung 4.3 against the Rust core's 46 proc records) and holds the chance
-    model: a flat percent, or procs per minute scaled by weapon speed.
+    against the Rust core's 46 proc records) and holds the chance model: a flat
+    percent, or procs per minute scaled by weapon speed.
 
     What a proc then does (which spell it casts, extra conditions such as "Fire
     spells only") is the aura's trigger spell and family mask, or a curated rule

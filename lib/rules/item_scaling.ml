@@ -20,7 +20,7 @@ let caster (i : Schema.item) =
 
 (* The weapon subclass decides one- or two-hand damage, not the slot: a two-handed sword
    (subclass 8) listed as one-hand still uses the two-hand table (Forever item 215235). *)
-let two_handed_subclass i = List.mem i [ 1; 5; 6; 8; 10; 20 ]
+let two_handed_subclass i = List.exists (Int.equal i) [ 1; 5; 6; 8; 10; 20 ]
 
 let damage_table (i : Schema.item) =
   if not (Int.equal i.class_id 2) then None
@@ -180,8 +180,11 @@ let caster_spell_power (i : Schema.item) =
     match at T.rand_prop_points i.item_level with
     | None -> None
     | Some row ->
-        let column = match i.quality with q when q >= 4 -> 0 | 3 -> 5 | _ -> 10 in
+        let column =
+          match i.quality with q when q >= 4 -> 0 | 3 -> 5 | _ -> 10
+        in
         let b = row.(column) in
-        if f land 0x400 <> 0 then Some (Float.floor (1.25 *. b), Float.floor (3.75 *. b))
+        if f land 0x400 <> 0 then
+          Some (Float.floor (1.25 *. b), Float.floor (3.75 *. b))
         else if f land 0x200 <> 0 then Some (2. *. b, 2. *. b)
         else None

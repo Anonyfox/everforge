@@ -1,6 +1,6 @@
-(* Items, item sets, enchantments (PLAN rung 2.7) and creature families (rung 2.8).
+(* Items, item sets, enchantments and creature families.
 
-   Items and sets ship only from curation/scope (D10); a scoped set brings its items, which take
+   Items and sets ship only from curation/scope; a scoped set brings its items, which take
    the set's slug with their own name when the scope does not list them. Enchantments are every
    one the spell closure applies plus the scoped ones. Item stat values, armor and weapon damage
    are not stored by this client: [stat_alloc], [quality_modifier], [damage_variance] and

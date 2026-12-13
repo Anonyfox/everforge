@@ -31,7 +31,8 @@ let find id =
       let first, last = Array.unsafe_get bounds mid in
       if k < first then chunk lo (mid - 1)
       else if k > last then chunk (mid + 1) hi
-      else search_in (Lazy.force (Array.unsafe_get Data.Spells_data.chunks mid)) k
+      else
+        search_in (Lazy.force (Array.unsafe_get Data.Spells_data.chunks mid)) k
   in
   chunk 0 (Array.length bounds - 1)
 

@@ -9,25 +9,25 @@
     - simple tokens [$[spell]<letter>[index]]: [$s1] effect value (absolute),
       [$w1] aura amount, [$m1]/[$M1] signed minimum/maximum ([$S1] = [$M1]),
       [$o1] periodic total, [$t1] period, [$a1] radius, [$d] duration, [$q1]
-      misc value, [$x1] chain targets, [$i] max targets, [$n] charges, [$u]
-      max stacks, [$b1] points per combo point, [$c] power cost, [$e1]
-      amplitude, [$F1] chain amplitude, [$h] proc chance, [$r] range, [$v] max
-      target level, [$N] current stacks; [$7922d] reads spell 7922;
+      misc value, [$x1] chain targets, [$i] max targets, [$n] charges, [$u] max
+      stacks, [$b1] points per combo point, [$c] power cost, [$e1] amplitude,
+      [$F1] chain amplitude, [$h] proc chance, [$r] range, [$v] max target
+      level, [$N] current stacks; [$7922d] reads spell 7922;
     - scaled tokens [$/10;s2] and [$*10;F1];
-    - [${expr}] with an optional precision suffix [.1]; expressions use [+ - * /],
-      parentheses, numbers, tokens, globals ([$PL], [$SP], [$AP], [$SPI], [$apm],
-      ...), [$<name>] variables and calls ([$max(a,b)], [$cond(c,a,b)],
-      [$gte(a,b)], ...);
+    - [${expr}] with an optional precision suffix [.1]; expressions use
+      [+ - * /], parentheses, numbers, tokens, globals ([$PL], [$SP], [$AP],
+      [$SPI], [$apm], ...), [$<name>] variables and calls ([$max(a,b)],
+      [$cond(c,a,b)], [$gte(a,b)], ...);
     - conditionals [$?s123[yes][no]] on known spells ([s]), auras ([a]),
-      passives ([p]), comparisons ([$w1>0]) and their [|]/[&]/[!]
-      combinations, with [?cond[...]] else-if chains;
+      passives ([p]), comparisons ([$w1>0]) and their [|]/[&]/[!] combinations,
+      with [?cond[...]] else-if chains;
     - [$lsingular:plural;] and [$gmale:female;] forms;
     - inclusions [$@spelldesc123], [$@spellname123], [$@spellicon123],
       [$@spelltooltip123], [$@spellaura123];
     - [|cAARRGGBB ... |r] colour codes.
 
     The parser is total: anything it does not recognise stays text, so every
-    template of the build parses (the rung 5 exam). *)
+    template of the build parses (the tooltip exam). *)
 
 type spell_ref = Self | Other of Basics.Id.Spell.t
 
@@ -54,8 +54,8 @@ type var =
   | Max_target_level  (** v *)
   | Current_stacks  (** N *)
   | Unknown of string
-      (** A letter this build uses without client data behind it ([$j1g],
-          [$z]); renders as missing. *)
+      (** A letter this build uses without client data behind it ([$j1g], [$z]);
+          renders as missing. *)
 
 type op = Add | Sub | Mul | Div
 
@@ -71,8 +71,8 @@ type expr =
   | Binop of op * expr * expr
   | Call of string * expr list  (** [max], [min], [cond], [gte], ... *)
   | If of cond * expr * expr
-      (** A conditional whose branches are single expressions, as in
-          description variables ([$?s29192[${1.15}][${1.0}]]). *)
+      (** A conditional whose branches are single expressions, as in description
+          variables ([$?s29192[${1.15}][${1.0}]]). *)
 
 and cond =
   | Known of Basics.Id.Spell.t  (** [s123] *)
@@ -82,7 +82,8 @@ and cond =
   | Not of cond
   | Any of cond list
   | All of cond list
-  | Opaque of string  (** A condition kind without client data ([j1g], [pc1]). *)
+  | Opaque of string
+      (** A condition kind without client data ([j1g], [pc1]). *)
 
 type include_kind = Desc | Aura_desc | Name | Icon | Tooltip
 
@@ -106,9 +107,9 @@ val parse : string -> (t, string) result
     could not render either; the message names the offset. *)
 
 val variables : string -> ((string * t) list, string) result
-(** [SpellDescriptionVariables.Variables]: [$name=value] definitions, in
-    order. *)
+(** [SpellDescriptionVariables.Variables]: [$name=value] definitions, in order.
+*)
 
 val expr_of : t -> expr option
-(** A definition's value as one expression, when it is one ([${...}], a
-    number, or a conditional between expressions). *)
+(** A definition's value as one expression, when it is one ([${...}], a number,
+    or a conditional between expressions). *)

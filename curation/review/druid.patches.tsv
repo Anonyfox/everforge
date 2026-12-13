@@ -1,5 +1,0 @@
-# source	official	https://us.forums.blizzard.com/en/wow/t/wow-forever-hotfixes-december-10-2026/2403040	2026-11-13
-# title	Wild Growth coefficient hotfix
-#
-# target	field	values	was	note
-ability:wild-growth	effect.0.coefficient	66000	33000	November 13 hotfix raises coefficient from 3.3% to 6.6%; build 71346 predates live hotfix.

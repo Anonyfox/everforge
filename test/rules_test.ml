@@ -1,4 +1,4 @@
-(* Rung 3: the game's formulas. Every expectation is a measured Forever reading, a client value,
+(* The game's formulas. Every expectation is a measured Forever reading, a client value,
    a test ported from anonyfox.com data/forever, or a documented Classic reference. *)
 
 open Everforge
@@ -57,16 +57,30 @@ let () =
   close "defense 5 points" (5. *. defense_per_point) 0.20;
   (* Level 60 rates, measured on Forever profiles (curation/sheet-curves.tsv): the client
      tables' four-decimal values, which wowsims/forever's CritPerAgiMaxLevel also has. *)
-  close "rogue 29 agi crit" (melee_crit_from_agility ~class_:rogue ~level:60 29.) (29. *. 0.0345);
-  close "rogue 29 agi dodge, twice the crit" (dodge_from_agility ~class_:rogue ~level:60 29.) (29. *. 0.0690);
-  close "hunter 53 agi crit" (melee_crit_from_agility ~class_:hunter ~level:60 53.) (53. *. 0.0189);
+  close "rogue 29 agi crit"
+    (melee_crit_from_agility ~class_:rogue ~level:60 29.)
+    (29. *. 0.0345);
+  close "rogue 29 agi dodge, twice the crit"
+    (dodge_from_agility ~class_:rogue ~level:60 29.)
+    (29. *. 0.0690);
+  close "hunter 53 agi crit"
+    (melee_crit_from_agility ~class_:hunter ~level:60 53.)
+    (53. *. 0.0189);
   close "hunter ranged ap"
     (ranged_attack_power ~class_:hunter ~agility:53.)
     106.;
-  close "shaman 89 agi" (melee_crit_from_agility ~class_:shaman ~level:60 89.) (89. *. 0.0508);
-  close "warrior 10 dodge" (dodge_from_agility ~class_:warrior ~level:10 26.) (26. *. 0.1923);
-  close "shaman int 60" (Option.get (spell_crit_from_intellect ~class_:shaman ~level:60 100.)) 1.69;
-  close "mage base spell crit" (base_spell_crit ~class_:Class.mage ~level:60) 0.2;
+  close "shaman 89 agi"
+    (melee_crit_from_agility ~class_:shaman ~level:60 89.)
+    (89. *. 0.0508);
+  close "warrior 10 dodge"
+    (dodge_from_agility ~class_:warrior ~level:10 26.)
+    (26. *. 0.1923);
+  close "shaman int 60"
+    (Option.get (spell_crit_from_intellect ~class_:shaman ~level:60 100.))
+    1.69;
+  close "mage base spell crit"
+    (base_spell_crit ~class_:Class.mage ~level:60)
+    0.2;
   close "priest base dodge" (base_dodge ~class_:Class.priest ~level:30) 3.0;
   close "mage 18+5 int"
     (mana_from_intellect ~class_:mage 23.
@@ -416,16 +430,22 @@ let () =
   | Some a -> check "dwarf shaman 60" (a = [| 90; 48; 98; 86; 99 |])
   | None -> check "dwarf shaman 60 present" false
 
-(* Profile-measured rows (scripts/base-attributes): Hunter's new class row, Human Spirit
+(* Profile-measured rows (scripts/profiles): Hunter's new class row, Human Spirit
    before its racial, a Skyborne pair. *)
 let () =
-  let at c r l = Curated.Base_stats.attributes ~class_:(Id.Class.v c) ~race:(Id.Race.v r) ~level:l in
+  let at c r l =
+    Curated.Base_stats.attributes ~class_:(Id.Class.v c) ~race:(Id.Race.v r)
+      ~level:l
+  in
   check "night elf hunter 60" (at 3 4 60 = Some [| 52; 127; 91; 62; 70 |]);
-  check "human paladin 60 spirit before The Human Spirit" (match at 2 1 60 with Some a -> a.(4) = 75 | None -> false);
+  check "human paladin 60 spirit before The Human Spirit"
+    (match at 2 1 60 with Some a -> a.(4) = 75 | None -> false);
   check "high order mage present" (Option.is_some (at 8 95 30));
   check "undead paladin present" (Option.is_some (at 2 5 45));
   check "no tauren mage" (Option.is_none (at 8 6 60));
   check "measured from 10"
-    (match Curated.Base_stats.attributes_source ~level:10 with Provenance.Measured _ -> true | _ -> false)
+    (match Curated.Base_stats.attributes_source ~level:10 with
+    | Provenance.Measured _ -> true
+    | _ -> false)
 
 let () = finish ()

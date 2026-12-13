@@ -1,5 +1,4 @@
 open Basics
-
 module T = Catalog.Talent
 
 type t = { class_ : Id.Class.t; points : (Id.Talent_node.t * int) list }
@@ -26,7 +25,9 @@ let ranks t n =
   | None -> 0
 
 let node_exn n =
-  match T.find n with Some x -> x | None -> invalid_arg "Talents: unknown node"
+  match T.find n with
+  | Some x -> x
+  | None -> invalid_arg "Talents: unknown node"
 
 let spent t = List.fold_left (fun a (_, r) -> a + r) 0 t.points
 
@@ -72,17 +73,27 @@ let structural t =
               match x.edges with
               | [] -> []
               | edges ->
-                  if List.exists (fun (Schema.Requires { node = p; ranks = k; _ }) -> ranks t p >= k) edges
+                  if
+                    List.exists
+                      (fun (Schema.Requires { node = p; ranks = k; _ }) ->
+                        ranks t p >= k)
+                      edges
                   then []
                   else
-                    let (Schema.Requires { node = p; ranks = k; _ }) = List.hd edges in
-                    [ Missing_prerequisite { node = n; requires = p; ranks = k } ]
+                    let (Schema.Requires { node = p; ranks = k; _ }) =
+                      List.hd edges
+                    in
+                    [
+                      Missing_prerequisite { node = n; requires = p; ranks = k };
+                    ]
             in
             over @ row @ pre)
     (List.rev t.points)
 
 let with_ranks t n r =
-  let rest = List.filter (fun (m, _) -> not (Id.Talent_node.equal m n)) t.points in
+  let rest =
+    List.filter (fun (m, _) -> not (Id.Talent_node.equal m n)) t.points
+  in
   { t with points = (if r > 0 then (n, r) :: rest else rest) }
 
 let set t n r =
@@ -140,10 +151,14 @@ let to_string t =
   let tabs =
     List.map
       (fun ns ->
-        let digits = List.map (fun (x : T.node) -> string_of_int (ranks t x.id)) ns in
+        let digits =
+          List.map (fun (x : T.node) -> string_of_int (ranks t x.id)) ns
+        in
         let s = String.concat "" digits in
         let n = ref (String.length s) in
-        while !n > 0 && s.[!n - 1] = '0' do decr n done;
+        while !n > 0 && s.[!n - 1] = '0' do
+          decr n
+        done;
         String.sub s 0 !n)
       (tab_nodes t.class_)
   in
@@ -167,7 +182,8 @@ let of_string code =
                   | [], _ -> Ok t
                   | _, [] -> Ok t
                   | s :: ss, ns :: nss ->
-                      if String.length s > List.length ns then bad "a tab has more digits than nodes"
+                      if String.length s > List.length ns then
+                        bad "a tab has more digits than nodes"
                       else
                         let rec go t i = function
                           | [] -> Ok t
@@ -175,27 +191,41 @@ let of_string code =
                               if i >= String.length s then Ok t
                               else
                                 let ch = s.[i] in
-                                if ch < '0' || ch > '9' then bad "ranks are digits"
+                                if ch < '0' || ch > '9' then
+                                  bad "ranks are digits"
                                 else
                                   let r = Char.code ch - 48 in
                                   if r > x.max_ranks then
-                                    Error (Over_max_rank { node = x.id; max = x.max_ranks })
-                                  else go (if r > 0 then with_ranks t x.id r else t) (i + 1) rest
+                                    Error
+                                      (Over_max_rank
+                                         { node = x.id; max = x.max_ranks })
+                                  else
+                                    go
+                                      (if r > 0 then with_ranks t x.id r else t)
+                                      (i + 1) rest
                         in
                         Result.bind (go t 0 ns) (fun t -> fill t (ss, nss))
                 in
-                Result.bind (fill (empty class_) (tabs, trees)) (fun t ->
+                Result.bind
+                  (fill (empty class_) (tabs, trees))
+                  (fun t ->
                     match structural t with [] -> Ok t | e :: _ -> Error e)))
 
 let error_to_string =
-  let name n = match T.find n with Some x -> x.name | None -> "an unknown talent" in
+  let name n =
+    match T.find n with Some x -> x.name | None -> "an unknown talent"
+  in
   function
   | Wrong_class n -> Printf.sprintf "%s is not a talent of this class" (name n)
-  | Over_max_rank { node; max } -> Printf.sprintf "%s has %d ranks at most" (name node) max
+  | Over_max_rank { node; max } ->
+      Printf.sprintf "%s has %d ranks at most" (name node) max
   | Row_locked { node; needed; spent } ->
-      Printf.sprintf "%s needs %d points in the rows above it, %d spent" (name node) needed spent
+      Printf.sprintf "%s needs %d points in the rows above it, %d spent"
+        (name node) needed spent
   | Missing_prerequisite { node; requires; ranks } ->
-      Printf.sprintf "%s needs %d points in %s" (name node) ranks (name requires)
+      Printf.sprintf "%s needs %d points in %s" (name node) ranks
+        (name requires)
   | Not_enough_points { available; spent } ->
-      Printf.sprintf "%d talent points spent, %d available at this level" spent available
+      Printf.sprintf "%d talent points spent, %d available at this level" spent
+        available
   | Bad_code s -> "bad build code " ^ s

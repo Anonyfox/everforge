@@ -4,9 +4,9 @@
     ask for the corrected value here, so the raw truth and the interpretation
     stay separate.
 
-    The facts live in [curation/corrections.tsv], ported in rung 4.5 from the
-    Rust core's hand-sourced records after checking each against build 71346
-    (reviews in [curation/review/corrections/]). *)
+    The facts live in [curation/corrections.tsv], ported from the Rust core's
+    hand-sourced records after checking each against build 71346 (reviews in
+    [curation/review/corrections/]). *)
 
 type field =
   | Proc_chance  (** Percent. *)
@@ -46,18 +46,19 @@ let field_of_string s =
 
 (* Built on first use (Data defers its large tables). *)
 let all_ : t list Lazy.t =
-  lazy (List.map
-    (fun (spell, field, values, params, source, note, origin) ->
-      {
-        spell = Basics.Id.Spell.v spell;
-        field = field_of_string field;
-        values;
-        params;
-        source;
-        note;
-        origin;
-      })
-    (Lazy.force Data.Corrections_data.all))
+  lazy
+    (List.map
+       (fun (spell, field, values, params, source, note, origin) ->
+         {
+           spell = Basics.Id.Spell.v spell;
+           field = field_of_string field;
+           values;
+           params;
+           source;
+           note;
+           origin;
+         })
+       (Lazy.force Data.Corrections_data.all))
 
 let all () = Lazy.force all_
 
@@ -69,13 +70,44 @@ let same_field a b =
   | Rule a, Rule b -> String.equal a b
   | _ -> false
 
-let find spell field =
-  List.find_opt
-    (fun c -> Basics.Id.Spell.equal c.spell spell && same_field c.field field)
-    (all ())
+(* Corrections grouped by spell, sorted by spell ID once, for binary search: sheets and tooltips
+   ask for every effect of every spell they touch. *)
+let by_spell =
+  lazy
+    (let sorted =
+       List.stable_sort
+         (fun a b ->
+           Int.compare
+             (Basics.Id.Spell.to_int a.spell)
+             (Basics.Id.Spell.to_int b.spell))
+         (all ())
+     in
+     let groups =
+       List.fold_left
+         (fun acc c ->
+           match acc with
+           | (k, l) :: rest when Int.equal k (Basics.Id.Spell.to_int c.spell) ->
+               (k, c :: l) :: rest
+           | _ -> (Basics.Id.Spell.to_int c.spell, [ c ]) :: acc)
+         [] sorted
+     in
+     Array.of_list (List.rev_map (fun (k, l) -> (k, List.rev l)) groups))
 
 let of_spell spell =
-  List.filter (fun c -> Basics.Id.Spell.equal c.spell spell) (all ())
+  let a = Lazy.force by_spell and k = Basics.Id.Spell.to_int spell in
+  let rec go lo hi =
+    if lo > hi then []
+    else
+      let mid = (lo + hi) lsr 1 in
+      let m, l = a.(mid) in
+      if Int.equal m k then l
+      else if m < k then go (mid + 1) hi
+      else go lo (mid - 1)
+  in
+  go 0 (Array.length a - 1)
+
+let find spell field =
+  List.find_opt (fun c -> same_field c.field field) (of_spell spell)
 
 (** The corrected value at a 1-based rank (clamped to the values given). *)
 let value spell field ~rank =

@@ -72,7 +72,10 @@ let display v =
 
 let fixed p v =
   let s = Printf.sprintf "%.*f" p v in
-  if String.length s > 0 && Char.equal s.[0] '-' && Float.equal (Float.round (v *. (10. ** float_of_int p))) 0.
+  if
+    String.length s > 0
+    && Char.equal s.[0] '-'
+    && Float.equal (Float.round (v *. (10. ** float_of_int p))) 0.
   then String.sub s 1 (String.length s - 1)
   else s
 
@@ -90,13 +93,14 @@ type prec = Sum | Prod | Atom
 type v = N of float * float | F of string * prec
 
 let num x = N (x, x)
-let is_num x = function N (a, b) -> Float.equal a x && Float.equal b x | F _ -> false
+
+let is_num x = function
+  | N (a, b) -> Float.equal a x && Float.equal b x
+  | F _ -> false
 
 let paren_if p (s, q) =
   let needs =
-    match (p, q) with
-    | Atom, (Sum | Prod) | Prod, Sum -> true
-    | _ -> false
+    match (p, q) with Atom, (Sum | Prod) | Prod, Sum -> true | _ -> false
   in
   if needs then "(" ^ s ^ ")" else s
 
@@ -107,7 +111,8 @@ let show_formula = function
 
 let corners f (al, ah) (bl, bh) =
   let xs = [ f al bl; f al bh; f ah bl; f ah bh ] in
-  (List.fold_left Float.min Float.infinity xs, List.fold_left Float.max Float.neg_infinity xs)
+  ( List.fold_left Float.min Float.infinity xs,
+    List.fold_left Float.max Float.neg_infinity xs )
 
 exception Divide_by_zero
 
@@ -156,7 +161,10 @@ let miss st var why =
   if not (List.exists (fun m -> String.equal m.var var) st.missing) then
     st.missing <- { var; why } :: st.missing
 
-let spell_name id = match Catalog.Spell.find id with Some s -> s.name | None -> "spell " ^ string_of_int (Id.Spell.to_int id)
+let spell_name id =
+  match Catalog.Spell.find id with
+  | Some s -> s.name
+  | None -> "spell " ^ string_of_int (Id.Spell.to_int id)
 
 (* {1 Effect values} *)
 
@@ -165,9 +173,17 @@ let physical_only (s : Schema.spell) = not (School.Mask.is_magic s.school)
 (* The Rust core's formula text for level growth: "(min(character level, 5) − 1)". *)
 let level_text (s : Schema.spell) =
   let c = "character level" in
-  let c = if s.levels.base > s.levels.spell then Printf.sprintf "max(%s, %d)" c s.levels.base else c in
-  let c = if s.levels.max > 0 then Printf.sprintf "min(%s, %d)" c s.levels.max else c in
-  if s.levels.spell > 0 then "(" ^ c ^ " " ^ minus ^ " " ^ string_of_int s.levels.spell ^ ")" else c
+  let c =
+    if s.levels.base > s.levels.spell then
+      Printf.sprintf "max(%s, %d)" c s.levels.base
+    else c
+  in
+  let c =
+    if s.levels.max > 0 then Printf.sprintf "min(%s, %d)" c s.levels.max else c
+  in
+  if s.levels.spell > 0 then
+    "(" ^ c ^ " " ^ minus ^ " " ^ string_of_int s.levels.spell ^ ")"
+  else c
 
 type which = Value | Min | Max
 
@@ -176,15 +192,19 @@ type which = Value | Min | Max
    coefficients the server reads for other purposes (Tranquilizing Shot's 1). *)
 let scales_with_power (e : Schema.spell_effect) =
   let aura = function
-    | Mechanics.Aura.Periodic_damage | Periodic_heal | Periodic_leech | School_absorb _
-    | Damage_shield | Proc_trigger_damage ->
+    | Mechanics.Aura.Periodic_damage | Periodic_heal | Periodic_leech
+    | School_absorb _ | Damage_shield | Proc_trigger_damage ->
         true
     | _ -> false
   in
   match Mechanics.Effect.decode e with
   | School_damage | Dummy | Health_leech | Heal -> true
-  | Apply_aura a | Persistent_area_aura a | Apply_area_aura_party a | Apply_area_aura_raid a
-  | Apply_area_aura_pet a | Apply_area_aura_owner a ->
+  | Apply_aura a
+  | Persistent_area_aura a
+  | Apply_area_aura_party a
+  | Apply_area_aura_raid a
+  | Apply_area_aura_pet a
+  | Apply_area_aura_owner a ->
       aura a
   | _ -> false
 
@@ -196,7 +216,12 @@ let json_number params key =
     if i + n > len then None
     else if String.equal (String.sub params i n) k then (
       let j = ref (i + n) in
-      while !j < len && (match params.[!j] with '0' .. '9' | '.' | '-' -> true | _ -> false) do incr j done;
+      while
+        !j < len
+        && match params.[!j] with '0' .. '9' | '.' | '-' -> true | _ -> false
+      do
+        incr j
+      done;
       float_of_string_opt (String.sub params (i + n) (!j - i - n)))
     else find (i + 1)
   in
@@ -222,21 +247,32 @@ let corrected_coefficients (s : Schema.spell) (e : Schema.spell_effect) =
     if not (List.is_empty own) then own
     else
       match Catalog.Ability.of_spell s.id with
-      | Some (a, _) -> List.concat_map (fun (r : Catalog.Ability.rank) -> rules r.spell) (Array.to_list a.family.ranks)
+      | Some (a, _) ->
+          List.concat_map
+            (fun (r : Catalog.Ability.rank) -> rules r.spell)
+            (Array.to_list a.family.ranks)
       | None -> []
   in
   let damage_shield =
     match Mechanics.Effect.decode e with
-    | Apply_aura Damage_shield | Apply_area_aura_party Damage_shield | Apply_area_aura_raid Damage_shield -> true
+    | Apply_aura Damage_shield
+    | Apply_area_aura_party Damage_shield
+    | Apply_area_aura_raid Damage_shield ->
+        true
     | _ -> false
   in
   List.fold_left
     (fun (sp, ap) (rule, params) ->
       match rule with
-      | "attack_power_coefficient" when (match json_number params "effect" with Some i -> Int.equal (Float.to_int i) e.index | None -> false) ->
+      | "attack_power_coefficient"
+        when match json_number params "effect" with
+             | Some i -> Int.equal (Float.to_int i) e.index
+             | None -> false ->
           (sp, json_number params "coefficient")
-      | "damage_shield_spell_power" when damage_shield -> (json_number params "coefficient", ap)
-      | "thorns_caster_spell_power_damage" when damage_shield -> (json_number params "spell_power_coefficient", ap)
+      | "damage_shield_spell_power" when damage_shield ->
+          (json_number params "coefficient", ap)
+      | "thorns_caster_spell_power_damage" when damage_shield ->
+          (json_number params "spell_power_coefficient", ap)
       | _ -> (sp, ap))
     (None, None) all
 
@@ -264,9 +300,14 @@ let talent_values st (s : Schema.spell) (e : Schema.spell_effect) =
   | Some (n, _) when Id.Spell.equal n.spell s.id && n.max_ranks > 1 -> (
       let at rank = Catalog.Talent.effect_value n ~effect_index:e.index ~rank in
       match st.mode with
-      | Formula -> Some (List.filter_map at (List.init n.max_ranks (fun i -> i + 1)))
+      | Formula ->
+          Some (List.filter_map at (List.init n.max_ranks (fun i -> i + 1)))
       | Values c -> (
-          match List.find_opt (fun (id, _) -> Id.Talent_node.equal id n.id) c.talents with
+          match
+            List.find_opt
+              (fun (id, _) -> Id.Talent_node.equal id n.id)
+              c.talents
+          with
           | Some (_, r) when r > 0 -> Option.map (fun v -> [ v ]) (at r)
           | _ ->
               miss st ("talent " ^ n.name) "its rank (pass it in talents)";
@@ -278,53 +319,84 @@ let effect_amount st (s : Schema.spell) (e : Schema.spell_effect) which =
   | Some (v :: rest) ->
       let f = match which with Value -> Float.abs | Min | Max -> Fun.id in
       if List.for_all (Float.equal v) rest then num (f v)
-      else F (String.concat "/" (List.map (fun x -> format_number (f x)) (v :: rest)), Atom)
-  | Some [] | None ->
-  let scales = scales_with_power e && not st.no_power in
-  let sp_fix, ap_fix = corrected_coefficients s e in
-  let sp_coef =
-    match sp_fix with
-    | Some c -> c
-    | None -> if physical_only s || not scales then 0. else e.bonus_coefficient
-  in
-  let ap_coef = match ap_fix with Some c -> c | None -> if scales then e.bonus_coefficient_from_ap else 0. in
-  let abs_ = match which with Value -> Float.abs | Min | Max -> Fun.id in
-  let half = e.variance /. 2. in
-  match st.mode with
-  | Formula ->
-      let base =
-        match which with
-        | Value -> e.base_points
-        | Min -> e.base_points *. (1. -. half)
-        | Max -> e.base_points *. (1. +. half)
+      else
+        F
+          ( String.concat "/"
+              (List.map (fun x -> format_number (f x)) (v :: rest)),
+            Atom )
+  | Some [] | None -> (
+      let scales = scales_with_power e && not st.no_power in
+      let sp_fix, ap_fix = corrected_coefficients s e in
+      let sp_coef =
+        match sp_fix with
+        | Some c -> c
+        | None ->
+            if physical_only s || not scales then 0. else e.bonus_coefficient
       in
-      (match which with Value when not (Float.equal e.variance 0.) -> st.varies <- true | _ -> ());
-      let terms =
-        (if Float.equal e.real_points_per_level 0. then []
-         else [ level_text s ^ " " ^ times ^ " " ^ format_number (abs_ e.real_points_per_level) ])
-        @ (if Float.equal ap_coef 0. then [] else [ "attack power " ^ times ^ " " ^ format_number (abs_ ap_coef) ])
-        @ if Float.equal sp_coef 0. then [] else [ "spell power " ^ times ^ " " ^ format_number (abs_ sp_coef) ]
+      let ap_coef =
+        match ap_fix with
+        | Some c -> c
+        | None -> if scales then e.bonus_coefficient_from_ap else 0.
       in
-      if List.is_empty terms then num (abs_ base)
-      else F (String.concat " + " (format_number (abs_ base) :: terms), Sum)
-  | Values c ->
-      let a = Mechanics.Effect.base_amount s e ~level:c.level ~combo_points:c.combo_points in
-      let lo, hi =
-        match which with
-        | Value -> (a.min, a.max)
-        | Min -> (a.min, a.min)
-        | Max -> (a.max, a.max)
-      in
-      let m x = modded st s (effect_op e.index) (modded st s All_effects x) in
-      let lo = m lo and hi = m hi in
-      let bonus =
-        (ap_coef *. c.attack_power)
-        +. sp_coef *. c.spell_power
-           *. Rules.Spell_scaling.effect_downrank_multiplier s e ~caster_level:c.level
-      in
-      let f x = match which with Value -> Float.abs x +. Float.abs bonus | Min | Max -> x +. bonus in
-      let l = f lo and h = f hi in
-      N (Float.min l h, Float.max l h)
+      let abs_ = match which with Value -> Float.abs | Min | Max -> Fun.id in
+      let half = e.variance /. 2. in
+      match st.mode with
+      | Formula ->
+          let base =
+            match which with
+            | Value -> e.base_points
+            | Min -> e.base_points *. (1. -. half)
+            | Max -> e.base_points *. (1. +. half)
+          in
+          (match which with
+          | Value when not (Float.equal e.variance 0.) -> st.varies <- true
+          | _ -> ());
+          let terms =
+            (if Float.equal e.real_points_per_level 0. then []
+             else
+               [
+                 level_text s ^ " " ^ times ^ " "
+                 ^ format_number (abs_ e.real_points_per_level);
+               ])
+            @ (if Float.equal ap_coef 0. then []
+               else
+                 [
+                   "attack power " ^ times ^ " " ^ format_number (abs_ ap_coef);
+                 ])
+            @
+            if Float.equal sp_coef 0. then []
+            else [ "spell power " ^ times ^ " " ^ format_number (abs_ sp_coef) ]
+          in
+          if List.is_empty terms then num (abs_ base)
+          else F (String.concat " + " (format_number (abs_ base) :: terms), Sum)
+      | Values c ->
+          let a =
+            Mechanics.Effect.base_amount s e ~level:c.level
+              ~combo_points:c.combo_points
+          in
+          let lo, hi =
+            match which with
+            | Value -> (a.min, a.max)
+            | Min -> (a.min, a.min)
+            | Max -> (a.max, a.max)
+          in
+          let m x =
+            modded st s (effect_op e.index) (modded st s All_effects x)
+          in
+          let lo = m lo and hi = m hi in
+          let bonus =
+            (ap_coef *. c.attack_power)
+            +. sp_coef *. c.spell_power
+               *. Rules.Spell_scaling.effect_downrank_multiplier s e
+                    ~caster_level:c.level
+          in
+          let f x =
+            match which with
+            | Value -> Float.abs x +. Float.abs bonus
+            | Min | Max -> x +. bonus
+          in
+          let l = f lo and h = f hi in
+          N (Float.min l h, Float.max l h))
 
 (* A strike's flat weapon damage is scaled by its weapon percent, in the game
    and in the tooltip: Holy Strike rank 1 (flat 12 ± 1.5, 25%) reads "2 to 4" in
@@ -336,7 +408,11 @@ let weapon_damage_opcodes = [ 17; 58; 121 ]
 let weapon_scaled st (s : Schema.spell) (e : Schema.spell_effect) v =
   if not (List.exists (Int.equal e.opcode) weapon_damage_opcodes) then v
   else
-    match Array.find_opt (fun (x : Schema.spell_effect) -> Int.equal x.opcode 31) s.effects with
+    match
+      Array.find_opt
+        (fun (x : Schema.spell_effect) -> Int.equal x.opcode 31)
+        s.effects
+    with
     | None -> v
     | Some p -> (
         let f = p.base_points /. 100. in
@@ -378,19 +454,30 @@ let rec var st (self : Schema.spell) (r : T.spell_ref) (x : T.var) : v =
       in
       match x with
       | Effect_value i | Aura_amount i ->
-          need "no such effect" (Option.map (fun e -> weapon_scaled st s e (effect_amount st s e Value)) (eff i))
-      | Effect_min i -> need "no such effect" (Option.map (fun e -> effect_amount st s e Min) (eff i))
-      | Effect_max i -> need "no such effect" (Option.map (fun e -> effect_amount st s e Max) (eff i))
+          need "no such effect"
+            (Option.map
+               (fun e -> weapon_scaled st s e (effect_amount st s e Value))
+               (eff i))
+      | Effect_min i ->
+          need "no such effect"
+            (Option.map (fun e -> effect_amount st s e Min) (eff i))
+      | Effect_max i ->
+          need "no such effect"
+            (Option.map (fun e -> effect_amount st s e Max) (eff i))
       | Periodic_total i -> (
           match (eff i, duration_seconds s) with
           | Some e, Some d when e.aura_period_ms > 0 ->
-              let ticks = Float.of_int (Float.to_int (d *. 1000. /. float_of_int e.aura_period_ms)) in
+              let ticks =
+                Float.of_int
+                  (Float.to_int (d *. 1000. /. float_of_int e.aura_period_ms))
+              in
               arith Mul (effect_amount st s e Value) (num ticks)
           | _ -> need "not periodic, or no duration" None)
       | Period i ->
           need "not periodic"
             (match eff i with
-            | Some e when e.aura_period_ms > 0 -> Some (num (float_of_int e.aura_period_ms /. 1000.))
+            | Some e when e.aura_period_ms > 0 ->
+                Some (num (float_of_int e.aura_period_ms /. 1000.))
             | _ -> None)
       | Radius i ->
           need "no radius"
@@ -399,58 +486,95 @@ let rec var st (self : Schema.spell) (r : T.spell_ref) (x : T.var) : v =
                 let r = if r0 > 0. then r0 else r1 in
                 if r > 0. then Some (num (modded st s Radius r)) else None
             | None -> None)
-      | Misc_value i -> need "no such effect" (Option.map (fun (e : Schema.spell_effect) -> num (float_of_int (fst e.misc))) (eff i))
+      | Misc_value i ->
+          need "no such effect"
+            (Option.map
+               (fun (e : Schema.spell_effect) ->
+                 num (float_of_int (fst e.misc)))
+               (eff i))
       | Chain_targets i ->
           need "no chain targets"
             (match eff i with
-            | Some e when e.chain_targets > 0 -> Some (num (modded st s Chain_targets (float_of_int e.chain_targets)))
+            | Some e when e.chain_targets > 0 ->
+                Some
+                  (num
+                     (modded st s Chain_targets (float_of_int e.chain_targets)))
             | _ -> None)
       | Points_per_combo i ->
-          need "no such effect" (Option.map (fun (e : Schema.spell_effect) -> num e.points_per_combo_point) (eff i))
-      | Amplitude i -> need "no such effect" (Option.map (fun (e : Schema.spell_effect) -> num e.amplitude) (eff i))
+          need "no such effect"
+            (Option.map
+               (fun (e : Schema.spell_effect) -> num e.points_per_combo_point)
+               (eff i))
+      | Amplitude i ->
+          need "no such effect"
+            (Option.map
+               (fun (e : Schema.spell_effect) -> num e.amplitude)
+               (eff i))
       | Chain_amplitude i ->
-          need "no such effect" (Option.map (fun (e : Schema.spell_effect) -> num e.chain_amplitude) (eff i))
+          need "no such effect"
+            (Option.map
+               (fun (e : Schema.spell_effect) -> num e.chain_amplitude)
+               (eff i))
       | Max_targets ->
           need "no target limit"
             (if s.max_targets > 0 then Some (num (float_of_int s.max_targets))
              else
                match eff 1 with
-               | Some e when e.chain_targets > 0 -> Some (num (float_of_int e.chain_targets))
+               | Some e when e.chain_targets > 0 ->
+                   Some (num (float_of_int e.chain_targets))
                | _ -> None)
       | Duration ->
           need "no duration"
-            (Option.map (fun d -> num (modded st s Duration (d *. 1000.) /. 1000.)) (duration_seconds s))
+            (Option.map
+               (fun d -> num (modded st s Duration (d *. 1000.) /. 1000.))
+               (duration_seconds s))
       | Charges ->
           need "no charges"
             (match s.aura_options with
-            | Some o when o.proc_charges > 0 -> Some (num (modded st s Charges (float_of_int o.proc_charges)))
+            | Some o when o.proc_charges > 0 ->
+                Some (num (modded st s Charges (float_of_int o.proc_charges)))
             | _ -> None)
       | Max_stacks ->
           need "no stacks"
             (match s.aura_options with
-            | Some o when o.max_stacks > 0 -> Some (num (modded st s Doses (float_of_int o.max_stacks)))
+            | Some o when o.max_stacks > 0 ->
+                Some (num (modded st s Doses (float_of_int o.max_stacks)))
             | _ -> None)
       | Power_cost -> (
           match s.costs with
-          | c :: _ when c.flat > 0 || Float.equal c.percent_of_base 0. -> num (float_of_int c.flat)
+          | c :: _ when c.flat > 0 || Float.equal c.percent_of_base 0. ->
+              num (float_of_int c.flat)
           | c :: _ -> (
               (* A percent of base mana: the amount needs the character's base
                  mana, which tooltips do not model; formula mode names it. *)
               match st.mode with
-              | Formula -> F (format_number c.percent_of_base ^ "% of base mana", Atom)
+              | Formula ->
+                  F (format_number c.percent_of_base ^ "% of base mana", Atom)
               | Values _ ->
-                  miss st name "a percent of base mana; pass the amount in overrides";
+                  miss st name
+                    "a percent of base mana; pass the amount in overrides";
                   F (name, Atom))
           | [] -> need "no cost" None)
       | Proc_chance ->
           need "no proc chance"
             (match s.aura_options with
-            | Some o when o.proc_chance > 0 -> Some (num (Float.min 100. (modded st s Proc_chance (float_of_int (min 100 o.proc_chance)))))
+            | Some o when o.proc_chance > 0 ->
+                Some
+                  (num
+                     (Float.min 100.
+                        (modded st s Proc_chance
+                           (float_of_int (min 100 o.proc_chance)))))
             | _ -> None)
-      | Range -> need "no range" (if s.range.max_yards > 0. then Some (num (modded st s Range s.range.max_yards)) else None)
+      | Range ->
+          need "no range"
+            (if s.range.max_yards > 0. then
+               Some (num (modded st s Range s.range.max_yards))
+             else None)
       | Max_target_level ->
           need "no level limit"
-            (if s.max_target_level > 0 then Some (num (float_of_int s.max_target_level)) else None)
+            (if s.max_target_level > 0 then
+               Some (num (float_of_int s.max_target_level))
+             else None)
       | Current_stacks -> (
           match st.mode with
           | Formula -> F ("current stacks", Atom)
@@ -459,13 +583,16 @@ let rec var st (self : Schema.spell) (r : T.spell_ref) (x : T.var) : v =
           miss st name "a value the client fills in; pass it in overrides";
           let label =
             if String.equal u "z" then "hearthstone destination"
-            else if String.length u > 0 && Char.equal u.[0] 'j' then "mount speed"
+            else if String.length u > 0 && Char.equal u.[0] 'j' then
+              "mount speed"
             else name
           in
           F (label, Atom))
 
 and var_name r x =
-  let prefix = match r with T.Self -> "" | Other id -> string_of_int (Id.Spell.to_int id) in
+  let prefix =
+    match r with T.Self -> "" | Other id -> string_of_int (Id.Spell.to_int id)
+  in
   let tok =
     match x with
     | T.Effect_value i -> "s" ^ string_of_int i
@@ -501,7 +628,8 @@ let variable_label = function
 
 let global_formula = function
   | "PL" | "pl" -> Some "character level"
-  | "SP" | "SPS" | "SPFR" | "SPFI" | "SPH" | "SPN" | "SPA" | "sps" | "spfi" -> Some "spell power"
+  | "SP" | "SPS" | "SPFR" | "SPFI" | "SPH" | "SPN" | "SPA" | "sps" | "spfi" ->
+      Some "spell power"
   | "AP" -> Some "attack power"
   | "RAP" | "rap" -> Some "ranged attack power"
   | "SPI" | "spi" -> Some "spirit"
@@ -533,24 +661,40 @@ let rec expr st (self : Schema.spell) (e : T.expr) : v =
           let a = expr st self a and b = expr st self b in
           let sa = fst (show_formula a) and sb = fst (show_formula b) in
           if String.equal sa sb then a
-          else F (Printf.sprintf "(if %s: %s; otherwise: %s)" (cond_label c) sa sb, Atom))
+          else
+            F
+              ( Printf.sprintf "(if %s: %s; otherwise: %s)" (cond_label c) sa sb,
+                Atom ))
 
 and global st (self : Schema.spell) g =
-  let override = match st.mode with Values c -> List.assoc_opt g c.overrides | Formula -> None in
+  let override =
+    match st.mode with
+    | Values c -> List.assoc_opt g c.overrides
+    | Formula -> None
+  in
   match (override, st.mode, g) with
   | Some v, _, _ -> num v
   | _, _, "bc" -> (
       match Catalog.Spell.effect_at self 0 with
       | Some e -> num e.bonus_coefficient
-      | None -> miss st "$bc" "no effect"; F ("bc", Atom))
+      | None ->
+          miss st "$bc" "no effect";
+          F ("bc", Atom))
   | _, _, "proccooldown" -> (
       match self.aura_options with
-      | Some o when o.proc_cooldown_ms > 0 -> num (float_of_int o.proc_cooldown_ms /. 1000.)
-      | _ -> miss st "$proccooldown" "no proc cooldown"; F ("proc cooldown", Atom))
+      | Some o when o.proc_cooldown_ms > 0 ->
+          num (float_of_int o.proc_cooldown_ms /. 1000.)
+      | _ ->
+          miss st "$proccooldown" "no proc cooldown";
+          F ("proc cooldown", Atom))
   | _, Formula, g -> (
       match global_formula g with Some t -> F (t, Atom) | None -> F (g, Atom))
   | _, Values c, ("PL" | "pl") -> num (float_of_int c.level)
-  | _, Values c, ("SP" | "SPS" | "SPFR" | "SPFI" | "SPH" | "SPN" | "SPA" | "sps" | "spfi") -> num c.spell_power
+  | ( _,
+      Values c,
+      ("SP" | "SPS" | "SPFR" | "SPFI" | "SPH" | "SPN" | "SPA" | "sps" | "spfi")
+    ) ->
+      num c.spell_power
   | _, Values c, "AP" -> num c.attack_power
   | _, Values c, ("RAP" | "rap") -> num c.ranged_attack_power
   | _, Values c, ("SPI" | "spi") -> num c.spirit
@@ -560,12 +704,18 @@ and global st (self : Schema.spell) g =
       F (g, Atom)
 
 and named st (self : Schema.spell) n =
-  let override = match st.mode with Values c -> List.assoc_opt n c.overrides | Formula -> None in
+  let override =
+    match st.mode with
+    | Values c -> List.assoc_opt n c.overrides
+    | Formula -> None
+  in
   match override with
   | Some v -> num v
   | None -> (
       let defs =
-        match T.variables self.description_variables with Ok d -> d | Error _ -> []
+        match T.variables self.description_variables with
+        | Ok d -> d
+        | Error _ -> []
       in
       match List.assoc_opt n defs with
       | Some nodes -> (
@@ -580,7 +730,10 @@ and named st (self : Schema.spell) n =
               F (n, Atom))
       | None ->
           (match st.mode with
-          | Values _ -> miss st ("$<" ^ n ^ ">") "a server-side value; pass it in overrides"
+          | Values _ ->
+              miss st
+                ("$<" ^ n ^ ">")
+                "a server-side value; pass it in overrides"
           | Formula -> ());
           F (variable_label n, Atom))
 
@@ -589,7 +742,8 @@ and call st _self f args =
   match (f, args) with
   | "max", [ N (a, _); N (b, _) ] -> num (Float.max a b)
   | "min", [ N (a, _); N (b, _) ] -> num (Float.min a b)
-  | "floor", [ N (a, _) ] -> num (Float.of_int (Float.to_int (Float.round (a -. 0.5 +. 1e-9))))
+  | "floor", [ N (a, _) ] ->
+      num (Float.of_int (Float.to_int (Float.round (a -. 0.5 +. 1e-9))))
   | "ceil", [ N (a, _) ] -> num (Float.ceil a)
   | "abs", [ N (a, _) ] -> num (Float.abs a)
   | "gte", [ N (a, _); N (b, _) ] -> bool (a >= b)
@@ -604,7 +758,12 @@ and call st _self f args =
           miss st ("$" ^ f) "unsupported function or arguments";
           F (f, Atom)
       | Formula ->
-          F (f ^ "(" ^ String.concat ", " (List.map (fun a -> fst (show_formula a)) args) ^ ")", Atom))
+          F
+            ( f ^ "("
+              ^ String.concat ", "
+                  (List.map (fun a -> fst (show_formula a)) args)
+              ^ ")",
+              Atom ))
 
 (* [None]: undecidable (formula mode, or an opaque condition). *)
 and cond st self (c : T.cond) : bool option =
@@ -616,7 +775,9 @@ and cond st self (c : T.cond) : bool option =
       let talented =
         match Catalog.Talent.of_spell id with
         | Some (n, r) ->
-            List.exists (fun (t, k) -> Id.Talent_node.equal t n.id && k >= r) ctx.talents
+            List.exists
+              (fun (t, k) -> Id.Talent_node.equal t n.id && k >= r)
+              ctx.talents
         | None -> false
       in
       Some
@@ -637,7 +798,8 @@ and cond st self (c : T.cond) : bool option =
       else None
   | _, All cs ->
       let rs = List.map (cond st self) cs in
-      if List.exists (function Some false -> true | _ -> false) rs then Some false
+      if List.exists (function Some false -> true | _ -> false) rs then
+        Some false
       else if List.for_all Option.is_some rs then Some true
       else None
   | _, Compare (a, op, b) -> (
@@ -663,7 +825,8 @@ and cond_label (c : T.cond) =
   | All cs -> String.concat " and " (List.map cond_label cs)
   | Compare (a, op, b) ->
       let side = function
-        | T.Var (_, Aura_amount i) | Var (_, Effect_value i) -> Printf.sprintf "effect %d value" i
+        | T.Var (_, Aura_amount i) | Var (_, Effect_value i) ->
+            Printf.sprintf "effect %d value" i
         | Var (_, Charges) -> "remaining charges"
         | Global ("PL" | "pl") -> "character level"
         | Num f -> format_number f
@@ -677,20 +840,36 @@ and cond_label (c : T.cond) =
 
 let strip_cr s =
   let b = Buffer.create (String.length s) in
-  String.iteri (fun i c -> if not (Char.equal c '\r' && i + 1 < String.length s && Char.equal s.[i + 1] '\n') then Buffer.add_char b c) s;
+  String.iteri
+    (fun i c ->
+      if
+        not
+          (Char.equal c '\r'
+          && i + 1 < String.length s
+          && Char.equal s.[i + 1] '\n')
+      then Buffer.add_char b c)
+    s;
   Buffer.contents b
 
 let starts_with ~prefix s =
-  String.length s >= String.length prefix && String.equal (String.sub s 0 (String.length prefix)) prefix
+  String.length s >= String.length prefix
+  && String.equal (String.sub s 0 (String.length prefix)) prefix
 
 let is_effect_token = function
-  | T.Var (_, (Effect_value _ | Aura_amount _ | Effect_min _ | Effect_max _ | Periodic_total _)) -> true
+  | T.Var
+      ( _,
+        ( Effect_value _ | Aura_amount _ | Effect_min _ | Effect_max _
+        | Periodic_total _ ) ) ->
+      true
   | _ -> false
 
 (* Does the expression add a power stat itself? *)
 let rec adds_power (e : T.expr) =
   match e with
-  | Global ("SP" | "SPS" | "SPFR" | "SPFI" | "SPH" | "SPN" | "SPA" | "sps" | "spfi" | "AP" | "RAP" | "rap" | "apm" | "bh" | "mws") -> true
+  | Global
+      ( "SP" | "SPS" | "SPFR" | "SPFI" | "SPH" | "SPN" | "SPA" | "sps" | "spfi"
+      | "AP" | "RAP" | "rap" | "apm" | "bh" | "mws" ) ->
+      true
   | Named n -> (
       match String.lowercase_ascii n with
       | "maxap" | "aprratio" | "apratio" | "attackp" -> true
@@ -701,7 +880,8 @@ let rec adds_power (e : T.expr) =
   | If (_, a, b) -> adds_power a || adds_power b
   | Num _ | Var _ | Global _ -> false
 
-let rec render_nodes st (self : Schema.spell) depth (nodes : T.t) : segment list =
+let rec render_nodes st (self : Schema.spell) depth (nodes : T.t) : segment list
+    =
   let out = ref [] in
   let emit s = out := s :: !out in
   let last = ref None in
@@ -712,7 +892,8 @@ let rec render_nodes st (self : Schema.spell) depth (nodes : T.t) : segment list
         (* [$t3 $lsecond:seconds;] brings its own unit. *)
         let unit_follows =
           match rest with
-          | T.Text t :: T.Plural _ :: _ when String.equal (String.trim t) "" -> true
+          | T.Text t :: T.Plural _ :: _ when String.equal (String.trim t) "" ->
+              true
           | T.Plural _ :: _ -> true
           | _ -> false
         in
@@ -728,7 +909,8 @@ let rec render_nodes st (self : Schema.spell) depth (nodes : T.t) : segment list
                 v)
               else
                 match e with
-                | Binop (op, (Var _ as t), Num f) when bare && is_effect_token t -> (
+                | Binop (op, (Var _ as t), Num f) when bare && is_effect_token t
+                  -> (
                     (* A scaled token ([$/2;20467s1]) scales the roll's midpoint:
                        Seal of Command's 93 to 101 halves to 48.5 (60.tools). *)
                     match expr st self t with
@@ -743,8 +925,13 @@ let rec render_nodes st (self : Schema.spell) depth (nodes : T.t) : segment list
                2%, Improved Slam's "${$m1/-1000}.2 sec" divides -250 by -1000. *)
             let v =
               match v with
-              | N (lo, hi) when bare -> N (Float.min (Float.abs lo) (Float.abs hi), Float.max (Float.abs lo) (Float.abs hi))
-              | F (s, Atom) when bare && String.contains s '/' && not (String.contains s ' ') ->
+              | N (lo, hi) when bare ->
+                  N
+                    ( Float.min (Float.abs lo) (Float.abs hi),
+                      Float.max (Float.abs lo) (Float.abs hi) )
+              | F (s, Atom)
+                when bare && String.contains s '/'
+                     && not (String.contains s ' ') ->
                   (* A talent's per-rank values, "-2/-4/-6". *)
                   F (String.concat "" (String.split_on_char '-' s), Atom)
               | v -> v
@@ -760,10 +947,20 @@ let rec render_nodes st (self : Schema.spell) depth (nodes : T.t) : segment list
                 last := None;
                 emit (Plain s)
             | N (lo, hi) -> (
-                let values_mode = match st.mode with Values _ -> true | Formula -> false in
+                let values_mode =
+                  match st.mode with Values _ -> true | Formula -> false
+                in
                 (* A roll prints its ends as whole numbers ([Mechanics.Effect.round_even]). *)
-                let round = bare && is_effect_token e && values_mode && Float.abs (hi -. lo) > 1e-9 in
-                let lo, hi = if round then (Mechanics.Effect.round_even lo, Mechanics.Effect.round_even hi) else (lo, hi) in
+                let round =
+                  bare && is_effect_token e && values_mode
+                  && Float.abs (hi -. lo) > 1e-9
+                in
+                let lo, hi =
+                  if round then
+                    ( Mechanics.Effect.round_even lo,
+                      Mechanics.Effect.round_even hi )
+                  else (lo, hi)
+                in
                 let shown x =
                   match precision with
                   | Some p -> fixed p x
@@ -776,15 +973,22 @@ let rec render_nodes st (self : Schema.spell) depth (nodes : T.t) : segment list
                     if starts_with ~prefix:" min" next_text then (
                       last := Some (secs /. 60.);
                       emit (number (secs /. 60.)))
-                    else if starts_with ~prefix:" sec" next_text || starts_with ~prefix:" second" next_text then (
+                    else if
+                      starts_with ~prefix:" sec" next_text
+                      || starts_with ~prefix:" second" next_text
+                    then (
                       last := Some secs;
                       emit (number secs))
-                    else if secs >= 3600. && Float.equal (Float.rem secs 3600.) 0. then (
+                    else if
+                      secs >= 3600. && Float.equal (Float.rem secs 3600.) 0.
+                    then (
                       let h = secs /. 3600. in
                       last := Some h;
                       emit (number h);
-                      emit (Plain (if Float.equal h 1. then " hour" else " hours")))
-                    else if secs >= 60. && Float.equal (Float.rem secs 60.) 0. then (
+                      emit
+                        (Plain (if Float.equal h 1. then " hour" else " hours")))
+                    else if secs >= 60. && Float.equal (Float.rem secs 60.) 0.
+                    then (
                       last := Some (secs /. 60.);
                       emit (number (secs /. 60.));
                       emit (Plain " min"))
@@ -795,8 +999,12 @@ let rec render_nodes st (self : Schema.spell) depth (nodes : T.t) : segment list
                 | `Period ->
                     last := Some lo;
                     emit (number lo);
-                    if not (unit_follows || starts_with ~prefix:" sec" next_text || starts_with ~prefix:" second" next_text) then
-                      emit (Plain " sec")
+                    if
+                      not
+                        (unit_follows
+                        || starts_with ~prefix:" sec" next_text
+                        || starts_with ~prefix:" second" next_text)
+                    then emit (Plain " sec")
                 | `None ->
                     if Float.abs (lo -. hi) < 1e-9 then (
                       last := Some lo;
@@ -813,44 +1021,69 @@ let rec render_nodes st (self : Schema.spell) depth (nodes : T.t) : segment list
                 last := numeric segs;
                 List.iter emit segs
             | None ->
-                let y = to_string (render_nodes st self depth yes) and n = to_string (render_nodes st self depth no) in
+                let y = to_string (render_nodes st self depth yes)
+                and n = to_string (render_nodes st self depth no) in
                 (* Whitespace around a branch belongs to the sentence: "Fire
                    damage[ and grants ...]" reads "Fire damage if ...: and grants". *)
-                let lead s = if String.length s > 0 && Char.equal s.[0] ' ' then " " else "" in
+                let lead s =
+                  if String.length s > 0 && Char.equal s.[0] ' ' then " "
+                  else ""
+                in
                 let s =
                   if (not (String.equal n "")) && String.equal y n then y
                   else if String.equal n "" then
-                    Printf.sprintf "%sif %s: %s" (lead y) (cond_label c) (String.trim y)
-                  else Printf.sprintf "if %s: %s; otherwise: %s" (cond_label c) y n
+                    Printf.sprintf "%sif %s: %s" (lead y) (cond_label c)
+                      (String.trim y)
+                  else
+                    Printf.sprintf "if %s: %s; otherwise: %s" (cond_label c) y n
                 in
                 last := float_of_string_opt s;
                 emit (Plain s))
         | Plural { singular; plural } ->
-            emit (Plain (match !last with Some x when Float.equal x 1. -> singular | _ -> plural))
+            emit
+              (Plain
+                 (match !last with
+                 | Some x when Float.equal x 1. -> singular
+                 | _ -> plural))
         | Gender { male; female } -> (
             match st.mode with
             | Values c -> emit (Plain (if c.female then female else male))
             | Formula -> emit (Plain (male ^ "/" ^ female)))
         | Include { spell; kind } -> (
             match Catalog.Spell.find spell with
-            | None -> miss st ("$@" ^ string_of_int (Id.Spell.to_int spell)) "spell not in the catalog"
+            | None ->
+                miss st
+                  ("$@" ^ string_of_int (Id.Spell.to_int spell))
+                  "spell not in the catalog"
             | Some s -> (
                 match kind with
                 | Name -> emit (Spell_link spell)
                 | Icon -> ()
-                | Desc | Tooltip | Aura_desc ->
-                    let src = match kind with Aura_desc -> s.aura_description | _ -> s.description in
+                | Desc | Tooltip | Aura_desc -> (
+                    let src =
+                      match kind with
+                      | Aura_desc -> s.aura_description
+                      | _ -> s.description
+                    in
                     if depth < 4 then
                       match T.parse src with
-                      | Ok nodes -> List.iter emit (render_nodes st s (depth + 1) nodes)
-                      | Error _ -> miss st ("$@" ^ string_of_int (Id.Spell.to_int spell)) "unparsable")));
+                      | Ok nodes ->
+                          List.iter emit (render_nodes st s (depth + 1) nodes)
+                      | Error _ ->
+                          miss st
+                            ("$@" ^ string_of_int (Id.Spell.to_int spell))
+                            "unparsable"))));
         go rest
   in
   go nodes;
   List.rev !out
 
 and numeric segs =
-  match List.filter (function Plain t -> not (String.equal (String.trim t) "") | _ -> true) segs with
+  match
+    List.filter
+      (function Plain t -> not (String.equal (String.trim t) "") | _ -> true)
+      segs
+  with
   | [ Number { value; _ } ] -> Some value
   | _ -> None
 
@@ -886,7 +1119,9 @@ let rec read_spells (nodes : T.t) =
     nodes
 
 let run mode ?(text = Description) (s : Schema.spell) =
-  let reads = match T.parse (source s text) with Ok n -> read_spells n | Error _ -> [] in
+  let reads =
+    match T.parse (source s text) with Ok n -> read_spells n | Error _ -> []
+  in
   let mods =
     match mode with
     | Formula -> Mechanics.Spell_mod.Table.empty
@@ -895,7 +1130,9 @@ let run mode ?(text = Description) (s : Schema.spell) =
           List.concat_map
             (fun (id, rank) ->
               match Catalog.Talent.find id with
-              | Some n when rank > 0 && not (List.exists (Id.Spell.equal n.spell) reads) ->
+              | Some n
+                when rank > 0
+                     && not (List.exists (Id.Spell.equal n.spell) reads) ->
                   (* A template that reads the talent's value applies it itself:
                      Power Word: Shield's [${$s1*(1+$14748s1/100)}]. *)
                   Mechanics.Spell_mod.of_talent n ~rank
@@ -930,8 +1167,8 @@ let formula ?text s =
 let segments ?text ctx s =
   let st, segs = run (Values ctx) ?text s in
   match st.missing with
-  | [] ->
-      Ok (List.map (function Plain t -> Plain (strip_cr t) | x -> x) segs)
+  | [] -> Ok (List.map (function Plain t -> Plain (strip_cr t) | x -> x) segs)
   | m -> Error (List.rev m)
 
-let values ?text ctx s = Result.map (fun segs -> to_string segs) (segments ?text ctx s)
+let values ?text ctx s =
+  Result.map (fun segs -> to_string segs) (segments ?text ctx s)

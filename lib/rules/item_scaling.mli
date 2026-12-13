@@ -48,5 +48,6 @@ val weapon_damage : Schema.item -> (float * float) option
 val weapon_dps : Schema.item -> float option
 
 val caster_spell_power : Schema.item -> (float * float) option
-(** Hidden spell damage and healing of a caster weapon (ItemSparse Flags_4 0x200, or 0x400
-    for healer weapons), from the item's [RandPropPoints] budget; [None] for other items. *)
+(** Hidden spell damage and healing of a caster weapon (ItemSparse Flags_4
+    0x200, or 0x400 for healer weapons), from the item's [RandPropPoints]
+    budget; [None] for other items. *)

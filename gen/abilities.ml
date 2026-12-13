@@ -1,4 +1,4 @@
-(* Abilities: rank families of player-learned spells (PLAN rung 2.4).
+(* Abilities: rank families of player-learned spells.
 
    Stages:
    1. Talent facts: rank spells, tiers, tabs, and the active spells talents grant.

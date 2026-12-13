@@ -29,7 +29,7 @@ let () =
   check "icon without name has no url"
     (Option.is_none (Icon.url { Icon.placeholder with name = "" }))
 
-(* Spells (rung 2.3): known client values of this build. *)
+(* Spells: known client values of this build. *)
 let () =
   check "player closure is large" (Spell.count () > 4000);
   let lb = Spell.get (Id.Spell.v 403) in
@@ -42,7 +42,7 @@ let () =
   check "unknown spell" (Option.is_none (Spell.find (Id.Spell.v 1)));
   check "search" (List.length (Spell.search "healing wave") >= 10)
 
-(* Abilities (rung 2.4): rank families and paths. *)
+(* Abilities: rank families and paths. *)
 let () =
   let hw = Option.get (Ability.by_path "shaman/restoration/healing-wave") in
   eq_int "healing wave ranks" (Array.length hw.family.ranks) 10;
@@ -59,13 +59,15 @@ let () =
   check "published slug kept"
     (Option.is_some (Ability.by_path "druid/feral-combat/bear-form"));
   check "of_spell" (Option.is_some (Ability.of_spell (Id.Spell.v 8004)));
-  let paths = List.map (fun (a : Ability.t) -> a.family.path) (Ability.all ()) in
+  let paths =
+    List.map (fun (a : Ability.t) -> a.family.path) (Ability.all ())
+  in
   eq_int "paths unique"
     (List.length (List.sort_uniq String.compare paths))
     (List.length paths);
   check "shaman families" (List.length (Ability.of_class Class.shaman) > 40)
 
-(* Talents (rung 2.5): the live trait trees. *)
+(* Talents: the live trait trees. *)
 let () =
   eq_int "nine trees" (List.length (Talent.trees ())) 9;
   check "shaman nodes" (List.length (Talent.of_class Class.shaman) >= 48);
@@ -83,11 +85,12 @@ let () =
     (Option.is_none (Talent.of_spell (Id.Spell.v 408490)));
   check "paths unique"
     (let ps =
-       Array.to_list (Array.map (fun (n : Talent.node) -> n.path) (Talent.nodes ()))
+       Array.to_list
+         (Array.map (fun (n : Talent.node) -> n.path) (Talent.nodes ()))
      in
      List.length (List.sort_uniq String.compare ps) = List.length ps)
 
-(* Items, pets, demons, Legacy (rungs 2.6 to 2.8). *)
+(* Items, pets, demons, Legacy. *)
 let () =
   check "curated items" (Item.count () >= 49);
   let mace = Option.get (Item.by_slug "giant-mace") in
@@ -133,7 +136,9 @@ let () =
   eq_int "Blade Flurry on row 5" (first "rogue/combat/blade-flurry") 30;
   eq_int "Premeditation on row 3" (first "rogue/subtlety/premeditation") 20;
   let ca = Option.get (Ability.by_path "hunter/survival/counterattack") in
-  eq_int "Counterattack rank 2 from the trainer" (Ability.unlock_level ca (Option.get (Ability.rank ca 2))) 30
+  eq_int "Counterattack rank 2 from the trainer"
+    (Ability.unlock_level ca (Option.get (Ability.rank ca 2)))
+    30
 
 (* Chunked lookup: every spell is found through its chunk's bounds; IDs between chunks and
    outside them are not. *)
@@ -147,6 +152,7 @@ let () =
   eq_int "every spell found by ID" !missed 0;
   eq_int "spell count" !n (Spell.count ());
   check "before the first chunk" (Option.is_none (Spell.find (Id.Spell.v 1)));
-  check "after the last chunk" (Option.is_none (Spell.find (Id.Spell.v 99_999_999)))
+  check "after the last chunk"
+    (Option.is_none (Spell.find (Id.Spell.v 99_999_999)))
 
 let () = finish ()

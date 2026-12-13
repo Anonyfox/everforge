@@ -1,31 +1,43 @@
 (** Everforge: World of Warcraft: Forever as a library.
 
     Game data under Blizzard's own IDs (classes, races, every rank of every
-    player spell, talents, items, sets, enchants, icons with links to the
-    originals), the game's formulas, tooltip rendering, an analytic evaluator
-    and a deterministic combat engine. Pure: no I/O, no global state, no
-    network. Native OCaml first; the same code runs in Node and browsers through
-    one Melange-built bundle.
+    player spell, talents, the items, sets and enchants that matter, icons with
+    links to the originals), the game's formulas, tooltip rendering and the
+    character sheet. Pure: no I/O, no global state, no network. Native OCaml
+    first; the same code runs in Node and browsers through one Melange-built
+    bundle.
 
     {[
     open Everforge
 
-    let shaman =
-      Character.make ~class_:Class.shaman ~race:Race.troll ~level:60 ()
+    (* A level 60 Troll Shaman: 5 points in Tidal Focus, Hammerbone in both hands. *)
+    let talents = Talents.of_string "7...05" |> Result.get_ok
+
+    let gear =
+      Loadout.(equip empty Main_hand (Id.Item.v 270018)) |> Result.get_ok
+
+    let sheet =
+      Character.make ~class_:Class.shaman ~race:Race.troll ~level:60 ~talents
+        ~gear ()
       |> Sheet.of_character
 
-    let healing_wave = Ability.by_slug "healing-wave" |> Option.get
-
-    let best =
-      Evaluate.best_rank shaman healing_wave ~target:(Target.ally ())
-        ~by:(fun o ->
-          Outcome.per_resource o Power.Mana |> Option.value ~default:0.)
+    (* Healing Wave's highest rank at 60, as this Shaman's tooltip reads. *)
+    let text =
+      let hw =
+        Ability.by_slug ~class_:Class.shaman "healing-wave" |> Option.get
+      in
+      let rank = Ability.highest_rank hw ~level:60 |> Option.get in
+      Sheet.tooltip sheet (Ability.spell rank)
+    (* Ok "Heals a friendly target for 1508 to 1722." *)
     ]}
+
+    The same program runs as [examples/quickstart.ml].
 
     Layers, bottom to top: {!Id} and the basic enums; the {b catalog} (client
     records); {b mechanics} (decoded opcodes and spell modifiers); {!Rules}
-    (formulas); {!Tooltip}; the {b player} (talents, gear, the sheet); the
-    {b sim} (evaluate, engine). Each layer only uses the ones below it. *)
+    (formulas); {!Tooltip}; the {b player} (talents, gear, the sheet). Each
+    layer only uses the ones below it. Simulations are built on top, by you:
+    {!Rng} gives the same random stream natively and in JavaScript. *)
 
 (** {1 Build} *)
 
@@ -34,8 +46,6 @@ module Build = struct
   let version = Data.Build_info.version
   let locale = Data.Build_info.locale
 end
-
-exception Not_implemented = Basics.Todo.Not_implemented
 
 (** {1 Basics} *)
 
@@ -60,11 +70,11 @@ module Talent = Catalog.Talent
 module Item = Catalog.Item
 module Enchant = Catalog.Enchant
 module Creature_family = Catalog.Creature_family
-
 module Curated = Curated
+
 module Correction = Curated.Correction
 (** Evidence the client does not carry: availability, corrections, base stats,
-    Legacy perks, named encounter spells. *)
+    Legacy perks. *)
 
 (** {1 Mechanics} *)
 
@@ -89,22 +99,12 @@ module Character = Player.Character
 module Sheet = Player.Sheet
 module Reference = Player.Reference
 
-(** {1 Simulation} *)
+(** {1 Utilities} *)
 
-module Rng = Sim.Rng
-module Target = Sim.Target
-module Outcome = Sim.Outcome
-module Evaluate = Sim.Evaluate
-module State = Sim.State
-module Policy = Sim.Policy
-module Scenario = Sim.Scenario
-module Report = Sim.Report
-module Engine = Sim.Engine
-module Monte_carlo = Sim.Monte_carlo
-module Pursuit = Sim.Pursuit
+module Rng = Rng
+(** Deterministic random numbers, identical natively and in JavaScript. *)
 
-module Heap = Sim.Heap
-(** The engine's event queue, for custom engines. *)
+(**/**)
 
-(* Formula self-test vector for native/JS parity (tests only). *)
+(* Self-test vectors for the native/JavaScript parity tests; not API. *)
 module Selftest = Selftest

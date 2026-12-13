@@ -1,7 +1,7 @@
 #!/usr/bin/env node
-// The performance gate (PLAN.md, Performance budgets): the gzipped bundle, the cold import and
+// The performance gate: the gzipped bundle, the cold import and
 // every workload of bench/bench.ml and bench/bench.mjs against budgets.json. Fails on any breach.
-// Budgets for workloads the bench does not run yet (later rungs) are listed as pending.
+// Budgets for workloads the bench does not run yet are listed as pending, never passed silently.
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { gzipSync } from 'node:zlib';

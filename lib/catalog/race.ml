@@ -8,7 +8,17 @@ let by_slug s = List.find_opt (fun (r : t) -> r.slug = s) all
 let of_faction f =
   List.filter (fun (r : t) -> Basics.Id.Faction.equal r.faction f) all
 
-let classes (_ : t) = Basics.Todo.todo "Race.classes (rung 2.1)"
+(* The classes a race may play: the pairs the base-attribute table has (client order). *)
+let classes (r : t) =
+  let rid = Basics.Id.Race.to_int r.id in
+  Array.fold_left
+    (fun acc (r', c, l, _) ->
+      if
+        Int.equal r' rid && Int.equal l 1 && not (List.exists (Int.equal c) acc)
+      then c :: acc
+      else acc)
+    [] Data.Base_attributes_data.rows
+  |> List.sort Int.compare |> List.map Basics.Id.Class.v
 
 include (
   Data.Races_data :

@@ -1,0 +1,24 @@
+; The opam package everforge-assets: the icons in dune's share section, and a library whose
+; Everforge_assets.dir () finds them wherever opam or dune installed them (dune-site). The npm
+; package is this folder's package.json; scripts/assets.mjs builds icons/ and manifest.json.
+
+(data_only_dirs icons bin node_modules)
+
+(library
+ (name everforge_assets)
+ (public_name everforge-assets)
+ (modules everforge_assets sites)
+ (libraries everforge dune-site))
+
+(generate_sites_module
+ (module sites)
+ (sites everforge-assets))
+
+(install
+ (section
+  (site
+   (everforge-assets assets)))
+ (package everforge-assets)
+ (files
+  (glob_files icons/*.webp)
+  manifest.json))

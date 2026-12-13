@@ -1,22 +1,38 @@
-(* The JavaScript API. Converts OCaml records and variants to plain, frozen, camelCase objects
-   with string enums, caches each converted entity by ID, and exports the functions JS users
-   call. The .d.ts beside it (everforge.d.ts) is the hand-written contract; js/test checks that
-   both agree. Names map 1:1 to the OCaml facade (Class.all -> classes(), Class.find -> klass(),
-   Ability.by_slug -> ability(slug)). *)
+(* The JavaScript API. Converts OCaml records and variants to plain, frozen-shape, camelCase
+   objects with string enums and caches converted entities by ID (the only caches in everforge:
+   the OCaml side has none). js/entry.mjs gives these functions their public names and argument
+   shapes; js/everforge.d.ts is the hand-written contract, and js/test checks both agree. *)
 
 open Everforge
+
+let nullable = Js.Null.fromOption
+let ints l = Array.of_list (List.map Id.Spell.to_int l)
+
+(* {1 Shared pieces} *)
 
 let icon (i : Icon.t) =
   [%mel.obj
     {
       fileDataId = Id.File_data.to_int i.file_data_id;
       name = i.name;
-      url = Js.Null.fromOption (Icon.url i);
-      wowheadUrl = Js.Null.fromOption (Icon.url ~cdn:Icon.Wowhead i);
-      asset = Js.Null.fromOption (Icon.asset_path i);
+      url = nullable (Icon.url i);
+      wowheadUrl = nullable (Icon.url ~cdn:Icon.Wowhead i);
+      asset = nullable (Icon.asset_path i);
     }]
 
-let power p = Power.name p
+let schools mask =
+  Array.of_list (List.map School.name (School.Mask.to_list mask))
+
+let stats_obj (l : (Stat.item * float) list) =
+  let d = Js.Dict.empty () in
+  List.iter
+    (fun (s, v) ->
+      let k = Stat.key s in
+      Js.Dict.set d k (v +. Option.value ~default:0. (Js.Dict.get d k)))
+    l;
+  d
+
+(* {1 Classes and races} *)
 
 let class_ (c : Class.t) =
   [%mel.obj
@@ -27,10 +43,11 @@ let class_ (c : Class.t) =
       slug = c.slug;
       color = [%mel.obj { r = c.color.r; g = c.color.g; b = c.color.b }];
       icon = icon c.icon;
-      powers = Array.of_list (List.map power c.powers);
-      spellClassSet = c.spell_class_set;
+      powers = Array.of_list (List.map Power.name c.powers);
     }]
 
+let class_slug id = match Class.find id with Some c -> c.slug | None -> ""
+let race_slug id = match Race.find id with Some r -> r.slug | None -> ""
 let faction_name id = match Faction.find id with Some f -> f.name | None -> ""
 
 let race (r : Race.t) =
@@ -41,6 +58,7 @@ let race (r : Race.t) =
       token = r.token;
       slug = r.slug;
       faction = faction_name r.faction;
+      classes = Array.of_list (List.map class_slug (Race.classes r));
     }]
 
 let classes_cache = lazy (Array.of_list (List.map class_ Class.all))
@@ -52,21 +70,53 @@ let build =
 
 let classes () = Lazy.force classes_cache
 let races () = Lazy.force races_cache
-let find_by pred arr = Js.Null.fromOption (Array.find_opt pred arr)
+
+let find_class key =
+  List.find_opt
+    (fun (c : Class.t) -> String.equal c.slug key || String.equal c.token key)
+    Class.all
+
+let find_race key =
+  List.find_opt
+    (fun (r : Race.t) -> String.equal r.slug key || String.equal r.token key)
+    Race.all
 
 let klass key =
-  let all = classes () in
-  find_by (fun c -> c##slug = key || c##token = key) all
-
-let klass_by_id id = find_by (fun c -> c##id = id) (classes ())
-let race_by key = find_by (fun r -> r##slug = key) (races ())
-let race_by_id id = find_by (fun r -> r##id = id) (races ())
-
-(* Spells: converted on first request and cached per ID (the only cache in the library; the
-   OCaml side has none). *)
-let spell_id_opt = function
-  | Some id -> Js.Null.return (Id.Spell.to_int id)
+  match find_class key with
+  | Some c ->
+      nullable
+        (Array.find_opt (fun o -> o##id = Id.Class.to_int c.id) (classes ()))
   | None -> Js.Null.empty
+
+let klass_by_id id =
+  nullable (Array.find_opt (fun c -> c##id = id) (classes ()))
+
+let race_by key =
+  match find_race key with
+  | Some r ->
+      nullable
+        (Array.find_opt (fun o -> o##id = Id.Race.to_int r.id) (races ()))
+  | None -> Js.Null.empty
+
+let race_by_id id = nullable (Array.find_opt (fun r -> r##id = id) (races ()))
+
+let icon_url file_data_id name size cdn base =
+  let size =
+    match size with
+    | "small" -> Icon.Small
+    | "medium" -> Icon.Medium
+    | _ -> Icon.Large
+  in
+  let cdn =
+    match (Js.Nullable.toOption base, cdn) with
+    | Some base, _ -> Icon.Self_hosted base
+    | None, "wowhead" -> Icon.Wowhead
+    | None, _ -> Icon.Blizzard
+  in
+  nullable
+    (Icon.url ~size ~cdn { file_data_id = Id.File_data.v file_data_id; name })
+
+(* {1 Spells} *)
 
 let effect_obj (e : Spell.effect_row) =
   [%mel.obj
@@ -83,7 +133,7 @@ let effect_obj (e : Spell.effect_row) =
       attackPowerCoefficient = e.bonus_coefficient_from_ap;
       chainTargets = e.chain_targets;
       radiusYards = fst e.radius_yards;
-      triggerSpell = spell_id_opt e.trigger_spell;
+      triggerSpell = nullable (Option.map Id.Spell.to_int e.trigger_spell);
       misc = fst e.misc;
     }]
 
@@ -106,13 +156,14 @@ let spell_obj (s : Spell.t) =
       description = s.description;
       auraDescription = s.aura_description;
       icon = icon s.icon;
-      schoolMask = s.school;
+      schools = schools s.school;
       level = s.levels.spell;
       baseLevel = s.levels.base;
       maxLevel = s.levels.max;
       castTimeMs = s.cast_time_ms;
       cooldownMs = s.cooldowns.recovery_ms;
       gcdMs = s.cooldowns.gcd_ms;
+      durationMs = nullable (Spell.duration_ms s ~level:s.levels.spell);
       rangeYards = s.range.max_yards;
       costs = Array.of_list (List.map cost_obj s.costs);
       passive = Spell.is_passive s;
@@ -136,36 +187,590 @@ let spell id =
 
 let spell_count () = Spell.count ()
 
-let icon_url file_data_id name size cdn base =
-  let size =
-    match size with
-    | "small" -> Icon.Small
-    | "medium" -> Icon.Medium
-    | _ -> Icon.Large
-  in
-  let cdn =
-    match (Js.Nullable.toOption base, cdn) with
-    | Some base, _ -> Icon.Self_hosted base
-    | None, "wowhead" -> Icon.Wowhead
-    | None, _ -> Icon.Blizzard
-  in
-  Js.Null.fromOption
-    (Icon.url ~size ~cdn { file_data_id = Id.File_data.v file_data_id; name })
+let search_spells q =
+  Array.of_list
+    (List.filter_map
+       (fun (s : Spell.t) -> Js.Null.toOption (spell (Id.Spell.to_int s.id)))
+       (Spell.search q))
 
-(* The formula self-test vector, for the native/JS parity test. *)
+(* {1 Abilities} *)
+
+let availability (a : Ability.t) =
+  match a.availability with
+  | Curated.Availability.Verified _ -> "verified"
+  | Unverified -> "unverified"
+  | Quarantined _ -> "quarantined"
+  | Removed _ -> "removed"
+
+let tab_name class_ tab =
+  match
+    List.find_opt (fun (t, _, _) -> Int.equal t tab) (Talent.tree class_).tabs
+  with
+  | Some (_, _, n) -> Js.Null.return n
+  | None -> Js.Null.empty
+
+let owner_kind (o : Ability.owner) =
+  match o with
+  | Class_tab _ | Class_utility _ -> "class"
+  | Racial _ -> "racial"
+  | Hunter_pet _ -> "pet"
+  | Demon _ -> "demon"
+  | General _ -> "general"
+
+let ability_obj (a : Ability.t) =
+  let f = a.family in
+  [%mel.obj
+    {
+      path = f.path;
+      slug = f.slug;
+      name = f.name;
+      icon = icon f.icon;
+      kind = owner_kind f.owner;
+      tab =
+        (match f.owner with
+        | Class_tab { class_; tab; _ } -> tab_name class_ tab
+        | _ -> Js.Null.empty);
+      classes = Array.of_list (List.map class_slug f.classes);
+      races = Array.of_list (List.map race_slug f.races);
+      talent = nullable (Option.map Id.Talent_node.to_int f.talent);
+      availability = availability a;
+      ranks =
+        Array.map
+          (fun (r : Ability.rank) ->
+            [%mel.obj
+              {
+                rank = r.number;
+                spell = Id.Spell.to_int r.spell;
+                learnedAt = r.learned_at;
+              }])
+          f.ranks;
+    }]
+
+let ability_cache = Js.Dict.empty ()
+
+let ability_js (a : Ability.t) =
+  match Js.Dict.get ability_cache a.family.path with
+  | Some o -> o
+  | None ->
+      let o = ability_obj a in
+      Js.Dict.set ability_cache a.family.path o;
+      o
+
+let ability key class_key =
+  let class_ =
+    Option.map
+      (fun (c : Class.t) -> c.id)
+      (Option.bind (Js.Nullable.toOption class_key) find_class)
+  in
+  let found =
+    match Ability.by_path key with
+    | Some a -> Some a
+    | None -> Ability.by_slug ?class_ key
+  in
+  nullable (Option.map ability_js found)
+
+let ability_of_spell id =
+  nullable
+    (Option.map (fun (a, _) -> ability_js a) (Ability.of_spell (Id.Spell.v id)))
+
+let abilities class_key race_key =
+  let l =
+    match (Js.Nullable.toOption class_key, Js.Nullable.toOption race_key) with
+    | Some c, _ -> (
+        match find_class c with Some c -> Ability.of_class c.id | None -> [])
+    | None, Some r -> (
+        match find_race r with Some r -> Ability.of_race r.id | None -> [])
+    | None, None -> Ability.all ()
+  in
+  Array.of_list (List.map ability_js l)
+
+(* {1 Talents} *)
+
+let node_obj (n : Talent.node) =
+  [%mel.obj
+    {
+      id = Id.Talent_node.to_int n.id;
+      path = n.path;
+      slug = n.slug;
+      name = n.name;
+      icon = icon n.icon;
+      tab = n.tab;
+      row = n.row;
+      column = n.column;
+      maxRanks = n.max_ranks;
+      spell = Id.Spell.to_int n.spell;
+      requires =
+        Array.of_list
+          (List.map
+             (fun (Schema.Requires { node; ranks; _ }) ->
+               [%mel.obj { node = Id.Talent_node.to_int node; ranks }])
+             n.edges);
+    }]
+
+let talents_cache = Js.Dict.empty ()
+
+let talent_tree key =
+  match find_class key with
+  | None -> Js.Null.empty
+  | Some c -> (
+      match Js.Dict.get talents_cache c.slug with
+      | Some o -> Js.Null.return o
+      | None ->
+          let t = Talent.tree c.id in
+          let o =
+            [%mel.obj
+              {
+                _class = c.slug;
+                tabs =
+                  Array.of_list
+                    (List.map
+                       (fun (id, _, name) ->
+                         [%mel.obj
+                           {
+                             id;
+                             name;
+                             nodes =
+                               Array.of_list
+                                 (List.map node_obj (Talent.of_tab id));
+                           }])
+                       t.tabs);
+              }]
+          in
+          Js.Dict.set talents_cache c.slug o;
+          Js.Null.return o)
+
+let build_obj (t : Talents.t) errors =
+  let tabs = (Talent.tree (Talents.class_ t)).tabs in
+  [%mel.obj
+    {
+      _class = class_slug (Talents.class_ t);
+      code = Talents.to_string t;
+      spent = Talents.spent t;
+      perTab =
+        Array.of_list
+          (List.map (fun (id, _, _) -> Talents.spent_in_tab t id) tabs);
+      ranks =
+        Array.of_list
+          (List.map
+             (fun ((n : Talent.node), r) ->
+               [%mel.obj { node = Id.Talent_node.to_int n.id; rank = r }])
+             (Talents.nodes t));
+      errors = Array.of_list errors;
+    }]
+
+let talent_build code level talented =
+  match Talents.of_string code with
+  | Error e -> Js.Exn.raiseError (Talents.error_to_string e)
+  | Ok t ->
+      let errors =
+        match Talents.check ~talented t ~level with
+        | Ok () -> []
+        | Error es -> List.map Talents.error_to_string es
+      in
+      build_obj t errors
+
+(* {1 Items, sets, enchants} *)
+
+let quality = function
+  | 0 -> "poor"
+  | 1 -> "common"
+  | 2 -> "uncommon"
+  | 3 -> "rare"
+  | 4 -> "epic"
+  | 5 -> "legendary"
+  | 6 -> "artifact"
+  | _ -> "heirloom"
+
+let slot_name (s : Item.slot) =
+  match s with
+  | Head -> "head"
+  | Neck -> "neck"
+  | Shoulder -> "shoulder"
+  | Back -> "back"
+  | Chest -> "chest"
+  | Shirt -> "shirt"
+  | Tabard -> "tabard"
+  | Wrist -> "wrist"
+  | Hands -> "hands"
+  | Waist -> "waist"
+  | Legs -> "legs"
+  | Feet -> "feet"
+  | Finger -> "finger"
+  | Trinket -> "trinket"
+  | Main_hand -> "mainHand"
+  | Off_hand -> "offHand"
+  | Two_hand -> "twoHand"
+  | One_hand -> "oneHand"
+  | Ranged -> "ranged"
+  | Relic -> "relic"
+  | Ammo -> "ammo"
+  | Bag -> "bag"
+  | Not_equippable -> "none"
+
+let item_stats (i : Item.t) =
+  let caster =
+    match Rules.Item_scaling.caster_spell_power i with
+    | Some (d, h) -> [ (Stat.Spell_damage, d); (Stat.Spell_healing, h) ]
+    | None -> []
+  in
+  stats_obj
+    (List.map (fun (s, v) -> (s, float_of_int v)) (Rules.Item_scaling.stats i)
+    @ caster)
+
+let item_obj (i : Item.t) =
+  [%mel.obj
+    {
+      id = Id.Item.to_int i.id;
+      slug = i.slug;
+      group = i.group;
+      name = i.name;
+      description = i.description;
+      icon = icon i.icon;
+      quality = quality i.quality;
+      itemLevel = i.item_level;
+      requiredLevel = i.required_level;
+      slot = slot_name (Item.slot i);
+      armor = Rules.Item_scaling.armor i;
+      stats = item_stats i;
+      weapon =
+        nullable
+          (Option.map
+             (fun (lo, hi) ->
+               [%mel.obj
+                 {
+                   min = lo;
+                   max = hi;
+                   speedMs = i.delay_ms;
+                   dps =
+                     Option.value ~default:0. (Rules.Item_scaling.weapon_dps i);
+                   schools =
+                     schools
+                       (if i.damage_school = 0 then 1 else 1 lsl i.damage_school);
+                 }])
+             (Rules.Item_scaling.weapon_damage i));
+      set = nullable (Option.map Id.Item_set.to_int i.item_set);
+      equipSpells = ints (Item.equip_spells i);
+      useSpells = ints (Item.use_spells i);
+      chanceOnHitSpells = ints (Item.chance_on_hit_spells i);
+    }]
+
+let item_cache = Js.Dict.empty ()
+
+let item_js (i : Item.t) =
+  let key = Js.Int.toString (Id.Item.to_int i.id) in
+  match Js.Dict.get item_cache key with
+  | Some o -> o
+  | None ->
+      let o = item_obj i in
+      Js.Dict.set item_cache key o;
+      o
+
+let item_by_id id = nullable (Option.map item_js (Item.find (Id.Item.v id)))
+let item_by_slug s = nullable (Option.map item_js (Item.by_slug s))
+
+let items group =
+  let l =
+    match Js.Nullable.toOption group with
+    | Some g -> Item.of_group g
+    | None -> Item.all
+  in
+  Array.of_list (List.map item_js l)
+
+let search_items q = Array.of_list (List.map item_js (Item.search q))
+
+let set_obj (s : Schema.item_set) =
+  [%mel.obj
+    {
+      id = Id.Item_set.to_int s.id;
+      slug = s.slug;
+      name = s.name;
+      items = Array.of_list (List.map Id.Item.to_int s.items);
+      bonuses =
+        Array.of_list
+          (List.map
+             (fun (n, sp) ->
+               [%mel.obj { pieces = n; spell = Id.Spell.to_int sp }])
+             s.bonuses);
+    }]
+
+let item_set_by_slug s = nullable (Option.map set_obj (Item.set_by_slug s))
+
+let item_set_by_id id =
+  nullable
+    (Option.map set_obj
+       (Array.find_opt
+          (fun (s : Schema.item_set) -> Id.Item_set.to_int s.id = id)
+          Item.sets))
+
+let enchant id =
+  nullable
+    (Option.map
+       (fun (e : Schema.enchant) ->
+         [%mel.obj
+           {
+             id = Id.Enchant.to_int e.id;
+             name = e.name;
+             icon = nullable (Option.map icon e.icon);
+             spells = ints (Enchant.spells e);
+             charges = e.charges;
+             durationS = e.duration_s;
+             minLevel = e.min_level;
+           }])
+       (Enchant.find (Id.Enchant.v id)))
+
+(* {1 Characters} *)
+
+let slot_of_key = function
+  | "head" -> Some Loadout.Head
+  | "neck" -> Some Neck
+  | "shoulder" -> Some Shoulder
+  | "back" -> Some Back
+  | "chest" -> Some Chest
+  | "wrist" -> Some Wrist
+  | "hands" -> Some Hands
+  | "waist" -> Some Waist
+  | "legs" -> Some Legs
+  | "feet" -> Some Feet
+  | "finger1" -> Some Finger1
+  | "finger2" -> Some Finger2
+  | "trinket1" -> Some Trinket1
+  | "trinket2" -> Some Trinket2
+  | "mainHand" -> Some Main_hand
+  | "offHand" -> Some Off_hand
+  | "ranged" -> Some Ranged
+  | "relic" -> Some Relic
+  | _ -> None
+
+let fail m = Js.Exn.raiseError ("everforge: " ^ m)
+let or_fail = function Ok x -> x | Error m -> fail m
+
+(* The spec arrives flattened by entry.mjs: gear as [slot, item, enchant, temporary] rows (0 for
+   none), skills and Legacy perks as pairs, extra stats as [key, value]. *)
+let character class_key race_key level talents gear buffs form skills legacy
+    extra =
+  let c =
+    match find_class class_key with
+    | Some c -> c
+    | None -> fail ("unknown class " ^ class_key)
+  in
+  let r =
+    match find_race race_key with
+    | Some r -> r
+    | None -> fail ("unknown race " ^ race_key)
+  in
+  let talents =
+    match Js.Nullable.toOption talents with
+    | None -> Talents.empty c.id
+    | Some code -> (
+        match Talents.of_string code with
+        | Ok t when Id.Class.equal (Talents.class_ t) c.id -> t
+        | Ok _ -> fail ("talent code " ^ code ^ " is for another class")
+        | Error e -> fail (Talents.error_to_string e))
+  in
+  let loadout =
+    Array.fold_left
+      (fun lo (slot, item, ench, temp) ->
+        let s =
+          match slot_of_key slot with
+          | Some s -> s
+          | None -> fail ("unknown slot " ^ slot)
+        in
+        let enchant = if ench = 0 then None else Some (Id.Enchant.v ench) in
+        let lo = or_fail (Loadout.equip lo s ?enchant (Id.Item.v item)) in
+        if temp = 0 then lo
+        else or_fail (Loadout.imbue lo s (Id.Enchant.v temp)))
+      Loadout.empty gear
+  in
+  let legacy =
+    Array.to_list legacy
+    |> List.map (fun (slug, rank) ->
+        match Curated.Legacy.by_slug slug with
+        | Some p -> (p, rank)
+        | None -> fail ("unknown Legacy perk " ^ slug))
+  in
+  let extra =
+    Array.to_list extra
+    |> List.map (fun (k, v) ->
+        match Stat.of_key k with
+        | Some s -> (s, v)
+        | None -> fail ("unknown stat " ^ k))
+  in
+  Character.make ~class_:c.id ~race:r.id ~level ~talents ~gear:loadout
+    ~buffs:(List.map Id.Spell.v (Array.to_list buffs))
+    ~legacy
+    ?form:(Js.Nullable.toOption form)
+    ~skills:(Array.to_list skills) ~extra ()
+
+let by_school (a : float array) =
+  [%mel.obj
+    {
+      holy = a.(1);
+      fire = a.(2);
+      nature = a.(3);
+      frost = a.(4);
+      shadow = a.(5);
+      arcane = a.(6);
+    }]
+
+let weapon_obj = function
+  | Some (lo, hi, ms) ->
+      Js.Null.return [%mel.obj { min = lo; max = hi; speedMs = ms }]
+  | None -> Js.Null.empty
+
+let sheet_obj (s : Sheet.t) =
+  [%mel.obj
+    {
+      health = s.health;
+      mana = s.mana;
+      strength = s.primary.(0);
+      agility = s.primary.(1);
+      stamina = s.primary.(2);
+      intellect = s.primary.(3);
+      spirit = s.primary.(4);
+      armor = s.armor;
+      resistances = by_school s.resistances;
+      attackPower = s.attack_power;
+      rangedAttackPower = s.ranged_attack_power;
+      spellPower = by_school s.spell_power;
+      healing = s.healing_power;
+      meleeCrit = s.melee_crit;
+      rangedCrit = s.ranged_crit;
+      spellCrit = by_school s.spell_crit;
+      meleeHit = s.melee_hit;
+      offHandHit = s.melee_hit_off;
+      rangedHit = s.ranged_hit;
+      spellHit = s.spell_hit;
+      meleeHaste = s.melee_haste;
+      spellHaste = s.spell_haste;
+      defense = s.defense;
+      weaponSkill = s.weapon_skill;
+      rangedSkill = s.ranged_skill;
+      dodge = s.dodge;
+      parry = s.parry;
+      block = s.block;
+      blockValue = s.block_value;
+      shield = s.shield;
+      mp5 = s.mp5;
+      manaRegenWhileCasting = s.mana_regen_casting;
+      spiritManaPerSecond = s.spirit_mana_per_second;
+      mainHand = weapon_obj s.weapon_main;
+      offHand = weapon_obj s.weapon_off;
+      rangedWeapon = weapon_obj s.weapon_ranged;
+    }]
+
+let sheet ch = sheet_obj (Sheet.of_character ch)
+
+let validate (ch : Character.t) =
+  let talented = Curated.Legacy.rank ch.legacy "talented" in
+  let t =
+    match Talents.check ~talented ch.talents ~level:ch.level with
+    | Ok () -> []
+    | Error es -> List.map Talents.error_to_string es
+  in
+  let g =
+    match
+      Loadout.check ch.gear ~class_:ch.class_ ~race:ch.race ~level:ch.level
+    with
+    | Ok () -> []
+    | Error es -> es
+  in
+  Array.of_list (t @ g)
+
+let presets class_key =
+  match find_class class_key with
+  | None -> [||]
+  | Some c ->
+      Array.of_list
+        (List.map
+           (fun (p : Reference.preset) ->
+             let ch = p.character in
+             [%mel.obj
+               {
+                 name = p.name;
+                 role = Reference.role_name p.role;
+                 level = p.level;
+                 character =
+                   [%mel.obj
+                     {
+                       _class = c.slug;
+                       race = race_slug ch.race;
+                       level = ch.level;
+                       talents = Talents.to_string ch.talents;
+                       extra = stats_obj ch.extra;
+                     }];
+               }])
+           (Reference.presets ~class_:c.id))
+
+(* {1 Tooltips} *)
+
+let tooltip_result = function
+  | Ok text ->
+      [%mel.obj { ok = true; text = Js.Null.return text; missing = [||] }]
+  | Error (m : Tooltip.Render.missing list) ->
+      [%mel.obj
+        {
+          ok = false;
+          text = Js.Null.empty;
+          missing =
+            Array.of_list
+              (List.map
+                 (fun (x : Tooltip.Render.missing) ->
+                   [%mel.obj { name = x.var; why = x.why }])
+                 m);
+        }]
+
+let text_of aura =
+  if aura then Tooltip.Render.Aura_description else Tooltip.Render.Description
+
+let tooltip id aura level spell_power healing ap rap spirit combo stacks female
+    =
+  match Spell.find (Id.Spell.v id) with
+  | None -> Js.Null.empty
+  | Some s ->
+      let ctx =
+        {
+          (Tooltip.Render.context ~level ()) with
+          spell_power;
+          healing_power = healing;
+          attack_power = ap;
+          ranged_attack_power = rap;
+          spirit;
+          combo_points = combo;
+          stacks;
+          female;
+        }
+      in
+      Js.Null.return
+        (tooltip_result (Tooltip.Render.values ~text:(text_of aura) ctx s))
+
+let character_tooltip id aura ch =
+  match Spell.find (Id.Spell.v id) with
+  | None -> Js.Null.empty
+  | Some s ->
+      Js.Null.return
+        (tooltip_result
+           (Sheet.tooltip ~text:(text_of aura) (Sheet.of_character ch) s))
+
+let formula id aura =
+  nullable
+    (Option.map
+       (Tooltip.Render.formula ~text:(text_of aura))
+       (Spell.find (Id.Spell.v id)))
+
+(* {1 Random numbers} *)
+
+let rng seed =
+  let r = Rng.make seed in
+  [%mel.obj
+    {
+      float = (fun () -> Rng.float r);
+      bits32 = (fun () -> Rng.bits32 r land 0xFFFFFFFF);
+      chance = (fun p -> Rng.chance r p);
+      range = (fun lo hi -> Rng.range r lo hi);
+    }]
+
+(* {1 Parity vectors (tests only)} *)
+
 let rules_vector () = Selftest.rules_vector ()
-
-(* The tooltip self-test vector, for the native/JS parity test. *)
 let tooltip_vector () = Selftest.tooltip_vector ()
-
-(* The reference presets' sheets, for the native/JS parity test. *)
 let sheet_vector () = Selftest.sheet_vector ()
-
-(* Seeded RNG, identical to the native stream (see test/fixtures/rng.json). *)
-let rng_words seed n =
-  let r = Rng.make seed in
-  Array.init n (fun _ -> Rng.bits32 r)
-
-let rng_floats seed n =
-  let r = Rng.make seed in
-  Array.init n (fun _ -> Rng.float r)

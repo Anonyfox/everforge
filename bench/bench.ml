@@ -1,5 +1,5 @@
-(* Native benchmarks: one line per workload, median ns per call over warm runs. Workloads are
-   added with each rung (PLAN.md "Performance budgets"); budgets.json holds the limits. *)
+(* Native benchmarks: one line per workload, median ns per call over warm runs; bench.mjs runs
+   the same workloads in Node. budgets.json holds the limits (npm run budgets). *)
 
 let time_ns ~runs f =
   let samples =
@@ -16,10 +16,20 @@ let time_ns ~runs f =
 let workloads =
   let open Everforge in
   [
-    ("class.find", fun () -> ignore (Class.find Class.druid));
-    ("race.by_slug", fun () -> ignore (Race.by_slug "windshaper-skyborne"));
-    ("spell.find", fun () -> ignore (Spell.find (Id.Spell.v 25292)));
+    ("class.find", 10_000, fun () -> ignore (Class.find Class.druid));
+    ( "race.by_slug",
+      10_000,
+      fun () -> ignore (Race.by_slug "windshaper-skyborne") );
+    ("spell.find", 10_000, fun () -> ignore (Spell.find (Id.Spell.v 25292)));
+    ( "sheet.of_character",
+      200,
+      let p =
+        Option.get
+          (Reference.find ~class_:Class.shaman ~role:Reference.Healer ~level:60)
+      in
+      fun () -> ignore (Sheet.of_character p.character) );
     ( "rng.float x1000",
+      10_000,
       fun () ->
         let r = Rng.make 1 in
         for _ = 1 to 1000 do
@@ -36,7 +46,7 @@ let tooltip_per_render () =
 
 let () =
   List.iter
-    (fun (name, f) ->
-      Printf.printf "%-24s %10.1f ns\n" name (time_ns ~runs:10_000 f))
+    (fun (name, runs, f) ->
+      Printf.printf "%-24s %10.1f ns\n" name (time_ns ~runs f))
     workloads;
   Printf.printf "%-24s %10.1f ns\n" "tooltip.render" (tooltip_per_render ())

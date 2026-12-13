@@ -1,7 +1,7 @@
-(** Spell effects, decoded from [SpellEffect.Effect]. Generated in rung 4.1 from
-    the opcodes the shipped spells use, named after the modern client's
-    SpellEffectName (TrinityCore master), each checked against the example spell
-    in its comment. Left as [Other n] on purpose:
+(** Spell effects, decoded from [SpellEffect.Effect]. Generated from the opcodes
+    the shipped spells use, named after the modern client's SpellEffectName
+    (TrinityCore master), each checked against the example spell in its comment.
+    Left as [Other n] on purpose:
     - 0: no effect: empty rows such as Seal of Fury
     - 359: scroll comprehension (Comprehend Scroll), no combat meaning
       test/opcode_audit.ml fails on any other [Other n] in the shipped data. *)
@@ -286,8 +286,8 @@ let justified_other =
 
 type amount = { min : float; max : float }
 
-(** The levels of per-level growth: from the spell's base level up to the
-    caster level, which stops at the spell's max level (0 means no cap); never
+(** The levels of per-level growth: from the spell's base level up to the caster
+    level, which stops at the spell's max level (0 means no cap); never
     negative.
 
     Base level, not spell level: Forever's logs show it (wowsims/forever
@@ -304,8 +304,7 @@ let growth_levels (s : Schema.spell) ~level =
     spell power, talents and modifiers.
 
     - Variance spreads the base points only: [base × (1 ∓ variance / 2)].
-    - Per-level growth is added after:
-      [points_per_level × growth_levels].
+    - Per-level growth is added after: [points_per_level × growth_levels].
     - Combo points add [points_per_combo_point × combo_points].
 
     The order is the Rust core's, measured on Healing Touch tooltips (build
@@ -315,7 +314,9 @@ let growth_levels (s : Schema.spell) ~level =
     from 5 to 6). *)
 let base_amount (s : Schema.spell) (e : Schema.spell_effect) ~level
     ~combo_points : amount =
-  let growth = e.real_points_per_level *. float_of_int (growth_levels s ~level) in
+  let growth =
+    e.real_points_per_level *. float_of_int (growth_levels s ~level)
+  in
   let extra =
     growth +. (e.points_per_combo_point *. float_of_int combo_points)
   in

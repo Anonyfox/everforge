@@ -1,0 +1,34 @@
+# Base attributes from Forever's character profiles
+
+How `curation/base-attributes.tsv` is made (2026-12-13). Blizzard's Profile API gives each
+character's base attributes (`/profile/wow/character/{key}/statistics`, `base`, namespace
+`profile-forever-eu`): before gear and before percentage racials.
+
+1. `guilds.py` probes guild slugs and keeps the rosters that exist (210 guilds, about 14,000
+   characters).
+2. `collect.py` fetches the statistics of every member at level 10 or above (the API indexes no
+   lower level) into `.cache/profiles/stats2.jsonl` (gitignored: character data stays local).
+3. `fit.py` fits base = class row (class, level) + race offset. The ten race offsets are Classic's
+   and the Skyborne ones of EV-0093, each confirmed by the data; the class rows are read per level.
+4. `emit.py` writes the table for the 56 legal pairs: levels 10-60 measured, levels 1-9 from the
+   Classic class rows (`.cache/profiles/mangos-base-attributes.tsv`, the earlier mangoszero table).
+
+Findings: Warrior, Paladin, Rogue, Priest, Mage and Druid keep Classic's class rows; Hunter and
+Shaman have new ones (level 60: Hunter Agility 122, Stamina 92, Intellect 62; Shaman Strength 88,
+Agility 52, Intellect 87); mangoszero's Human Spirit and Gnome Intellect columns include the 1.12
+racial 5%, which the base values do not. Credentials: `bn.py` reuses the Battle.net client of
+the owner's lykos repository and never prints it.
+
+## Sheets, curves and presets (2026-12-13)
+
+- `talents.py`, `sheets.py`, `stats_talents.py` fetch talent builds, full sheets with equipment,
+  and statistics with talents (no names kept) into `.cache/profiles/`.
+- `sheet_fixture.py` writes `test/fixtures/profiles/sheets.tsv`, the sheet exam's input.
+- `curves/` fits the per-level rates: run `python3 scripts/profiles/curves/tables.py`, then
+  `curves/emit_curves.py`, after `dune exec tools/talent_auras.exe > .cache/profiles/talent_auras.tsv`
+  and `dune exec tools/sheet_rules.exe > .cache/profiles/sheet_rules.tsv`. Dodge per Agility and
+  spell crit per Intellect are read per class and level (10-60) from the characters that agree;
+  melee crit is dodge times the class ratio (1, or 0.5 for Rogues and Hunters), which the level 60
+  readings confirm; levels 1-9 run from Classic's level 1 value to the first measured level.
+- `presets.py` writes `curation/presets.tsv` after `dune exec tools/talent_tabs.exe >
+  .cache/profiles/talent_tabs.tsv`.

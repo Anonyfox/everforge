@@ -44,8 +44,8 @@ let effect_row effect_id index opcode aura base_points real_points_per_level
 let spell id name rank_text description aura_description description_variables
     icon school attributes levels cast_time_ms duration range speed costs
     cooldowns categories class_options aura_options shapeshift_mask
-    shapeshift_exclude aura_state learns equipped max_targets
-    max_target_level target_creature_type interrupt_flags channel_interrupt_flags
+    shapeshift_exclude aura_state learns equipped max_targets max_target_level
+    target_creature_type interrupt_flags channel_interrupt_flags
     aura_interrupt_flags reagents labels effects =
   {
     id = Id.Spell.v id;

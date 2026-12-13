@@ -24,8 +24,11 @@ type t = {
   ranged_crit : float;
   spell_crit : float array;
   melee_hit : float;  (** Main hand. *)
-  melee_hit_off : float;  (** Off hand: the main hand's plus off-hand-only bonuses. *)
-  ranged_hit : float;  (** Ranged weapons: general hit plus ranged-only bonuses (scopes, bows). *)
+  melee_hit_off : float;
+      (** Off hand: the main hand's plus off-hand-only bonuses. *)
+  ranged_hit : float;
+      (** Ranged weapons: general hit plus ranged-only bonuses (scopes, bows).
+      *)
   spell_hit : float;
   melee_haste : float;  (** Multiplier, 1.0 = none. *)
   spell_haste : float;
@@ -51,24 +54,27 @@ type t = {
   mods : Mechanics.Spell_mod.Table.t;
 }
 
-(** What the equipment adds before any aura. *)
 type gear = {
   stats : (Stat.item * float) list;  (** Item and enchant stats. *)
-  item_armor : float;  (** The items' own armor, which percent armor auras scale. *)
+  item_armor : float;
+      (** The items' own armor, which percent armor auras scale. *)
   shield : bool;
   main : (float * float * int) option;  (** Min, max, speed ms. *)
   off : (float * float * int) option;
   ranged : (float * float * int) option;
-  spells : Id.Spell.t list;  (** Equip spells, enchant equip spells, active set bonuses. *)
+  spells : Id.Spell.t list;
+      (** Equip spells, enchant equip spells, active set bonuses. *)
   worn : (int * int) list;
       (** Item class and subclass of each item worn: spells that need a weapon
           type (Hack and Slash with a dagger) count only with one. *)
 }
+(** What the equipment adds before any aura. *)
 
 val no_gear : gear
 
 val enchant_parts :
-  Id.Enchant.t option -> (Stat.item * float) list * Id.Spell.t list * float * float
+  Id.Enchant.t option ->
+  (Stat.item * float) list * Id.Spell.t list * float * float
 (** An enchant's stats, equip spells, weapon damage and armor; armor from an
     enchant is base armor on the server (Toughness scales it). *)
 
@@ -77,7 +83,8 @@ val gear_of : Loadout.t -> gear
     enchants, equip spells, set bonuses by pieces worn. *)
 
 val compute : Character.t -> gear -> t
-(** The fold with gear given directly, e.g. a profile's server-side item stats. *)
+(** The fold with gear given directly, e.g. a profile's server-side item stats.
+*)
 
 val of_character : Character.t -> t
 (** [compute c (gear_of c.gear)]. *)
@@ -85,7 +92,23 @@ val of_character : Character.t -> t
 val with_extra : t -> (Stat.item * float) list -> t
 (** Re-derive with extra stats; for stat weights and comparisons. *)
 
-val crit_multiplier : ?spell:Schema.spell -> t -> [ `Melee | `Spell | `Heal ] -> float
+val crit_multiplier :
+  ?spell:Schema.spell -> t -> [ `Melee | `Spell | `Heal ] -> float
 (** 2 for melee and ranged, 1.5 for spells and heals; with [spell], the
     character's crit damage modifiers for it raise the bonus part (Impale +20%:
     2.2). *)
+
+(** {1 Tooltips} *)
+
+val tooltip_context : ?spell:Schema.spell -> t -> Tooltip.Render.context
+(** The tooltip inputs this sheet gives: level, spell power (the best of the
+    spell's schools when [spell] is given), healing, attack powers, Spirit,
+    known spells, buffs as active auras, talent ranks. *)
+
+val tooltip :
+  ?text:Tooltip.Render.text ->
+  t ->
+  Schema.spell ->
+  (string, Tooltip.Render.missing list) result
+(** A spell's tooltip as this character sees it in game:
+    [Sheet.tooltip sheet (Spell.get id)]. *)

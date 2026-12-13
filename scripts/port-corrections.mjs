@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Rung 4.5: builds curation/corrections.tsv from the reviewed rows in
+// Builds curation/corrections.tsv from the reviewed rows in
 // curation/review/corrections/<class>.tsv (verdicts port-value and port-rule). Checks every
 // row: the spell exists in build 71346, values are numbers, rule parameters are JSON, the
 // provenance is well-formed. Per-rank threat estimates (rule:threat_by_rank) become one

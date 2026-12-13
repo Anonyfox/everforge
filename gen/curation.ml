@@ -1,4 +1,4 @@
-(* Readers for curation/*.tsv: hand-kept generator inputs (D10, D11). Every line is validated;
+(* Readers for curation/*.tsv: hand-kept generator inputs. Every line is validated;
    errors name the file and line. *)
 
 let dir (ctx : Ctx.ctx) =
@@ -82,6 +82,8 @@ let base_attributes ctx b =
   Printf.bprintf b
     "(* race, class, level, [| Str; Agi; Sta; Int; Spi |] *)\n\
      let rows : (int * int * int * int array) array = [|\n";
+  (* Sorted by race, class and level: the library binary-searches the table. *)
+  let prev = ref (-1) in
   List.iter
     (function
       | where, r :: c :: l :: s :: a :: st :: i :: sp :: _ ->
@@ -90,6 +92,10 @@ let base_attributes ctx b =
             | Some v -> v
             | None -> failwith (where ^ ": not a number")
           in
+          let key = (n r * 1_000_000) + (n c * 1000) + n l in
+          if key <= !prev then
+            failwith (where ^ ": rows must be sorted by race, class, level");
+          prev := key;
           Printf.bprintf b "  (%d, %d, %d, [|%d; %d; %d; %d; %d|]);\n" (n r)
             (n c) (n l) (n s) (n a) (n st) (n i) (n sp)
       | where, _ ->
@@ -98,7 +104,7 @@ let base_attributes ctx b =
     (rows ctx "base-attributes.tsv");
   Printf.bprintf b "|]\n"
 
-(* curation/corrections.tsv: facts the client does not carry (rung 4.5). Columns: spell, field,
+(* curation/corrections.tsv: facts the client does not carry. Columns: spell, field,
    values, provenance, note, origin. Fields: proc_chance, effect_value:<i>, coefficient:<i>,
    cooldown_ms, rule:<name>. Values: numbers per rank, or a rule's parameters as JSON.
    Provenance: official:<url>|<date>, measured:<date>|<note>, historical:<source>,
@@ -131,7 +137,8 @@ let corrections ctx b =
       | None -> failwith (where ^ ": provenance needs a | separator")
     in
     if starts "client:" then
-      Printf.sprintf "Provenance.Client { build = %S }" ("1.60.1.71346 " ^ after "client:")
+      Printf.sprintf "Provenance.Client { build = %S }"
+        ("1.60.1.71346 " ^ after "client:")
     else if starts "official:" then
       let url, date = split2 (after "official:") in
       Printf.sprintf "Provenance.Official_notes { url = %S; date = %S }" url
@@ -147,8 +154,8 @@ let corrections ctx b =
     else
       failwith
         (where
-       ^ ": provenance must be client:, official:, measured:, historical: or assumption:"
-        )
+       ^ ": provenance must be client:, official:, measured:, historical: or \
+          assumption:")
   in
   Printf.bprintf b
     "\n\
@@ -192,34 +199,61 @@ let corrections ctx b =
   Printf.bprintf b "]\n"
 
 (* curation/sheet-curves.tsv: per class and level, percent of dodge and melee crit per Agility and
-   of spell crit per Intellect, with the class bases (Forever profiles; scripts/base-attributes). *)
+   of spell crit per Intellect, with the class bases (Forever profiles; scripts/profiles). *)
 let sheet_curves ctx b =
   Printf.bprintf b
-    "(* class, level, dodge, melee crit, spell crit per point (percent), base dodge, base crit, \
-     base spell crit *)\n\
-     let rows : (int * int * float * float * float * float * float * float) array = [|\n";
+    "(* class, level, dodge, melee crit, spell crit per point (percent), base \
+     dodge, base crit, base spell crit *)\n\
+     let rows : (int * int * float * float * float * float * float * float) \
+     array = [|\n";
+  (* Sorted by class and level: the library binary-searches the table. *)
+  let prev = ref (-1) in
   List.iter
     (function
       | where, c :: l :: d :: k :: s :: bd :: bc :: bs :: _ ->
-          let f x = match float_of_string_opt x with Some v -> v | None -> failwith (where ^ ": not a number") in
-          let n x = match int_of_string_opt x with Some v -> v | None -> failwith (where ^ ": not a number") in
-          Printf.bprintf b "  (%d, %d, %s, %s, %s, %s, %s, %s);\n" (n c) (n l) (Emit.float (f d))
-            (Emit.float (f k)) (Emit.float (f s)) (Emit.float (f bd)) (Emit.float (f bc)) (Emit.float (f bs))
+          let f x =
+            match float_of_string_opt x with
+            | Some v -> v
+            | None -> failwith (where ^ ": not a number")
+          in
+          let n x =
+            match int_of_string_opt x with
+            | Some v -> v
+            | None -> failwith (where ^ ": not a number")
+          in
+          let key = (n c * 1000) + n l in
+          if key <= !prev then
+            failwith (where ^ ": rows must be sorted by class, level");
+          prev := key;
+          Printf.bprintf b "  (%d, %d, %s, %s, %s, %s, %s, %s);\n" (n c) (n l)
+            (Emit.float (f d))
+            (Emit.float (f k))
+            (Emit.float (f s))
+            (Emit.float (f bd))
+            (Emit.float (f bc))
+            (Emit.float (f bs))
       | where, _ -> failwith (where ^ ": expected 8 columns and a source"))
     (rows ctx "sheet-curves.tsv");
   Printf.bprintf b "|]\n"
 
-(* curation/presets.tsv: reference characters per class, role and level band (rung 6.5). *)
+(* curation/presets.tsv: reference characters per class, role and level band. *)
 let presets ctx b =
   Printf.bprintf b
-    "(* class, role, level, characters behind the build, characters behind the gear, talents \
-     (TraitDefinition:rank), gear totals (stat=value), item armor *)\n\
-     let rows : (int * string * int * int * int * string * string * int) array = [|\n";
+    "(* class, role, level, characters behind the build, characters behind the \
+     gear, talents (TraitDefinition:rank), gear totals (stat=value), item \
+     armor *)\n\
+     let rows : (int * string * int * int * int * string * string * int) array \
+     = [|\n";
   List.iter
     (function
       | where, c :: role :: l :: nb :: ng :: talents :: gear :: armor :: _ ->
-          let n x = match int_of_string_opt x with Some v -> v | None -> failwith (where ^ ": not a number") in
-          Printf.bprintf b "  (%d, %S, %d, %d, %d, %S, %S, %d);\n" (n c) role (n l) (n nb) (n ng) talents gear (n armor)
+          let n x =
+            match int_of_string_opt x with
+            | Some v -> v
+            | None -> failwith (where ^ ": not a number")
+          in
+          Printf.bprintf b "  (%d, %S, %d, %d, %d, %S, %S, %d);\n" (n c) role
+            (n l) (n nb) (n ng) talents gear (n armor)
       | where, _ -> failwith (where ^ ": expected 8 columns"))
     (rows ctx "presets.tsv");
   Printf.bprintf b "|]\n"

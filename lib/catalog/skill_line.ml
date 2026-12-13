@@ -15,4 +15,5 @@ let abilities (l : t) : Basics.Schema.skill_line_ability list =
   Array.fold_right
     (fun (r : Basics.Schema.skill_line_ability) acc ->
       if Basics.Id.Skill_line.equal r.skill_line l.id then r :: acc else acc)
-    (Lazy.force Data.Skill_line_abilities_data.all) []
+    (Lazy.force Data.Skill_line_abilities_data.all)
+    []

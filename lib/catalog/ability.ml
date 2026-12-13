@@ -36,18 +36,21 @@ type t = { family : family; availability : Curated.Availability.status }
 
 (* Built on first use: families joined with their availability evidence. *)
 let table_ =
-  lazy (Array.map
-    (fun (f : family) ->
-      {
-        family = f;
-        availability = Curated.Availability.status f.ranks.(0).spell;
-      })
-    (Lazy.force Data.Abilities_data.all))
+  lazy
+    (Array.map
+       (fun (f : family) ->
+         {
+           family = f;
+           availability = Curated.Availability.status f.ranks.(0).spell;
+         })
+       (Lazy.force Data.Abilities_data.all))
 
 let table () = Lazy.force table_
 let all () = Array.to_list (table ())
 let count () = Array.length (table ())
-let by_path p = Array.find_opt (fun a -> String.equal a.family.path p) (table ())
+
+let by_path p =
+  Array.find_opt (fun a -> String.equal a.family.path p) (table ())
 
 let by_slug ?class_ s =
   Array.find_opt
@@ -68,25 +71,39 @@ let of_spell id =
         a.family.ranks)
     (table ())
 
-let class_of_owner = function
-  | Class_tab { class_; _ } | Class_utility { class_; _ } -> Some class_
-  | Racial _ | Hunter_pet _ | Demon _ | General _ -> None
+(* Families grouped once by owner: a class's own (by class ID), racials, shared lines. *)
+type groups = { by_class : t list array; racial : t list; general : t list }
+
+let groups =
+  lazy
+    (let by_class = Array.make 32 [] and racial = ref [] and general = ref [] in
+     Array.iter
+       (fun a ->
+         match a.family.owner with
+         | Class_tab { class_; _ } | Class_utility { class_; _ } ->
+             let k = Id.Class.to_int class_ in
+             if k >= 0 && k < 32 then by_class.(k) <- a :: by_class.(k)
+         | Racial _ -> racial := a :: !racial
+         | General _ -> general := a :: !general
+         | Hunter_pet _ | Demon _ -> ())
+       (table ());
+     {
+       by_class = Array.map List.rev by_class;
+       racial = List.rev !racial;
+       general = List.rev !general;
+     })
 
 let of_class c =
-  List.filter
-    (fun a ->
-      match class_of_owner a.family.owner with
-      | Some c' -> Id.Class.equal c c'
-      | None -> false)
-    (all ())
+  let k = Id.Class.to_int c in
+  if k >= 0 && k < 32 then (Lazy.force groups).by_class.(k) else []
 
 let of_race r =
   List.filter
-    (fun a ->
-      match a.family.owner with
-      | Racial _ -> List.exists (Id.Race.equal r) a.family.races
-      | _ -> false)
-    (all ())
+    (fun a -> List.exists (Id.Race.equal r) a.family.races)
+    (Lazy.force groups).racial
+
+let racials () = (Lazy.force groups).racial
+let general () = (Lazy.force groups).general
 
 let skill_line_of = function
   | Class_tab { skill_line; _ } | Class_utility { skill_line; _ } ->

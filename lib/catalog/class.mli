@@ -13,7 +13,7 @@ val all : t list
 val find : Basics.Id.Class.t -> t option
 
 val get : Basics.Id.Class.t -> t
-(** @raise Not_found for an ID that is not a class of this build. *)
+(** @raise Stdlib.Not_found for an ID that is not a class of this build. *)
 
 val by_slug : string -> t option
 (** ["paladin"], ["death-knight"]-style lower-case slugs. *)

@@ -1,6 +1,6 @@
 (* A fixed vector of formula results, computed identically natively and in JavaScript. The
    native test writes it to test/fixtures/rules.json; js/test/rules.test.mjs checks the bundle
-   reproduces it exactly (PLAN D6: same results natively and in JS). *)
+   reproduces it exactly (same results natively and in JS). *)
 
 open Basics
 
@@ -95,7 +95,8 @@ let tooltip_vector () =
     | Ok s -> s
     | Error ms ->
         "missing: "
-        ^ String.concat "; " (List.map (fun (m : R.missing) -> m.var ^ " " ^ m.why) ms)
+        ^ String.concat "; "
+            (List.map (fun (m : R.missing) -> m.var ^ " " ^ m.why) ms)
   in
   let stats =
     {
@@ -120,13 +121,15 @@ let tooltip_vector () =
       for rank = 1 to n.max_ranks do
         match Catalog.Talent.rank_spell n rank with
         | Some s ->
-            add (show (R.values { (R.context ()) with talents = [ (n.id, rank) ] } s))
+            add
+              (show
+                 (R.values { (R.context ()) with talents = [ (n.id, rank) ] } s))
         | None -> ()
       done)
     (Catalog.Talent.nodes ());
   Array.of_list (List.rev !out)
 
-(* Rung 6: every reference preset's sheet, for the native/JS parity test. *)
+(* Every reference preset's sheet, for the native/JS parity test. *)
 let sheet_vector () =
   let out = ref [] in
   let add x = out := x :: !out in
@@ -136,8 +139,20 @@ let sheet_vector () =
         (fun (p : Player.Reference.preset) ->
           let s = Player.Sheet.of_character p.character in
           List.iter add
-            [ s.health; s.mana; s.armor; s.attack_power; s.ranged_attack_power; s.melee_crit;
-              s.spell_crit.(2); s.dodge; s.parry; s.block; s.healing_power; s.spell_power.(2) ];
+            [
+              s.health;
+              s.mana;
+              s.armor;
+              s.attack_power;
+              s.ranged_attack_power;
+              s.melee_crit;
+              s.spell_crit.(2);
+              s.dodge;
+              s.parry;
+              s.block;
+              s.healing_power;
+              s.spell_power.(2);
+            ];
           Array.iter add s.primary)
         (Player.Reference.presets ~class_:(Basics.Id.Class.v c)))
     [ 1; 2; 3; 4; 5; 7; 8; 9; 11 ];

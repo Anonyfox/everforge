@@ -4,7 +4,7 @@
 // the level the page rendered it at, and the description text. 60.tools renders the client's
 // base values ("before talents, gear and level scaling"), so these test Render.values with no
 // stats at that level. Nine requests with a pause; run by hand, never in tests. Used by the
-// rung 5 exam.
+// tooltip exam.
 import { writeFileSync } from 'node:fs';
 const classes = ['warrior', 'paladin', 'hunter', 'rogue', 'priest', 'shaman', 'mage', 'warlock', 'druid'];
 const unescape = (s) =>

@@ -68,18 +68,19 @@ val spell_crit_from_intellect :
 val basic_attack_crit_rage_multiplier : Id.Class.t -> float
 (** 2 for Warriors and Druids (Forever beta notes, 2026-10-08), else 1. *)
 
-val attack_power_from_level : class_:Id.Class.t -> ?form:form -> level:int -> unit -> float
+val attack_power_from_level :
+  class_:Id.Class.t -> ?form:form -> level:int -> unit -> float
 (** The level part of melee attack power: 3 × level − 20 for Warriors and
     Paladins, 2 × level − 20 for Hunters, Rogues and Shamans, −10 for Priests,
     Mages and Warlocks, −20 for Druids out of form. Measured on Forever
     profiles. *)
 
 val ranged_attack_power_from_level : class_:Id.Class.t -> level:int -> float
+
 val base_melee_crit : class_:Id.Class.t -> level:int -> float
 (** Percent, before Agility. *)
 
 val base_spell_crit : class_:Id.Class.t -> level:int -> float
 val base_dodge : class_:Id.Class.t -> level:int -> float
-
 val crit_curve_source : Provenance.t
 val sheet_source : Provenance.t

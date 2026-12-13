@@ -138,7 +138,8 @@ let global_at st k =
     match digits_at st (k + String.length word) with
     | Some n, d -> Some (word ^ string_of_int n, String.length word + d)
     | None, _ -> None
-  else if List.exists (String.equal word) globals then Some (word, String.length word)
+  else if List.exists (String.equal word) globals then
+    Some (word, String.length word)
   else None
 
 let var_of_letter c index =
@@ -170,7 +171,7 @@ let var_of_letter c index =
 let simple_token st k =
   let spell, sd = digits_at st k in
   match at st (k + sd) with
-  | Some 'j' -> (
+  | Some 'j' ->
       (* [$j1g]: a mount speed the client fills in; no data behind it. *)
       let _, d = digits_at st (k + sd + 1) in
       let extra =
@@ -179,7 +180,7 @@ let simple_token st k =
       let n = sd + 1 + d + extra in
       let text = String.sub st.s (st.i + k) n in
       st.i <- st.i + k + n;
-      Some (Var (Self, Unknown text)))
+      Some (Var (Self, Unknown text))
   | Some 'z' when sd = 0 ->
       st.i <- st.i + k + 1;
       Some (Var (Self, Unknown "z"))
@@ -198,7 +199,9 @@ let simple_token st k =
   | None -> None
 
 let skip_space st =
-  while st.i < len st && (Char.equal st.s.[st.i] ' ' || Char.equal st.s.[st.i] '\t') do
+  while
+    st.i < len st && (Char.equal st.s.[st.i] ' ' || Char.equal st.s.[st.i] '\t')
+  do
     st.i <- st.i + 1
   done
 
@@ -240,8 +243,7 @@ and product st =
   while !continue do
     skip_space st;
     (* [$*] is a typo for [*] in a few templates ([${$m2$*$<frostdamage>}]). *)
-    if at_is st 0 '$' && at_is st 1 '*' && not (scaled_ahead st 1)
-    then (
+    if at_is st 0 '$' && at_is st 1 '*' && not (scaled_ahead st 1) then (
       st.i <- st.i + 2;
       v := Binop (Mul, !v, unary st))
     else if eat st '*' then v := Binop (Mul, !v, unary st)
@@ -251,7 +253,9 @@ and product st =
   !v
 
 and unary st =
-  if eat st '-' then Neg (unary st) else if eat st '+' then unary st else atom st
+  if eat st '-' then Neg (unary st)
+  else if eat st '+' then unary st
+  else atom st
 
 and atom st =
   skip_space st;
@@ -270,7 +274,7 @@ and atom st =
 (* [$/10;] or [$*10;] at st.i + k (k points at the operator). *)
 and scaled_ahead st k =
   match at st k with
-  | Some ('/' | '*') -> (
+  | Some ('/' | '*') ->
       let k' = if at_is st (k + 1) '-' then k + 2 else k + 1 in
       let _, d = digits_at st k' in
       d > 0
@@ -278,10 +282,10 @@ and scaled_ahead st k =
       let j = ref (k' + d) in
       if at_is st !j '.' then (
         incr j;
-        while (match at st !j with Some c -> is_digit c | None -> false) do
+        while match at st !j with Some c -> is_digit c | None -> false do
           incr j
         done);
-      at_is st !j ';')
+      at_is st !j ';'
   | _ -> false
 
 and scaled st =
@@ -426,7 +430,8 @@ and cond_atom st =
       (* Opaque kinds: read up to the next delimiter. *)
       let j = ref st.i in
       while
-        !j < len st && not (List.exists (Char.equal st.s.[!j]) [ '['; '|'; '&'; ')' ])
+        !j < len st
+        && not (List.exists (Char.equal st.s.[!j]) [ '['; '|'; '&'; ')' ])
       do
         incr j
       done;
@@ -443,7 +448,9 @@ and cond_atom st =
       | Global "__opaque" -> Opaque (String.sub st.s start (st.i - start))
       | _ -> (
           let op =
-            List.find_opt (fun o -> starts st 0 o) [ ">="; "<="; "!="; ">"; "<"; "=" ]
+            List.find_opt
+              (fun o -> starts st 0 o)
+              [ ">="; "<="; "!="; ">"; "<"; "=" ]
           in
           match op with
           | None -> Opaque (String.sub st.s start (st.i - start))
@@ -456,10 +463,12 @@ and cond_atom st =
                   if at_is st 0 '[' then Compare (lhs, o, rhs)
                   else (
                     ignore save;
-                    Opaque (String.sub st.s start (st.i - start) ^ opaque_tail st))
+                    Opaque
+                      (String.sub st.s start (st.i - start) ^ opaque_tail st))
               | exception Fail _ ->
                   st.i <- save;
-                  Opaque (String.sub st.s start (st.i - start) ^ opaque_tail st))))
+                  Opaque (String.sub st.s start (st.i - start) ^ opaque_tail st)
+              )))
 
 and opaque_tail st =
   let j = ref st.i in
@@ -497,7 +506,8 @@ and nodes st mode =
     let bracket_mode = match mode with `Bracket -> true | _ -> false in
     let def_mode = match mode with `Def -> true | _ -> false in
     if Char.equal c ']' && bracket_mode && !depth = 0 then stop := true
-    else if Char.equal c '$' && def_mode && definition_ahead st then stop := true
+    else if Char.equal c '$' && def_mode && definition_ahead st then
+      stop := true
     else if Char.equal c '[' && bracket_mode then (
       incr depth;
       Buffer.add_char buf c;
@@ -506,9 +516,12 @@ and nodes st mode =
       decr depth;
       Buffer.add_char buf c;
       st.i <- st.i + 1)
-    else if Char.equal c '|' && (at_is st 1 'c' || at_is st 1 'C')
-            && List.for_all (fun k -> match at st k with Some h -> is_hex h | None -> false)
-                 [ 2; 3; 4; 5; 6; 7; 8; 9 ]
+    else if
+      Char.equal c '|'
+      && (at_is st 1 'c' || at_is st 1 'C')
+      && List.for_all
+           (fun k -> match at st k with Some h -> is_hex h | None -> false)
+           [ 2; 3; 4; 5; 6; 7; 8; 9 ]
     then (
       push (Color (String.sub st.s (st.i + 2) 8));
       st.i <- st.i + 10)
@@ -602,7 +615,8 @@ and text_token st =
       | Some k ->
           let a = String.sub body 0 k
           and b = String.sub body (k + 1) (String.length body - k - 1) in
-          if Char.equal c 'l' || Char.equal c 'L' then Some (Plural { singular = a; plural = b })
+          if Char.equal c 'l' || Char.equal c 'L' then
+            Some (Plural { singular = a; plural = b })
           else Some (Gender { male = a; female = b })
       | None -> None)
   | Some c when is_alpha c || is_digit c -> (
@@ -632,14 +646,20 @@ and bracket st =
   n
 
 and expr_of (t : node list) =
-  match List.filter (function Text s -> not (String.equal (String.trim s) "") | _ -> true) t with
+  match
+    List.filter
+      (function Text s -> not (String.equal (String.trim s) "") | _ -> true)
+      t
+  with
   | [ Value { expr; _ } ] -> Some expr
   | [ Text s ] -> (
       match float_of_string_opt (String.trim s) with
       | Some f -> Some (Num f)
       | None -> None)
   | [ Choice { cond; yes; no } ] -> (
-      match (expr_of yes, if List.is_empty no then Some (Num 0.) else expr_of no) with
+      match
+        (expr_of yes, if List.is_empty no then Some (Num 0.) else expr_of no)
+      with
       | Some a, Some b -> Some (If (cond, a, b))
       | _ -> None)
   | _ -> None
@@ -672,7 +692,8 @@ let variables s =
           let value = nodes st `Def in
           let value =
             List.filter
-              (function Text s -> not (String.equal (String.trim s) "") | _ -> true)
+              (function
+                | Text s -> not (String.equal (String.trim s) "") | _ -> true)
               value
           in
           defs := (name, value) :: !defs)

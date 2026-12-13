@@ -1,10 +1,10 @@
 (* Spells: the closure of everything a player can reach, joined across the spell tables into
    one Schema.spell literal per ID, sorted by ID so the catalog can binary-search it.
 
-   Roots (PLAN rung 2.3):
+   Roots:
    - SkillLineAbility rows of class, pet, weapon, armor, racial, language and secondary lines.
      Recipe lines (professions, First Aid, Cooking, Fishing) are rooted only through
-     curation/scope (D10), so they are excluded here.
+     curation/scope, so they are excluded here.
    - Talent ranks (Talent.SpellRank_N) and trait definitions (TraitDefinition.SpellID).
    Then the transitive closure over EffectTriggerSpell, SpellLearnSpell, aura-state spells
    and "$123x" references in tooltips. *)
@@ -180,7 +180,8 @@ let closure ctx tb extra_roots =
                   (Table.int (fst tb.dvars_x) "SpellDescriptionVariablesID" r)
               with
               | Some d ->
-                  List.iter visit (referenced_spells (Table.str dv "Variables" d))
+                  List.iter visit
+                    (referenced_spells (Table.str dv "Variables" d))
               | None -> ())
             xs
     end
@@ -667,19 +668,20 @@ let pool_defs prelude =
     let rec go i acc =
       match Str.search_forward r line i with
       | exception Not_found -> acc
-      | j -> go (Str.match_end ()) (int_of_string (Str.matched_group 1 line) :: acc)
+      | j ->
+          go (Str.match_end ()) (int_of_string (Str.matched_group 1 line) :: acc)
     in
     go 0 []
   in
   String.split_on_char '\n' prelude
   |> List.filter (fun l -> l <> "")
   |> List.map (fun l ->
-         let sp = String.index l ' ' in
-         let name_end = String.index_from l (sp + 1) ' ' in
-         let name = String.sub l (sp + 1) (name_end - sp - 1) in
-         let eq = String.index l '=' in
-         let body = String.sub l (eq + 1) (String.length l - eq - 1) in
-         (name, l, refs body))
+      let sp = String.index l ' ' in
+      let name_end = String.index_from l (sp + 1) ' ' in
+      let name = String.sub l (sp + 1) (name_end - sp - 1) in
+      let eq = String.index l '=' in
+      let body = String.sub l (eq + 1) (String.length l - eq - 1) in
+      (name, l, refs body))
   |> Array.of_list
 
 (* A chunk is one [lazy] value holding its spells and the shared values they use (copied per
@@ -704,7 +706,9 @@ let chunk i ctx b =
     let rec go i =
       match Str.search_forward r c i with
       | exception Not_found -> ()
-      | j -> mark (int_of_string (Str.matched_group 1 c)); go (Str.match_end ())
+      | j ->
+          mark (int_of_string (Str.matched_group 1 c));
+          go (Str.match_end ())
     in
     go 0
   done;
@@ -725,7 +729,8 @@ let all_module ctx b =
   let n = Array.length calls in
   let id_of call = Scanf.sscanf call "Pack.spell %d" Fun.id in
   bprintf b
-    "(* The chunks in ID order, each built on first use; [bounds] holds each chunk's first and\n\
+    "(* The chunks in ID order, each built on first use; [bounds] holds each \
+     chunk's first and\n\
     \   last spell ID, so a lookup builds only the chunk it needs. *)\n\
      let bounds : (int * int) array = [|\n";
   for i = 0 to chunks - 1 do

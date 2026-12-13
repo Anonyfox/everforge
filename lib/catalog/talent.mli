@@ -22,7 +22,7 @@ val nodes : unit -> node array
 *)
 
 val tree : Id.Class.t -> tree
-(** @raise Not_found for a class without a talent tree. *)
+(** @raise Stdlib.Not_found for a class without a talent tree. *)
 
 val of_class : Id.Class.t -> node list
 (** Every node of the class, ordered by tab, row, column. *)
@@ -47,8 +47,8 @@ val rank_spell : node -> int -> Spell.t option
 (** The spell of rank [r] (1 to max ranks): the node's spell, which carries
     every rank through its curves ([effect_value]). The legacy
     [Talent.SpellRank_N] IDs are stale in this build: of the 11 the client still
-    has beyond rank 1, 10 now name other spells (Arcane Geometry's rank 2, 12606,
-    is Magic Attunement). *)
+    has beyond rank 1, 10 now name other spells (Arcane Geometry's rank 2,
+    12606, is Magic Attunement). *)
 
 val effect_value : node -> effect_index:int -> rank:int -> float option
 (** The value of the node spell's effect at a rank (clamped to 1..max ranks):

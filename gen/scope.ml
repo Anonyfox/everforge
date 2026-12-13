@@ -1,4 +1,4 @@
-(* curation/scope/*.tsv (D10): what ships beyond the automatic player-spell closure. Every line
+(* curation/scope/*.tsv: what ships beyond the automatic player-spell closure. Every line
    is validated against the snapshot; errors name the file and line. *)
 
 open Printf

@@ -1,7 +1,7 @@
 (** Rendering a spell's tooltip. Three modes:
 
-    - [formula]: readable formulas, no character needed ("causes 18 + (min(character
-      level, 5) − 1) × 0.2 + spell power × 0.429 Fire damage");
+    - [formula]: readable formulas, no character needed ("causes 18 +
+      (min(character level, 5) − 1) × 0.2 + spell power × 0.429 Fire damage");
     - [values]: the numbers for a character context, as the client prints them
       (["14 to 22"] for a roll, durations with units, talents applied); fails,
       naming every missing input, instead of guessing;
@@ -10,14 +10,14 @@
 
     {2 What a token reads}
 
-    [$s1] is effect 1's value at the context's level (base points, variance
-    and level growth; [Mechanics.Effect.base_amount]) plus attack power and,
-    for spells that are not purely physical, spell power times the client's
-    coefficients, on damage, heal, leech, absorb and damage-shield effects;
-    low heal ranks keep less ([Rules.Spell_scaling]). Coefficients Blizzard
-    announced for the server come from [Curated.Correction]. [$m1]/[$M1] are
-    the ends of the roll, [$o1] the tick times the ticks in the duration. A
-    strike's flat weapon damage is scaled by its weapon percent (wowsims/forever
+    [$s1] is effect 1's value at the context's level (base points, variance and
+    level growth; [Mechanics.Effect.base_amount]) plus attack power and, for
+    spells that are not purely physical, spell power times the client's
+    coefficients, on damage, heal, leech, absorb and damage-shield effects; low
+    heal ranks keep less ([Rules.Spell_scaling]). Coefficients Blizzard
+    announced for the server come from [Curated.Correction]. [$m1]/[$M1] are the
+    ends of the roll, [$o1] the tick times the ticks in the duration. A strike's
+    flat weapon damage is scaled by its weapon percent (wowsims/forever
     EV-0101).
 
     Talents in [context.talents] give a talent spell's value at its rank, count
@@ -29,11 +29,11 @@
     {2 How numbers print}
 
     A roll prints "lo to hi", each end rounded to the nearest, ties to even. A
-    bare token prints its size, an expression keeps signs (Benediction's
-    "$m1%" holds -2 and reads 2%). Values print at most two decimals; formulas
-    keep six. Durations get units ("30 sec", "5 min", "1 hour"). Rendering does
-    no I/O; every rule is checked in [test/tooltip_test.ml] against Forever's
-    own tooltips and the Rust core's renderer (PLAN.md, rung 5). *)
+    bare token prints its size, an expression keeps signs (Benediction's "$m1%"
+    holds -2 and reads 2%). Values print at most two decimals; formulas keep
+    six. Durations get units ("30 sec", "5 min", "1 hour"). Rendering does no
+    I/O; every rule is checked in [test/tooltip_test.ml] against Forever's own
+    tooltips and the Rust core's renderer. *)
 
 open Basics
 
@@ -50,8 +50,8 @@ type context = {
   known_spells : Id.Spell.t list;  (** [$?s123]. *)
   active_auras : Id.Spell.t list;  (** [$?a123]. *)
   talents : (Id.Talent_node.t * int) list;
-      (** Talent ranks: the values of a talent's spell ([$11094s1]) and
-          [$?s] conditions on talents read them. *)
+      (** Talent ranks: the values of a talent's spell ([$11094s1]) and [$?s]
+          conditions on talents read them. *)
   overrides : (string * float) list;
       (** Values the server computes, by name: description variables
           ([frostdamage], [mult]) and globals ([mws], [apm], [mcrit]). *)

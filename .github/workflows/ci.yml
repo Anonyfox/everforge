@@ -1,5 +1,6 @@
-# Native build and tests, the Melange bundle and its tests, type declarations, formatting,
-# snapshot integrity. Mirrors `npm test` locally.
+# Native build and tests, the Melange bundle and its tests, type declarations, icons,
+# formatting, snapshot integrity, and the opam packages as users install them. Mirrors
+# `npm test` locally.
 name: CI
 on:
   push:
@@ -33,4 +34,5 @@ jobs:
       - run: npm ci
       - run: opam exec -- dune build @fmt
       - run: opam exec -- npm test
-      - run: node scripts/stubs.mjs | tail -1
+      - run: opam exec -- dune build -p everforge,everforge-assets @install @runtest
+      - run: npm pack --dry-run && (cd assets && npm pack --dry-run)

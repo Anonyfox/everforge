@@ -47,8 +47,8 @@ type op =
   | Max_targets  (** 40 *)
   | Other of int
 
-(** The client's [SpellModOp] (the modern numbering; checked in rung 4.1 against
-    the talents named on each constructor). *)
+(** The client's [SpellModOp] (the modern numbering; checked against the talents
+    named on each constructor). *)
 let op_of_client = function
   | 0 -> Damage_and_healing
   | 1 -> Duration

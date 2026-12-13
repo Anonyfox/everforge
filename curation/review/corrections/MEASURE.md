@@ -31,7 +31,7 @@ Each keeps its provenance label, so a consumer can tell it is an estimate.
 
 ## Base attributes below level 10
 
-Settled 2026-12-13 from Blizzard's Profile API (`scripts/base-attributes`): levels 10 to 60 of
+Settled 2026-12-13 from Blizzard's Profile API (`scripts/profiles`): levels 10 to 60 of
 all 56 race and class pairs are measured. Hunter and Shaman at levels 1 to 9, which the API does
 not index (characters below 10 are not listed), are decided (2026-12-13), not measured: Classic's
 class rows, as Forever's differ from them by 0 or 1 at levels 10 to 12; the per-level crit, dodge
@@ -48,3 +48,9 @@ their own code, so only the game shows them:
 - A scaled token on a roll uses the roll's midpoint (Seal of Command).
 - A talent the template already multiplies by is not applied twice (Power Word: Shield with
   Improved Power Word: Shield).
+
+## Chain Lightning's cast time
+
+Blizzard's class deep dive (2026-10-07) announced a 2 second cast; build 71346 (newer) and
+Wowhead's Forever tooltip both say 2.5 seconds. A note older than the build never overrides it,
+so everforge keeps 2.5 s. A Forever combat log with Chain Lightning casts settles it.

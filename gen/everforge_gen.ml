@@ -4,7 +4,7 @@
    snapshot and the curated roots in this directory, so the build is deterministic.
 
    Implemented now: build_info, icons, factions, power_types, classes, races, skill_lines.
-   PLAN.md rung 2 adds spells, abilities, talents, items, item sets and enchants. *)
+   It adds spells, abilities, talents, items, item sets and enchants. *)
 
 open Printf
 open Ctx
@@ -62,20 +62,44 @@ let power_types ctx b =
    Paladins; Dual Wield at 10 for Rogues, 20 for Warriors and Hunters, from the start for
    Shamans in Forever). *)
 let equipment_skills =
-  [ 43; 44; 45; 46; 54; 55; 118; 136; 160; 172; 173; 176; 226; 228; 229; 293; 413; 414; 415; 433; 473 ]
+  [
+    43;
+    44;
+    45;
+    46;
+    54;
+    55;
+    118;
+    136;
+    160;
+    172;
+    173;
+    176;
+    226;
+    228;
+    229;
+    293;
+    413;
+    414;
+    415;
+    433;
+    473;
+  ]
 
 let skill_access ctx b =
   let t = table ctx "SkillRaceClassInfo" in
   let i = Table.int t in
   bprintf b
-    "(* skill line, class mask, race masks (two words, -1 every race), availability, min level *)\n\
+    "(* skill line, class mask, race masks (two words, -1 every race), \
+     availability, min level *)\n\
      let rows : (int * int * int * int * int * int) array = [|\n";
   Array.iter
     (fun r ->
       let skill = i "SkillID" r in
       if List.mem skill equipment_skills then
-        bprintf b "  (%d, %d, %d, %d, %d, %d);\n" skill (i "ClassMask" r) (i "RaceMasks_0" r)
-          (i "RaceMasks_1" r) (i "Availability" r) (i "MinLevel" r))
+        bprintf b "  (%d, %d, %d, %d, %d, %d);\n" skill (i "ClassMask" r)
+          (i "RaceMasks_0" r) (i "RaceMasks_1" r) (i "Availability" r)
+          (i "MinLevel" r))
     t.rows;
   bprintf b "|]\n"
 
@@ -218,17 +242,27 @@ let generators =
 
 (* Tables the JavaScript bundle should not build at import: every top-level [let] of these
    modules becomes a [lazy] value, which Melange compiles to a function body that V8 only
-   pre-parses until first use (the cold-import budget, PLAN.md). The spell chunks do the same in
+   pre-parses until first use (the cold-import budget). The spell chunks do the same in
    Spells. Small tables stay plain values. *)
 let deferred =
-  [ "abilities_data"; "skill_line_abilities_data"; "skill_lines_data"; "talents_data"; "corrections_data" ]
+  [
+    "abilities_data";
+    "skill_line_abilities_data";
+    "skill_lines_data";
+    "talents_data";
+    "corrections_data";
+  ]
 
 (* [let name : ty = expr] -> [let name : ty Lazy.t = lazy (expr)], for every top-level let. *)
 let defer text =
   let lines = String.split_on_char '\n' text in
   let b = Buffer.create (String.length text + 1024) in
   let open_ = ref false in
-  let close () = if !open_ then (Buffer.add_string b ")\n"; open_ := false) in
+  let close () =
+    if !open_ then (
+      Buffer.add_string b ")\n";
+      open_ := false)
+  in
   List.iter
     (fun l ->
       if String.length l > 4 && String.sub l 0 4 = "let " then begin
@@ -238,13 +272,19 @@ let defer text =
         let rest = String.sub l (eq + 1) (String.length l - eq - 1) in
         let head =
           match String.index_opt head ':' with
-          | Some c -> String.sub head 0 c ^ ": (" ^ String.trim (String.sub head (c + 1) (String.length head - c - 1)) ^ ") Lazy.t"
+          | Some c ->
+              String.sub head 0 c ^ ": ("
+              ^ String.trim
+                  (String.sub head (c + 1) (String.length head - c - 1))
+              ^ ") Lazy.t"
           | None -> head
         in
         Buffer.add_string b (head ^ " = lazy (" ^ rest ^ "\n");
         open_ := true
       end
-      else (Buffer.add_string b l; Buffer.add_char b '\n'))
+      else (
+        Buffer.add_string b l;
+        Buffer.add_char b '\n'))
     lines;
   close ();
   Buffer.contents b

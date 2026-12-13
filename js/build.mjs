@@ -4,7 +4,7 @@
 //   dist/everforge.cjs        CommonJS (require)
 //   dist/everforge.global.js  IIFE for a plain <script>, exposes globalThis.Everforge
 //   dist/everforge.d.ts       hand-written types (js/everforge.d.ts), also as .d.cts
-// Prints sizes; `npm run size` compares them with budgets.json.
+// Prints sizes; `npm run budgets` checks them against budgets.json.
 import { execFileSync } from 'node:child_process';
 import { copyFile, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { dirname, relative, resolve } from 'node:path';

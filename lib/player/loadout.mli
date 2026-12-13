@@ -49,14 +49,18 @@ val imbue : t -> slot -> Id.Enchant.t -> (t, string) result
 val get : t -> slot -> piece option
 
 val skill_of : Schema.item -> int option
-(** The skill line an item needs: its armor type, Shield, or weapon type
-    (client ItemSubClass to SkillLine). *)
+(** The skill line an item needs: its armor type, Shield, or weapon type (client
+    ItemSubClass to SkillLine). *)
 
 val pieces : t -> (slot * piece) list
 val of_list : (slot * Id.Item.t) list -> (t, string) result
 
 val check :
-  t -> class_:Id.Class.t -> race:Id.Race.t -> level:int -> (unit, string list) result
+  t ->
+  class_:Id.Class.t ->
+  race:Id.Race.t ->
+  level:int ->
+  (unit, string list) result
 (** Whether a character may wear all of it: the item's class and race
     restrictions, its required level, the armor or weapon skill
     (SkillRaceClassInfo: Plate Mail at 40 for Warriors and Paladins, Mail at 40
@@ -64,5 +68,8 @@ val check :
 
 val can_use_skill :
   class_:Id.Class.t -> race:Id.Race.t -> level:int -> int -> bool
-(** An equipment skill line (an armor or weapon type, Dual Wield 118, Shield 433)
-    for a class and race at a level. *)
+(** An equipment skill line (an armor or weapon type, Dual Wield 118, Shield
+    433) for a class and race at a level. *)
+
+val usable_skills : class_:Id.Class.t -> race:Id.Race.t -> level:int -> int list
+(** Every equipment skill line {!can_use_skill} allows, computed in one pass. *)

@@ -1,0 +1,27 @@
+; Small programs that use everforge as a user would; `dune test` builds and runs them.
+
+(executable
+ (name quickstart)
+ (modules quickstart)
+ (libraries everforge))
+
+(rule
+ (alias runtest)
+ (package everforge)
+ (action
+  (run %{exe:quickstart.exe})))
+
+; everforge-assets from OCaml: the installed icon folder.
+
+(executable
+ (name icons)
+ (modules icons)
+ (libraries everforge everforge-assets))
+
+(rule
+ (alias runtest)
+ (package everforge-assets)
+ (deps
+  (package everforge-assets))
+ (action
+  (run %{exe:icons.exe})))

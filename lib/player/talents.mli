@@ -32,18 +32,19 @@ val add_exn : t -> Id.Talent_node.t -> int -> t
 val set : t -> Id.Talent_node.t -> int -> (t, error) result
 
 val assign : t -> Id.Talent_node.t -> int -> t
-(** Sets ranks without checking, for builds read from elsewhere in any order
-    (a profile, a saved list); validate the result with [check]. *)
+(** Sets ranks without checking, for builds read from elsewhere in any order (a
+    profile, a saved list); validate the result with [check]. *)
 
 val spent : t -> int
+
 val spent_in_tab : t -> int -> int
 (** Points in a tab, by [TalentTab.ID]. *)
 
 val check : ?talented:int -> t -> level:int -> (unit, error list) result
 (** Every rule, including the points a level grants ([talented] is the Legacy
-    perk's rank, which moves the first point from 10 down to 5). [add] and
-    [set] already enforce the rest, so only the level can fail here for a
-    build made through them. *)
+    perk's rank, which moves the first point from 10 down to 5). [add] and [set]
+    already enforce the rest, so only the level can fail here for a build made
+    through them. *)
 
 val nodes : t -> (Catalog.Talent.node * int) list
 (** The taken nodes with their ranks, by tab, row and column. *)
@@ -52,8 +53,8 @@ val rank_spells : t -> Id.Spell.t list
 (** The talent rank spells this build has, i.e. the auras it applies. *)
 
 val to_string : t -> string
-(** A compact, URL-safe code: [<class>.<tab>.<tab>.<tab>], one digit per node
-    of a tab in row and column order, trailing zeros dropped. *)
+(** A compact, URL-safe code: [<class>.<tab>.<tab>.<tab>], one digit per node of
+    a tab in row and column order, trailing zeros dropped. *)
 
 val of_string : string -> (t, error) result
 (** Reads a code back; checks every rule but the level. *)

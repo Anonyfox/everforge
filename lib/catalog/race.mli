@@ -10,8 +10,8 @@ val by_slug : string -> t option
 val of_faction : Basics.Id.Faction.t -> t list
 
 val classes : t -> Basics.Id.Class.t list
-(** Classes this race may choose. PLAN rung 2.1 (CharBaseInfo / curated
-    evidence). *)
+(** Classes this race may play, in class ID order: the pairs the base attribute
+    table holds. *)
 
 (** {1 Named IDs} *)
 

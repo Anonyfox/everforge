@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Rung 5 exam: names the reason for every tooltip where everforge differs from a reference.
+// The tooltip exam: names the reason for every tooltip where everforge differs from a reference.
 // Run by hand after `dune build` (it needs .cache, never runs in tests):
 //
 //   (cd test && ../_build/default/test/tooltip_dump.exe > ../.cache/tooltips-everforge.jsonl)

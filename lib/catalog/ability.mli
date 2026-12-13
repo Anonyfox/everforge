@@ -77,6 +77,12 @@ val of_class : Id.Class.t -> t list
 val of_race : Id.Race.t -> t list
 val of_skill_line : Id.Skill_line.t -> t list
 
+val racials : unit -> t list
+(** Every racial family, of all races. *)
+
+val general : unit -> t list
+(** Families of shared lines: weapons, armor, languages, professions, riding. *)
+
 val pet_abilities : Id.Creature_family.t -> t list
 (** Hunter pet and demon abilities of a creature family. *)
 

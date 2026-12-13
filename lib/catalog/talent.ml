@@ -8,7 +8,9 @@ let nodes () = Lazy.force Data.Talents_data.nodes
 let trees () = Lazy.force Data.Talents_data.trees
 
 let tree c =
-  match List.find_opt (fun (t : tree) -> Id.Class.equal t.class_ c) (trees ()) with
+  match
+    List.find_opt (fun (t : tree) -> Id.Class.equal t.class_ c) (trees ())
+  with
   | Some t -> t
   | None -> raise Not_found
 
@@ -22,10 +24,31 @@ let of_tab tab =
     (fun (n : node) acc -> if Int.equal n.tab tab then n :: acc else acc)
     (nodes ()) []
 
-let find id =
-  Array.find_opt (fun (n : node) -> Id.Talent_node.equal n.id id) (nodes ())
+(* Nodes by ID, sorted once for binary search: sheets and builds look nodes up constantly. *)
+let by_id =
+  lazy
+    (let a = Array.copy (nodes ()) in
+     Array.stable_sort
+       (fun (x : node) (y : node) ->
+         Int.compare (Id.Talent_node.to_int x.id) (Id.Talent_node.to_int y.id))
+       a;
+     a)
 
-let by_path p = Array.find_opt (fun (n : node) -> String.equal n.path p) (nodes ())
+let find id =
+  let a = Lazy.force by_id and k = Id.Talent_node.to_int id in
+  let rec go lo hi =
+    if lo > hi then None
+    else
+      let mid = (lo + hi) lsr 1 in
+      let m = Id.Talent_node.to_int a.(mid).id in
+      if Int.equal m k then Some a.(mid)
+      else if m < k then go (mid + 1) hi
+      else go lo (mid - 1)
+  in
+  go 0 (Array.length a - 1)
+
+let by_path p =
+  Array.find_opt (fun (n : node) -> String.equal n.path p) (nodes ())
 
 let by_slug c s =
   Array.find_opt
@@ -62,7 +85,7 @@ let effect_value (n : node) ~effect_index ~rank =
               Some (if p.multiply then e.base_points *. v else v)
           | _ -> Some e.base_points))
 
-let grants (n : node) =
+let compute_grants (n : node) =
   let own =
     if Spell.mem n.spell && not (Spell.is_passive (Spell.get n.spell)) then
       [ n.spell ]
@@ -74,6 +97,22 @@ let grants (n : node) =
       (n.spell :: Array.to_list n.rank_spells)
   in
   List.sort_uniq Id.Spell.compare (own @ taught)
+
+(* What each node grants, computed once per node in the order of [by_id]. *)
+let grants_by_id = lazy (Array.map compute_grants (Lazy.force by_id))
+
+let grants (n : node) =
+  let a = Lazy.force by_id and k = Id.Talent_node.to_int n.id in
+  let rec go lo hi =
+    if lo > hi then compute_grants n
+    else
+      let mid = (lo + hi) lsr 1 in
+      let m = Id.Talent_node.to_int a.(mid).id in
+      if Int.equal m k then (Lazy.force grants_by_id).(mid)
+      else if m < k then go (mid + 1) hi
+      else go lo (mid - 1)
+  in
+  go 0 (Array.length a - 1)
 
 let points_required (n : node) = 5 * n.row
 let first_level = 10

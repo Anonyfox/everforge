@@ -10,7 +10,8 @@ let esc s =
       | '\n' -> Buffer.add_string b "\\n"
       | '\r' -> Buffer.add_string b "\\r"
       | '\t' -> Buffer.add_string b "\\t"
-      | c when Char.code c < 0x20 -> Buffer.add_string b (Printf.sprintf "\\u%04x" (Char.code c))
+      | c when Char.code c < 0x20 ->
+          Buffer.add_string b (Printf.sprintf "\\u%04x" (Char.code c))
       | c -> Buffer.add_char b c)
     s;
   Buffer.add_char b '"';
@@ -19,5 +20,7 @@ let esc s =
 let () =
   let v = Everforge.Selftest.tooltip_vector () in
   print_string "[";
-  Array.iteri (fun i s -> Printf.printf "%s%s" (if i > 0 then ",\n" else "") (esc s)) v;
+  Array.iteri
+    (fun i s -> Printf.printf "%s%s" (if i > 0 then ",\n" else "") (esc s))
+    v;
   print_endline "]"

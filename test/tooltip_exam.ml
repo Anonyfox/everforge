@@ -1,4 +1,4 @@
-(* Rung 3.9 exam: everforge's item numbers against Forever tooltips for the reference sample
+(* The item exam: everforge's item numbers against Forever tooltips for the reference sample
    (curation/scope/test-items.tsv; tooltips in test/fixtures/tooltips/items.jsonl, fetched by
    scripts/fetch-tooltips.mjs). Every armor value, damage range, speed, primary stat,
    resistance and rating percentage on a tooltip must match exactly. *)

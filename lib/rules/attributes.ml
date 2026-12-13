@@ -46,9 +46,21 @@ let block_value_from_strength s =
 
 (* Per class and level, from curation/sheet-curves.tsv (Forever profiles, 2026-12-13): percent of
    dodge and melee crit per Agility, of spell crit per Intellect, and the class bases. *)
+(* Rows are sorted by class and level (the generator checks): binary search. *)
 let curve_row ~class_ ~level =
-  let c = Id.Class.to_int class_ and l = max 1 (min 60 level) in
-  Array.find_opt (fun (c', l', _, _, _, _, _, _) -> c = c' && l = l') Data.Sheet_curves_data.rows
+  let rows = Data.Sheet_curves_data.rows in
+  let k = (Id.Class.to_int class_ * 1000) + max 1 (min 60 level) in
+  let rec go lo hi =
+    if lo > hi then None
+    else
+      let mid = (lo + hi) lsr 1 in
+      let ((c, l, _, _, _, _, _, _) as r) = rows.(mid) in
+      let m = (c * 1000) + l in
+      if Int.equal m k then Some r
+      else if m < k then go (mid + 1) hi
+      else go lo (mid - 1)
+  in
+  go 0 (Array.length rows - 1)
 
 let per_point f ~class_ ~level =
   match curve_row ~class_ ~level with Some r -> f r | None -> 0.
@@ -57,10 +69,16 @@ let melee_crit_per_agility = per_point (fun (_, _, _, k, _, _, _, _) -> k)
 let dodge_per_agility = per_point (fun (_, _, d, _, _, _, _, _) -> d)
 let spell_crit_per_intellect = per_point (fun (_, _, _, _, s, _, _, _) -> s)
 let inverse x = if x > 0. then 1. /. x else Float.infinity
-let agility_per_melee_crit ~class_ ~level = inverse (melee_crit_per_agility ~class_ ~level)
-let agility_per_dodge ~class_ ~level = inverse (dodge_per_agility ~class_ ~level)
 
-let melee_crit_from_agility ~class_ ~level a = a *. melee_crit_per_agility ~class_ ~level
+let agility_per_melee_crit ~class_ ~level =
+  inverse (melee_crit_per_agility ~class_ ~level)
+
+let agility_per_dodge ~class_ ~level =
+  inverse (dodge_per_agility ~class_ ~level)
+
+let melee_crit_from_agility ~class_ ~level a =
+  a *. melee_crit_per_agility ~class_ ~level
+
 let dodge_from_agility ~class_ ~level a = a *. dodge_per_agility ~class_ ~level
 
 let intellect_per_spell_crit ~class_ ~level =
@@ -81,7 +99,8 @@ let crit_curve_source =
 let stamina_source =
   Provenance.Official_notes
     {
-      url = "https://us.forums.blizzard.com/en/wow/t/wow-forever-hotfixes/2403040";
+      url =
+        "https://us.forums.blizzard.com/en/wow/t/wow-forever-hotfixes/2403040";
       date = "2026-12-01";
     }
 
@@ -95,7 +114,7 @@ let sheet_source =
     }
 
 (* {1 Level and class bases} Fitted on Forever character profiles (Blizzard's Profile API,
-   3,000 characters, 2026-12-13; scripts/base-attributes); see the .mli. *)
+   3,000 characters, 2026-12-13; scripts/profiles); see the .mli. *)
 
 let attack_power_from_level ~class_ ?(form = Humanoid) ~level () =
   let l = float_of_int level in

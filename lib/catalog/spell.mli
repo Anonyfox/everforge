@@ -22,7 +22,7 @@ val find : Id.Spell.t -> t option
 (** O(log n) over the packed table; no allocation beyond the returned record. *)
 
 val get : Id.Spell.t -> t
-(** @raise Not_found *)
+(** @raise Stdlib.Not_found *)
 
 val mem : Id.Spell.t -> bool
 val count : unit -> int

@@ -1,11 +1,18 @@
 ; Native tests. One executable per layer keeps failures readable; no test framework needed.
 
 (tests
- (names catalog_test sim_test rules_test tooltip_exam mechanics_test tooltip_test player_test)
+ (names
+  catalog_test
+  rng_test
+  rules_test
+  tooltip_exam
+  mechanics_test
+  tooltip_test
+  player_test)
  (modules
   check
   catalog_test
-  sim_test
+  rng_test
   rules_test
   tooltip_exam
   mechanics_test

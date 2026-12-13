@@ -1,4 +1,4 @@
-(* Rung 4: mechanics. The opcode audit runs over every shipped spell; the spot checks pin each
+(* Mechanics. The opcode audit runs over every shipped spell; the spot checks pin each
    enum to a spell of this build, so a renumbered client shows up as a named failure. *)
 
 open Everforge
@@ -122,8 +122,7 @@ let proc_mask_changes =
     (12322, (4, 20));
   ]
 
-(* 4.3 Procs: the Rust core's 46 proc records (test/fixtures/rust/procs.jsonl, extracted by
-   scripts/extract-rust-procs.mjs) come back from the client data: the same trigger mask, charges
+(* 4.3 Procs: the Rust core's 46 proc records (test/fixtures/rust/procs.jsonl) come back from the client data: the same trigger mask, charges
    and chance. Differences must be client changes listed here. *)
 let () =
   let ic = open_in "fixtures/rust/procs.jsonl" in
@@ -217,13 +216,11 @@ let () =
     < 1e-12)
 
 (* 4.4 Spell modifiers: the Rust core's 532 talent modifiers (test/fixtures/rust/
-   talent-modifiers.jsonl, from scripts/extract-rust-talent-modifiers.mjs) come back from the
-   client: the effect row is shipped, a spell modifier's op fits Rust's stat, and every ability
+   talent-modifiers.jsonl) come back from the client: the effect row is shipped, a spell modifier's op fits Rust's stat, and every ability
    Rust lists is selected by the modifier's family mask (the spell itself, another rank of it, or
    a spell it triggers, which is where totems, traps and imbues do their work). Per-rank values
    are checked against Forever's tooltips below, not against Rust: Rust kept Classic values for
-   many reworked talents (Rogue Deflection 1/2/3% where Forever has 2/4/6%);
-   scripts/triage-talent-modifiers.mjs lists every value difference by cause. *)
+   many reworked talents (Rogue Deflection 1/2/3% where Forever has 2/4/6%). *)
 let rust_ops = function
   | "DamageDonePercent" | "HealingDonePercent" ->
       [
@@ -291,7 +288,7 @@ let rust_spells_gone = [ (1310707, "removed before 71346") ]
    - [Classic_target]: Rust kept a Classic target this build's mask leaves out (checked not
      selected);
    - [Empty_mask]: the client effect has no family mask, so it selects nothing by data; what it
-     does is server behaviour, a curated correction (rung 4.5). *)
+     does is server behaviour, a curated correction. *)
 type scope_reason = Works_through of int | Classic_target | Empty_mask
 
 let scope_explained =
@@ -660,7 +657,7 @@ let () =
 (* 4.5 Corrections: the facts ported from the Rust core after review (curation/corrections.tsv,
    built by scripts/port-corrections.mjs from curation/review/corrections/). *)
 let () =
-  let all = (Correction.all ()) in
+  let all = Correction.all () in
   eq_int "corrections" (List.length all) 244;
   List.iter
     (fun (c : Correction.t) ->

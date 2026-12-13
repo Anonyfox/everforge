@@ -1,14 +1,22 @@
 # curation
 
-Hand-kept inputs to the generator: **what** the library ships beyond the automatic spell
-closure (`scope/`), and **which client values Blizzard has changed** since the pinned build or
-never put in the tables (`patches/`). Plain tab-separated text, so adding an item or a patch
-note is one line and a rebuild. The generator validates every line against the snapshot and
-fails with the file and line number when something does not resolve.
+Hand-kept inputs to the generator: what everforge knows that the client tables do not say. Plain
+tab-separated text, one fact a line, each with its source. The generator (`gen/`) validates every
+line against the snapshot in `inputs/` and fails with the file and line when something does not
+resolve. Blizzard's own later changes need no file here: the client's hotfix tables
+(`inputs/<build>/hotfixes/`) carry them and the generator applies them.
 
-Typed evidence that is code rather than a value (a mechanic no table can express, Legacy perks,
-base stats) lives in `lib/curated` instead. Planned in PLAN.md, decisions D10 and D11; the
-generator starts reading these files in rung 2.6 (patches) and 2.7 (scope).
+| File | What it holds | Made by |
+| --- | --- | --- |
+| `scope/` | Which items, sets, enchants, recipes and extra spells ship | Hand |
+| `availability.tsv` | Whether a player can learn a spell in Forever: verified, quarantined, removed | Hand, plus `scripts/apply-reviews.mjs` from `review/<class>.tsv` |
+| `corrections.tsv` | Server facts the client lacks (threat, coefficients, rules) | `scripts/port-corrections.mjs` from `review/corrections/` |
+| `base-attributes.tsv` | Base Strength to Spirit per race, class and level | `scripts/profiles/` (Blizzard's Profile API) |
+| `sheet-curves.tsv` | Per class and level: dodge and crit per Agility, spell crit per Intellect, bases | `scripts/profiles/curves/` |
+| `presets.tsv` | Typical real characters per class, role and level band | `scripts/profiles/presets.py` |
+| `slugs.tsv` | Public slugs that differ from the generated ones | Hand |
+| `text.tsv` | English text for rows the exports carry only in German | Hand |
+| `review/` | The evidence behind availability and corrections | Hand (closed reviews) |
 
 ## scope/
 
@@ -36,42 +44,29 @@ Rules the generator enforces:
 - Slugs are unique per file and lower-case kebab.
 - Removing a line is a breaking change for users of that slug, so it goes in the changelog.
 
-## patches/
+## availability.tsv
 
-One file per source, named `<date>-<slug>.tsv`, for example
-`2026-09-24-warrior-tuning.tsv`. The header says where the values come from; each line
-overrides one field. The generator applies the overrides to the generated records, so every
-consumer sees the patched value at zero runtime cost, and it writes a ledger
-(`Patches.all`) that keeps the client's original value and the source of each override.
+`spell	status	date	source	note`. A spell row, a tooltip or a SkillLineAbility row does not make
+an ability playable; this ledger does. `verified` (seen in Forever), `quarantined` (in the client,
+no way to learn it in Forever), `removed` (gone). Spells without a row are `Unverified`. Read into
+`Curated.Availability`.
 
-```
-# source	official	https://worldofwarcraft.blizzard.com/en-us/news/...	2026-09-24
-# title	Warrior class tuning
-#
-# target	field	values	was	note
-ability:bloodthrill	aura.proc_chance	4,8,12,16,20	0,0,0,0,0	Rank 1 to 5
-spell:12294	effect.0.base_points	85		Mortal Strike
-item:19019	delay_ms	1900	1900	unchanged speed, listed for the note
-```
+## corrections.tsv
 
-- **`source`:** `official <url> <date>` (Blizzard's notes), `measured <date> <note>` (in game,
-  combat log), or `historical <source>` (Classic-era estimate; flagged as unverified
-  everywhere it shows).
-- **`target`:** `spell:<id>`, `item:<id>`, `enchant:<id>`, or `ability:<slug>`, which spreads
-  comma-separated values over the ability's ranks in order.
-- **`field`:** one of a closed list the generator knows (`cast_time_ms`, `cooldown_ms`,
-  `gcd_ms`, `duration_ms`, `range_yards`, `cost.<power>`, `effect.<i>.base_points`,
-  `effect.<i>.coefficient`, `effect.<i>.period_ms`, `aura.proc_chance`, `aura.ppm`,
-  `aura.max_stacks`, `item.delay_ms`, `item.stat.<code>`, `item.armor`, ...). An unknown field
-  is an error, never ignored.
-- **`was`** (optional): the client value the override was written against. When a new client
-  build changes that value, `npm run patches:check` says so, and it lists every override the
-  client now carries itself, so it can be deleted.
+Facts the client does not carry: server behaviour from Blizzard's notes, Forever measurements
+(wowsims/forever evidence), Classic-era estimates the server may still use, and modelling
+assumptions, each with its provenance. Read into `Curated.Correction`; the catalog never edits
+client records.
+
+Do not edit it by hand. It is built from the per-class reviews in `review/corrections/`
+(verdicts `port-value` and `port-rule`) by `node scripts/port-corrections.mjs`, and `npm test`
+fails when the two disagree. To change a fact, change its review row (with evidence) and rerun
+the script. `review/corrections/MEASURE.md` lists what is estimated rather than measured.
 
 ## text.tsv
 
 English text the client does not provide. Rows that exist only through the client's hotfixes
-(D15) carry the client's locale (German on the owner's machine), and wago.tools has no export
+carry the client's locale (German on the owner's machine), and wago.tools has no export
 of them (they are encrypted in the build), so their `*_lang` columns are empty. One line fills
 one cell:
 
@@ -84,15 +79,20 @@ The generator fails when a line targets a missing row, or a cell that already ha
 started carrying it: delete the line). Every scoped item must end up with an English name;
 `test/catalog_test.ml` checks it.
 
-## corrections.tsv
+## base-attributes.tsv, sheet-curves.tsv, presets.tsv
 
-Facts the client does not carry: server behaviour from Blizzard's notes, Classic-era estimates
-the server may still use, and modelling assumptions, each with its provenance. Read by the
-generator into `Correction` (`lib/curated/correction.ml`); the catalog never edits client
-records.
+Measured from real Forever characters through Blizzard's Profile API; how is in
+[`scripts/profiles/README.md`](../scripts/profiles/README.md). Rows below level 10 are Classic's
+values (the API lists no lower character) and say so in their `source` column.
 
-Do not edit it by hand. It is built from the per-class reviews in `review/corrections/`
-(verdicts `port-value` and `port-rule`) by `node scripts/port-corrections.mjs`, and
-`npm test` fails when the two disagree. To change a fact, change its review row (with
-evidence) and rerun the script. `review/corrections/MEASURE.md` lists the estimates an in-game
-measurement would confirm.
+## slugs.tsv
+
+`generated_path	slug	note`: a public slug for an ability whose client name makes a poor one
+(Moonkin Form's spell is "Moonkin Form (Shapeshift)"). Slugs are stable once published.
+
+## review/
+
+The closed reviews whose verdicts feed the files above: `<class>.tsv` and `items.tsv` record, per
+ability rank, how the Rust core of anonyfox.com and the client build 71346 differed and which one
+the evidence supports; `corrections/` holds the facts from outside the client with their sources.
+They are the provenance behind `availability.tsv` and `corrections.tsv`, kept as evidence.

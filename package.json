@@ -1,8 +1,30 @@
 {
   "name": "everforge",
-  "version": "0.0.0",
-  "description": "World of Warcraft: Forever as a library: classes, races, every spell rank, talents and items under Blizzard's IDs, the game's formulas, tooltips and a deterministic combat simulator. OCaml first; one self-contained bundle for Node and browsers.",
+  "version": "0.1.0",
+  "description": "World of Warcraft: Forever as a library: every class, race, spell rank, talent and curated item under Blizzard's IDs, the game's formulas, tooltips and character sheets. One self-contained, typed bundle for Node and browsers, built from OCaml.",
+  "keywords": [
+    "wow",
+    "world-of-warcraft",
+    "warcraft",
+    "forever",
+    "classic",
+    "theorycraft",
+    "game-data",
+    "tooltips",
+    "talents",
+    "ocaml",
+    "melange"
+  ],
+  "homepage": "https://github.com/Anonyfox/everforge#readme",
+  "bugs": {
+    "url": "https://github.com/Anonyfox/everforge/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Anonyfox/everforge.git"
+  },
   "license": "MIT",
+  "author": "Anonyfox (https://anonyfox.com)",
   "type": "module",
   "main": "./dist/everforge.cjs",
   "module": "./dist/everforge.js",
@@ -26,6 +48,7 @@
   "files": [
     "dist",
     "README.md",
+    "CHANGELOG.md",
     "LICENSE",
     "NOTICE.md"
   ],
@@ -33,37 +56,24 @@
     "node": ">=18"
   },
   "scripts": {
-    "ingest": "node ingest/fetch.mjs",
-    "ingest:check": "node ingest/fetch.mjs --check && node ingest/hotfixes.mjs --check && node ingest/gametables.mjs --check && node scripts/port-corrections.mjs --check",
-    "ingest:hotfixes": "node ingest/hotfixes.mjs",
+    "build": "npm run build:ocaml && npm run build:js",
     "build:ocaml": "dune build",
     "build:js": "node js/build.mjs",
-    "build": "npm run build:ocaml && npm run build:js",
+    "test": "npm run ingest:check && npm run build && npm run fixtures && npm run test:ocaml && npm run test:js && npm run test:types && node scripts/assets.mjs --check",
     "test:ocaml": "dune test",
     "test:js": "node --test --test-reporter=dot 'js/test/**/*.test.mjs'",
     "test:types": "tsc --noEmit -p js/tsconfig.json",
-    "test": "npm run ingest:check && npm run build && npm run fixtures && npm run test:ocaml && npm run test:js && npm run test:types",
-    "fmt": "dune fmt",
-    "plan:stubs": "node scripts/stubs.mjs",
-    "parity:abilities": "node scripts/parity-abilities.mjs",
+    "fixtures": "dune exec --no-print-directory test/rules_fixture.exe > test/fixtures/rules.json && dune exec --no-print-directory test/tooltip_fixture.exe > test/fixtures/tooltips-native.json && dune exec --no-print-directory test/sheet_fixture.exe > test/fixtures/sheets-native.json",
     "bench": "dune exec bench/bench.exe && node bench/bench.mjs",
     "budgets": "node scripts/check-budgets.mjs",
+    "assets": "node scripts/assets.mjs",
+    "fmt": "dune fmt",
+    "ingest": "node ingest/fetch.mjs",
+    "ingest:check": "node ingest/fetch.mjs --check && node ingest/hotfixes.mjs --check && node ingest/gametables.mjs --check && node scripts/port-corrections.mjs --check",
+    "ingest:hotfixes": "node ingest/hotfixes.mjs",
     "ingest:gametables": "node ingest/gametables.mjs",
-    "fixtures": "dune exec --no-print-directory test/rules_fixture.exe > test/fixtures/rules.json && dune exec --no-print-directory test/tooltip_fixture.exe > test/fixtures/tooltips-native.json && dune exec --no-print-directory test/sheet_fixture.exe > test/fixtures/sheets-native.json"
+    "prepublishOnly": "npm test"
   },
-  "repository": {
-    "type": "git",
-    "url": "git+https://github.com/Anonyfox/everforge.git"
-  },
-  "keywords": [
-    "wow",
-    "warcraft",
-    "forever",
-    "theorycraft",
-    "simulation",
-    "ocaml",
-    "melange"
-  ],
   "devDependencies": {
     "esbuild": "^0.28.1",
     "typescript": "^5.9.0"

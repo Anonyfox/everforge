@@ -1,8 +1,8 @@
-(** Auras, decoded from [SpellEffect.EffectAura]. Generated in rung 4.1 from the
-    codes the shipped spells use: every code has the modern client's name
-    (TrinityCore master's AuraType, which this client's numbering follows) and
-    was checked against the example spell in its comment. Codes the modern enum
-    leaves unnamed got names from their spells. These stay [Other n] on purpose:
+(** Auras, decoded from [SpellEffect.EffectAura]. Generated from the codes the
+    shipped spells use: every code has the modern client's name (TrinityCore
+    master's AuraType, which this client's numbering follows) and was checked
+    against the example spell in its comment. Codes the modern enum leaves
+    unnamed got names from their spells. These stay [Other n] on purpose:
     - 386: rested experience (Well Rested)
     - 563: internal pet tuning (Tamed Pet Passive, DND)
     - 593: pet scaling internals (Hunter and Warlock Pet Scaling)
@@ -267,7 +267,8 @@ type kind =
       (** 319: MOD_MELEE_HASTE_NO_REGEN: Mind Control Rank 1 (605). *)
   | Trigger_spell_on_power_pct
       (** 328: TRIGGER_SPELL_ON_POWER_PCT: Consumed By Rage (425418). *)
-  | Cast_while_walking  (** 330: CAST_WHILE_WALKING: Chronostatic Preservation (443369). *)
+  | Cast_while_walking
+      (** 330: CAST_WHILE_WALKING: Chronostatic Preservation (443369). *)
   | Override_actionbar_spells
       (** 332: OVERRIDE_ACTIONBAR_SPELLS: Improved Slam (12862). *)
   | Mod_durability_loss  (** 338: MOD_DURABILITY_LOSS: Reinforce (1225497). *)
