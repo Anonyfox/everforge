@@ -1,6 +1,6 @@
 # Rung 4.5: porting the Rust core's facts from outside the client
 
-The Rust core (anonyfox.com `data/forever`, `~/projects/QuantumPylonLabs/anonyfox.com/data/forever`)
+The Rust core (anonyfox.com `data/forever`)
 marks 488 facts with a source outside the client: `MechanicSource::HistoricalEstimate`,
 `CommunityExtraction` or `OfficialPatchNotes`. 341 of them are talent rank values, which
 everforge now reads from the client (`TraitDefinitionEffectPoints` curves, checked against

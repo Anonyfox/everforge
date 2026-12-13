@@ -12,7 +12,7 @@ browser:
 1. **Complete data under Blizzard's IDs.** Classes and races; every player spell with all its
    ranks, effects, costs, cooldowns, ranges and durations; talents as the client's trait graph;
    the curated items, sets and enchants that matter, with derived stats; pets and demons;
-   icons with links to Blizzard's originals and optional local copies. English only.
+   the game's icons and art in the same package. English only.
 2. **The game's rules as pure functions,** checked against the game: attributes, armor,
    attack tables, resistances, threat, regeneration, spell and attack power scaling,
    downranking, item scaling, movement, and the spell-modifier mechanism behind most talents.

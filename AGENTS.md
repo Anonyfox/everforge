@@ -9,7 +9,7 @@ game.
 A pure computational library for World of Warcraft: Forever: the game's data, formulas,
 tooltips and character sheets. It is OCaml first, and Melange builds one JavaScript bundle per
 format. Simulations are not part of it; they are built on top (examples, apps). It succeeds the
-Rust core `forever` in `~/projects/QuantumPylonLabs/anonyfox.com/data/forever`, whose evidence
+Rust core `forever` of anonyfox.com (`data/forever`), whose evidence
 it carries (`curation/review/`, `test/fixtures/rust/`).
 
 ## Layout

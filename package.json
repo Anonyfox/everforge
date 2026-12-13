@@ -1,20 +1,28 @@
 {
   "name": "everforge",
   "version": "0.1.0",
-  "description": "World of Warcraft: Forever as a library: every class, race, spell rank, talent and curated item under Blizzard's IDs, the game's formulas, tooltips and character sheets, with the game's icons and art. One self-contained, typed bundle for Node and browsers, built from OCaml.",
+  "description": "World of Warcraft: Forever as a library: classes, spells, talents, items, formulas, tooltips and character sheets, checked against the official client. For sims, talent calculators, websites and browser widgets. Typed, one bundle for Node and browsers, plus the game's icons.",
   "keywords": [
-    "classic",
+    "wow",
+    "world of warcraft",
+    "world-of-warcraft",
+    "warcraft",
+    "wow-forever",
     "forever",
+    "wow-classic",
+    "classic-wow",
+    "theorycraft",
+    "theorycrafting",
+    "simulation",
+    "talent-calculator",
+    "talents",
+    "tooltips",
+    "character-sheet",
     "game-data",
     "icons",
-    "melange",
     "ocaml",
-    "talents",
-    "theorycraft",
-    "tooltips",
-    "warcraft",
-    "world-of-warcraft",
-    "wow"
+    "melange",
+    "typescript"
   ],
   "homepage": "https://github.com/Anonyfox/everforge#readme",
   "bugs": {
@@ -26,6 +34,10 @@
   },
   "license": "MIT",
   "author": "Anonyfox (https://anonyfox.com)",
+  "funding": {
+    "type": "github",
+    "url": "https://github.com/sponsors/Anonyfox"
+  },
   "type": "module",
   "main": "./dist/everforge.cjs",
   "module": "./dist/everforge.js",

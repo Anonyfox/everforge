@@ -16,8 +16,8 @@ character's base attributes (`/profile/wow/character/{key}/statistics`, `base`, 
 Findings: Warrior, Paladin, Rogue, Priest, Mage and Druid keep Classic's class rows; Hunter and
 Shaman have new ones (level 60: Hunter Agility 122, Stamina 92, Intellect 62; Shaman Strength 88,
 Agility 52, Intellect 87); mangoszero's Human Spirit and Gnome Intellect columns include the 1.12
-racial 5%, which the base values do not. Credentials: `bn.py` reuses the Battle.net client of
-the owner's lykos repository and never prints it.
+racial 5%, which the base values do not. Credentials: `bn.py` reads `BLIZZARD_CLIENT_ID` and
+`BLIZZARD_CLIENT_SECRET` (a free client from <https://develop.battle.net>) and never prints them.
 
 ## Sheets, curves and presets (2026-12-13)
 

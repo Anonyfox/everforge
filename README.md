@@ -1,85 +1,89 @@
-# everforge
+<div align="center">
 
-World of Warcraft: Forever as a library. Every class, race, spell rank and talent of the game,
-plus the items, sets and enchants that matter, all under Blizzard's own IDs. On top of that
-data: the game's formulas, tooltips rendered as the client prints them, talent build checks and
-the character sheet. Pure computation, with no I/O, no global state and no network. English
-only. An unofficial fan project; see [NOTICE.md](NOTICE.md).
+<img src="https://raw.githubusercontent.com/Anonyfox/everforge/main/.github/assets/banner.png" alt="everforge: a fox peeking over an anvil in a ring of forge flame" width="560" />
 
-OCaml first. The same code compiles with Melange to **one self-contained, typed JavaScript
-file** for Node and browsers. The game's images come along in the same package, ready to use
-from a CDN, from your bundler or from disk, and cost nothing until you use one.
+### World of Warcraft: Forever, as a library.
 
+Every class, spell rank, talent and curated item of the game, its formulas, its tooltips and its
+character sheet. Read from the official client, checked against thousands of real characters,
+and free for anyone to build on.
 
-| | |
-| --- | --- |
-| Client build | `wowf 1.60.1.71346` (enUS), with the client's hotfixes |
-| Spells | 4,665 (every rank of every class, racial, pet and talent spell, plus the scoped items' and enchants' spells) |
-| Abilities | 1,333 rank families, each with its learn levels and availability evidence |
-| Talents | 467 nodes in 9 trees, values per rank from the client's curves |
-| Items | 69 curated items, 3 sets, 333 enchants ([curation/scope](curation/scope)) |
-| Images | 1,090, extracted from the client: every spell, item and talent icon, class and race portraits, faction emblems, talent tab backgrounds, role, school and resistance icons |
+[![npm](https://img.shields.io/npm/v/everforge?style=flat-square&color=f07a1a)](https://www.npmjs.com/package/everforge)
+[![client](https://img.shields.io/badge/client-wowf%201.60.1.71346-5b4fd6?style=flat-square)](#how-exact-it-is)
+[![OCaml](https://img.shields.io/badge/OCaml-5.3%2B-ec6813?style=flat-square&logo=ocaml&logoColor=white)](https://ocaml.org/)
+[![TypeScript types](https://img.shields.io/badge/types-included-3178c6?style=flat-square&logo=typescript&logoColor=white)](js/everforge.d.ts)
+[![License: MIT](https://img.shields.io/badge/license-MIT-2ea44f?style=flat-square)](LICENSE)
+[![Sponsor](https://img.shields.io/badge/sponsor-%E2%99%A5-db61a2?style=flat-square&logo=githubsponsors&logoColor=white)](https://github.com/sponsors/Anonyfox)
 
-## How exact it is
+</div>
 
-Everything is checked against the game itself, not against memory of Classic:
+---
 
-- **Tooltips:** 1,314 spell and 1,210 talent-rank tooltips equal Forever's own as 60.tools
-  renders them from the same client. Every difference has a named cause. 458 item tooltip
-  values match with 0 mismatches.
-- **Character sheets:** 2,513 real Forever characters from Blizzard's Profile API, with their
-  talents and gear, against the sheet the game reports. Per field, 84% (health, which logs out
-  below maximum) to 100% (Defense) are exact. What remains is logout state: buffs, auras,
-  current health.
-- **Talents:** 2,000 real builds are legal at their level and read back from their codes.
-- **Server facts the client lacks** (threat, coefficients, Forever's changes) come from
-  Forever combat logs and Blizzard's notes, each with its source
-  ([curation/corrections.tsv](curation/corrections.tsv)).
-- **Native and JavaScript agree bit for bit** on 1,039 formula values, 2,227 tooltips and
-  every reference character's sheet.
+Every Forever tool rebuilds the same foundations: a talent calculator, a sim, a gear planner, a
+guide site with tooltips, a Discord bot. Each one scrapes the same client tables, guesses the same
+formulas and goes stale on the same hotfix. **everforge is the shared foundation, kept up to date
+in one place:** the game's data and rules as plain functions you can trust, so your project can
+start at the fun part.
 
-What is still an estimate, and what would settle it:
-[curation/review/corrections/MEASURE.md](curation/review/corrections/MEASURE.md).
+**One codebase, three ways in:**
 
-## JavaScript
+| | Use it for | What you get |
+| --- | --- | --- |
+| 🧮 **OCaml** | Serious number crunching: sims, stat weights, build search, millions of sheets | Native code, typed IDs, a level 60 character sheet in about 56 µs |
+| 🌐 **Node.js** | Websites, APIs, static site builds, bots | `npm install everforge`: one self-contained, typed bundle (ESM and CommonJS) |
+| ✨ **Browser** | Interactive widgets: tooltips, talent planners, character sheets right on the page | One `<script type="module">` import, no build step, no server |
+
+All three run **the same code** (OCaml, compiled to JavaScript by
+[Melange](https://melange.re)), and the test suite proves they agree bit for bit.
+
+## Quick start
+
+### Node.js and bundlers
 
 ```sh
 npm install everforge
 ```
 
 ```js
-import { ability, sheet, tooltip, talentBuild, item, presets } from 'everforge';
+import { ability, sheet, tooltip, formula, talentBuild, presets } from 'everforge';
 
 const shaman = { class: 'shaman', race: 'troll', level: 60, talents: '7...05', gear: { mainHand: 270018 } };
 
-sheet(shaman).mana;                                   // 2485
-const hw = ability('healing-wave', { class: 'shaman' });
-tooltip(hw.ranks.at(-1).spell, { character: shaman }).text;
-// "Heals a friendly target for 1508 to 1722."
+sheet(shaman).mana;                                        // 2485
 
-talentBuild('7...05', { level: 12 }).errors;           // ["5 talent points spent, 3 available at this level"]
-item('thunderfury-blessed-blade-of-the-windseeker').stats;
-// { agility: 5, stamina: 8, fireResistance: 8, natureResistance: 9 }
+const wave = ability('healing-wave', { class: 'shaman' }).ranks.at(-1).spell;
+tooltip(wave, { character: shaman }).text;
+// "Heals a friendly target for 1508 to 1722."
+formula(wave);
+// "Heals a friendly target for 1615 + (min(character level, 65) − 60) × 5.5 + spell power × 0.857.
+//  Actual amount varies."
+
+talentBuild('7...05', { level: 12 }).errors;               // ["5 talent points spent, 3 available at this level"]
 presets('shaman').find((p) => p.role === 'Healer' && p.level === 60).character;
 // a typical real level 60 Restoration Shaman, ready for sheet() and tooltip()
 ```
 
-The full API with documentation is [`js/everforge.d.ts`](js/everforge.d.ts): classes and races,
-spells, abilities, talent trees and builds, items, sets and enchants, characters and their
-sheet, tooltips (with numbers or as formulas), icons, and a seeded random generator whose
-stream is identical in OCaml and JavaScript.
+### Straight in the browser
 
-| Format | File |
-| --- | --- |
-| ESM (Node, bundlers, `<script type="module">`) | `everforge` → `dist/everforge.js` |
-| CommonJS | `require('everforge')` → `dist/everforge.cjs` |
-| Plain `<script>` (global `Everforge`) | `everforge/global` → `dist/everforge.global.js` |
-| Types | `dist/everforge.d.ts` |
+No install, no bundler. This is a complete, working tooltip widget:
 
-The bundle is about 670 KB gzipped and imports in about 35 ms (data tables are parsed on
-first use); a full level 60 character sheet takes about 0.23 ms in Node.
+```html
+<div id="spell"></div>
+<script type="module">
+  import { ability, spell, tooltip, assetUrl } from 'https://cdn.jsdelivr.net/npm/everforge@0.1/dist/everforge.js';
 
-## OCaml
+  const fireball = spell(ability('fireball', { class: 'mage' }).ranks.at(-1).spell);
+  document.querySelector('#spell').innerHTML = `
+    <img src="${assetUrl(fireball.icon)}" width="36" height="36" alt="">
+    <strong>${fireball.name}</strong> ${fireball.rank}
+    <p>${tooltip(fireball.id, { spellPower: 300 }).text}</p>`;
+  // Hurls a fiery ball that causes 725 to 841 Fire damage and an additional 60 Fire damage over 8 sec.
+</script>
+```
+
+Prefer a plain `<script>` tag? `everforge/global` exposes everything as `window.Everforge`.
+
+### OCaml
 
 ```sh
 opam install everforge
@@ -103,17 +107,55 @@ let () =
   | Error missing -> ignore missing          (* inputs the template needs, by name *)
 ```
 
-The facade [`lib/everforge.ml`](lib/everforge.ml) lists every module, layer by layer:
-the catalog (`Class`, `Race`, `Spell`, `Ability`, `Talent`, `Item`, `Enchant`, `Icon`), curated
-evidence (`Curated`, `Correction`), mechanics (`Effect`, `Aura`, `Spell_mod`, `Proc`), `Rules`
-(the formulas), `Tooltip`, the player (`Talents`, `Loadout`, `Character`, `Sheet`, `Reference`)
-and `Rng`. [`examples/`](examples) holds programs that run with `dune test`.
+The facade [`lib/everforge.ml`](lib/everforge.ml) lists every module, layer by layer. In
+[`examples/`](examples) you'll find runnable programs, and `dune test` runs them too.
+
+## What's inside
+
+| | |
+| --- | --- |
+| **Classes and races** | 9 classes and 10 races with colours, powers, the classes each race may play, portraits |
+| **Spells** | 4,665: every rank of every class, racial, pet and talent spell, with effects, costs, cooldowns, ranges and durations |
+| **Abilities** | 1,333 rank families ("Healing Wave", ranks 1 to 10), each with learn levels and evidence that Forever players can learn it |
+| **Talents** | 467 nodes in 9 trees, per-rank values from the client's curves, build codes, legality per level |
+| **Items** | 69 curated items, 3 sets and 333 enchants with derived stats ([curation/scope](curation/scope)) |
+| **Rules** | Attributes and base stats, armor, attack tables, resistances, threat, regeneration and rage, spell scaling and downranking, item stats, weapon damage, movement |
+| **Tooltips** | Every template rendered as the client prints it, with numbers for any inputs, for a character, or as formulas |
+| **Character sheets** | Health, mana, attributes, attack and spell power, crit, hit, haste, avoidance, resistances, regeneration, weapons |
+| **Presets** | 101 typical real characters per class, role and level band, ready to compute with |
+| **Images** | 1,090 images from the client: every icon the data uses, class and race portraits, faction emblems, talent backgrounds, role, school and resistance icons |
+| **Random numbers** | A seeded generator with the same stream in OCaml and JavaScript, so a sim gives equal results natively and in the browser |
+
+Every entity uses Blizzard's own IDs, so it links straight to the game, the Battle.net API
+and every database site.
+
+## How exact it is
+
+Nothing here is written from memory of Classic. Every value comes from the Forever client (build
+`wowf 1.60.1.71346`, with Blizzard's hotfixes) or from evidence with a named source, and the test
+suite checks it against the game:
+
+- **Tooltips:** 1,314 spell and 1,210 talent-rank tooltips equal Forever's own, as
+  [60.tools](https://60.tools) renders them from the same client. Every difference has a named
+  cause. Item tooltips: 458 values, 0 mismatches.
+- **Character sheets:** 2,513 real Forever characters from Blizzard's Profile API, with their
+  talents and gear, against the sheet the game reports. Per field, 84% (health, which logs out
+  below maximum) to 100% (Defense) are exact. What remains is logout state: buffs, auras,
+  current health.
+- **Talents:** 2,000 real builds are legal at their level and read back from their codes.
+- **Server facts the client lacks** (threat, coefficients, Forever's own changes) come from
+  Forever combat logs and Blizzard's notes, each with its source
+  ([curation/corrections.tsv](curation/corrections.tsv)).
+- **OCaml and JavaScript agree bit for bit** on 1,039 formula values, 2,227 tooltips and every
+  preset's sheet.
+
+What is still an estimate, and what would settle it:
+[curation/review/corrections/MEASURE.md](curation/review/corrections/MEASURE.md).
 
 ## Images
 
-Every entity carries its images as plain data: `{ path, width, height }`, with `path` relative
-to the package's `assets/` folder (lossless WebP, as the client draws them). Icons are 64 × 64;
-talent backgrounds 320 × 384; portraits 128 × 128.
+Every entity carries its images as plain data: `{ path, width, height }` (lossless WebP, as
+the client draws them). Icons are 64 × 64, portraits 128 × 128 and talent backgrounds 320 × 384.
 
 ```js
 import { assetUrl, talentTree, races, roles } from 'everforge';
@@ -125,41 +167,71 @@ races()[0].portraits.female;  // { path: 'races/human-female.webp', width: 128, 
 roles();                      // tank, healer, damage, each with the group finder's icon
 ```
 
-Pick how they load; nothing else to configure:
+Choose how they load. There is nothing else to configure:
 
 | Where | How |
 | --- | --- |
-| Anywhere, no setup | `assetUrl(image)`: jsDelivr, pinned to the installed version. |
-| Your own server or CDN | `npx everforge copy-assets public/everforge` once per release, then `assetUrl(image, { base: '/everforge/' })`. |
-| A bundler (Vite, webpack, esbuild, Rollup) | `import tank from 'everforge/assets/roles/tank.webp'`: the bundler emits and hashes that file. |
-| Node (servers, site builds) | `import { assetsDir, assetFile, copyAssets } from 'everforge/node'`, e.g. `express.static(assetsDir)`. |
-| OCaml | The opam package installs the same files; `Everforge_assets.dir ()` and `Everforge_assets.file image` (library `everforge.assets`). |
+| Anywhere, no setup | `assetUrl(image)`: jsDelivr, pinned to the installed version |
+| Your own server or CDN | `npx everforge copy-assets public/everforge` once per release, then `assetUrl(image, { base: '/everforge/' })` |
+| A bundler (Vite, webpack, esbuild, Rollup) | `import tank from 'everforge/assets/roles/tank.webp'`: the bundler emits and hashes that one file |
+| Node (servers, site builds) | `import { assetsDir, assetFile, copyAssets } from 'everforge/node'`, e.g. `express.static(assetsDir)` |
+| OCaml | opam installs the same files; `Everforge_assets.file image` gives the path (library `everforge.assets`) |
 
 The JavaScript bundle holds only the paths. An image is fetched, emitted or copied only when you
-use it. The art is Blizzard Entertainment's; see [NOTICE.md](NOTICE.md).
+use it.
+
+## Fast enough for every keystroke
+
+| | Native OCaml | Node.js |
+| --- | --- | --- |
+| A spell by ID | ~30 ns | ~50 ns |
+| A full level 60 character sheet | ~56 µs | ~230 µs |
+| Import (data tables parse on first use) | | ~35 ms |
+| Bundle | | ~670 KB gzipped, one file, no dependencies |
+
+`npm run budgets` checks these limits on every release.
 
 ## What it is not
 
-A simulator. everforge gives you the game's data and rules, exactly; fights, rotations and
-optimisers are built on top of it, in your code. `Rng` and `rng()` give the same random
-stream in both languages, so a simulation can run natively and in the browser with equal
-results.
+It is not a simulator. everforge is the foundation: exact data and rules. Fights, rotations and
+optimisers are built on top of it, in your code, and `Rng` makes them reproducible in both
+languages. Expect the library to grow exactly where your tool needs a missing rule or lookup.
 
-## Develop
+## Staying current
+
+Each release names the client build its data comes from. A new Forever patch means a new
+snapshot of the client tables (`npm run ingest`), a regenerated library and the whole exam run
+again. Nothing is copied from wikis by hand. See [CHANGELOG.md](CHANGELOG.md).
+
+## Contributing
+
+This is a community project, and the most valuable contribution is **evidence**: a combat log, a
+screenshot or a Blizzard note that shows the game doing something everforge gets wrong. Open an
+issue with it, and the fix comes with a test that checks it against the game from then on. Code,
+examples and docs are just as welcome. Start with [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ```sh
 opam install . --deps-only --with-test   # OCaml >= 5.3, dune >= 3.23, melange >= 6
 npm ci
-npm test         # snapshot hashes, OCaml build and tests, bundle, JS tests, types, icons
-npm run budgets  # bundle size, cold import and per-call timings, native and Node
+npm test         # snapshot hashes, OCaml build and tests, the bundle, JS tests, types, images
+npm run budgets  # bundle size, import time and per-call timings, native and Node
 ```
 
-- **How the repository works and its rules:** [AGENTS.md](AGENTS.md).
-- **Status and what comes next:** [PLAN.md](PLAN.md).
-- **The hand-kept data and its evidence:** [curation/README.md](curation/README.md).
-- **Changes:** [CHANGELOG.md](CHANGELOG.md).
+The repository's layout and rules are in [AGENTS.md](AGENTS.md); its status and plan are in
+[PLAN.md](PLAN.md); the hand-kept data and its sources are in
+[curation/README.md](curation/README.md).
+
+## Support
+
+everforge is free, and it stays free. If it saves your project weeks, please consider
+[sponsoring its upkeep on GitHub](https://github.com/sponsors/Anonyfox): it keeps the data current
+with every Forever patch.
 
 ## License
 
-The code is MIT. Game data and icon art are Blizzard Entertainment's. everforge is a fan
-project, not affiliated with or endorsed by Blizzard; see [NOTICE.md](NOTICE.md).
+The code is [MIT](LICENSE). Game data and art are Blizzard Entertainment's. everforge is an
+unofficial fan project, not affiliated with or endorsed by Blizzard; see [NOTICE.md](NOTICE.md).
+
+<div align="center">
+<sub>Made with ♥ by <a href="https://anonyfox.com">Anonyfox e. K.</a></sub>
+</div>
