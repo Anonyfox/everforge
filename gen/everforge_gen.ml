@@ -190,6 +190,39 @@ let generators =
   ]
   @ Spells.generators
 
+(* Tables the JavaScript bundle should not build at import: every top-level [let] of these
+   modules becomes a [lazy] value, which Melange compiles to a function body that V8 only
+   pre-parses until first use (the cold-import budget, PLAN.md). The spell chunks do the same in
+   Spells. Small tables stay plain values. *)
+let deferred =
+  [ "abilities_data"; "skill_line_abilities_data"; "skill_lines_data"; "talents_data"; "corrections_data" ]
+
+(* [let name : ty = expr] -> [let name : ty Lazy.t = lazy (expr)], for every top-level let. *)
+let defer text =
+  let lines = String.split_on_char '\n' text in
+  let b = Buffer.create (String.length text + 1024) in
+  let open_ = ref false in
+  let close () = if !open_ then (Buffer.add_string b ")\n"; open_ := false) in
+  List.iter
+    (fun l ->
+      if String.length l > 4 && String.sub l 0 4 = "let " then begin
+        close ();
+        let eq = String.index l '=' in
+        let head = String.trim (String.sub l 0 eq) in
+        let rest = String.sub l (eq + 1) (String.length l - eq - 1) in
+        let head =
+          match String.index_opt head ':' with
+          | Some c -> String.sub head 0 c ^ ": (" ^ String.trim (String.sub head (c + 1) (String.length head - c - 1)) ^ ") Lazy.t"
+          | None -> head
+        in
+        Buffer.add_string b (head ^ " = lazy (" ^ rest ^ "\n");
+        open_ := true
+      end
+      else (Buffer.add_string b l; Buffer.add_char b '\n'))
+    lines;
+  close ();
+  Buffer.contents b
+
 let () =
   match Array.to_list Sys.argv with
   | _ :: dir :: targets ->
@@ -206,7 +239,9 @@ let () =
           Emit.header b ~what:(Filename.basename dir);
           bprintf b "[@@@ocaml.warning \"-32-33\"]\nopen Everforge_basics\n\n";
           gen ctx b;
-          Out_channel.with_open_bin target (fun oc -> Buffer.output_buffer oc b))
+          let text = Buffer.contents b in
+          let text = if List.mem name deferred then defer text else text in
+          Out_channel.with_open_bin target (fun oc -> output_string oc text))
         targets
   | _ ->
       prerr_endline "usage: everforge_gen <inputs-dir> <target.ml>...";

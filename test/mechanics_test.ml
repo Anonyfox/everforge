@@ -601,7 +601,7 @@ let () =
    rank, every spell and every op it carries; and the classic cases come out right. *)
 let () =
   let mods =
-    Array.to_list Talent.nodes
+    Array.to_list (Talent.nodes ())
     |> List.concat_map (fun (n : Talent.node) ->
         Spell_mod.of_talent n ~rank:n.max_ranks)
   in
@@ -660,7 +660,7 @@ let () =
 (* 4.5 Corrections: the facts ported from the Rust core after review (curation/corrections.tsv,
    built by scripts/port-corrections.mjs from curation/review/corrections/). *)
 let () =
-  let all = Correction.all in
+  let all = (Correction.all ()) in
   eq_int "corrections" (List.length all) 244;
   List.iter
     (fun (c : Correction.t) ->

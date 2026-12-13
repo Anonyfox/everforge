@@ -59,7 +59,7 @@ type t = {
       (** Evidence that a player can learn it in Forever. *)
 }
 
-val all : t list
+val all : unit -> t list
 val count : unit -> int
 
 val by_path : string -> t option

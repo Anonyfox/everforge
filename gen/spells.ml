@@ -589,7 +589,7 @@ let emit ctx ids tb =
   (Buffer.contents p.prelude, Array.of_list (List.rev !calls))
 
 (* The spell data is split into [chunks] modules: ocamlopt is superlinear on one module with
-   thousands of constructor calls. Shared values live in Spells_pool. *)
+   thousands of constructor calls. Each chunk carries the shared values it uses. *)
 let chunks = 16
 let rendered = ref None
 let closure_memo = ref None
@@ -660,34 +660,89 @@ let render ctx =
       rendered := Some r;
       r
 
-let pool_module ctx b =
-  let prelude, _ = render ctx in
-  Buffer.add_string b prelude
+(* The shared values as definitions in order: name, the [let] line, and the names it uses. *)
+let pool_defs prelude =
+  let refs line =
+    let r = Str.regexp "\\bv\\([0-9]+\\)\\b" in
+    let rec go i acc =
+      match Str.search_forward r line i with
+      | exception Not_found -> acc
+      | j -> go (Str.match_end ()) (int_of_string (Str.matched_group 1 line) :: acc)
+    in
+    go 0 []
+  in
+  String.split_on_char '\n' prelude
+  |> List.filter (fun l -> l <> "")
+  |> List.map (fun l ->
+         let sp = String.index l ' ' in
+         let name_end = String.index_from l (sp + 1) ' ' in
+         let name = String.sub l (sp + 1) (name_end - sp - 1) in
+         let eq = String.index l '=' in
+         let body = String.sub l (eq + 1) (String.length l - eq - 1) in
+         (name, l, refs body))
+  |> Array.of_list
 
+(* A chunk is one [lazy] value holding its spells and the shared values they use (copied per
+   chunk), so the JavaScript bundle builds no spell until the catalog first asks: Melange compiles
+   a lazy body to a function V8 only pre-parses at import. *)
 let chunk i ctx b =
-  let _, calls = render ctx in
+  let prelude, calls = render ctx in
+  let defs = pool_defs prelude in
   let n = Array.length calls in
   let lo = i * n / chunks and hi = (i + 1) * n / chunks in
-  bprintf b "open Spells_pool\n\nlet part : Schema.spell array = [|\n";
+  let need = Array.make (Array.length defs) false in
+  let rec mark k =
+    if k < Array.length defs && not need.(k) then begin
+      need.(k) <- true;
+      let _, _, rs = defs.(k) in
+      List.iter mark rs
+    end
+  in
+  let r = Str.regexp "\\bv\\([0-9]+\\)\\b" in
+  for k = lo to hi - 1 do
+    let c = calls.(k) in
+    let rec go i =
+      match Str.search_forward r c i with
+      | exception Not_found -> ()
+      | j -> mark (int_of_string (Str.matched_group 1 c)); go (Str.match_end ())
+    in
+    go 0
+  done;
+  bprintf b "let part : Schema.spell array Lazy.t = lazy (\n";
+  Array.iteri
+    (fun k (_, line, _) -> if need.(k) then bprintf b "  %s in\n" line)
+    defs;
+  bprintf b "  [|\n";
   for k = lo to hi - 1 do
     bprintf b "  %s;\n" calls.(k)
   done;
-  bprintf b "|]\n"
+  bprintf b "  |])\n"
 
 let chunk_name i = sprintf "spells_data_%02d" i
 
-let all_module _ctx b =
+let all_module ctx b =
+  let _, calls = render ctx in
+  let n = Array.length calls in
+  let id_of call = Scanf.sscanf call "Pack.spell %d" Fun.id in
   bprintf b
-    "(* Sorted by ID across the chunks. *)\n\
-     let all : Schema.spell array = Array.concat [\n";
+    "(* The chunks in ID order, each built on first use; [bounds] holds each chunk's first and\n\
+    \   last spell ID, so a lookup builds only the chunk it needs. *)\n\
+     let bounds : (int * int) array = [|\n";
+  for i = 0 to chunks - 1 do
+    let lo = i * n / chunks and hi = (i + 1) * n / chunks in
+    bprintf b "  (%d, %d);\n" (id_of calls.(lo)) (id_of calls.(hi - 1))
+  done;
+  bprintf b "|]\n\nlet chunks : Schema.spell array Lazy.t array = [|\n";
   for i = 0 to chunks - 1 do
     bprintf b "  %s.part;\n" (String.capitalize_ascii (chunk_name i))
   done;
-  bprintf b "]\n"
+  bprintf b
+    "|]\n\n\
+     let all : Schema.spell array Lazy.t =\n\
+    \  lazy (Array.concat (Array.to_list (Array.map Lazy.force chunks)))\n"
 
 let generators =
-  ("spells_pool", pool_module)
-  :: ("spells_data", all_module)
+  ("spells_data", all_module)
   :: List.init chunks (fun i -> (chunk_name i, chunk i))
 
 (* SkillLineAbility rows for the rooted lines, in row order. *)

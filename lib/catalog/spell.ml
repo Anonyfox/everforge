@@ -3,11 +3,13 @@ open Basics
 type t = Schema.spell
 type effect_row = Schema.spell_effect
 
-let table = Data.Spells_data.all
+(* Built on first use (Data defers its large tables). *)
+let table () = Lazy.force Data.Spells_data.all
 
 (* The generator sorts by ID, so lookups are a binary search with no index to build. *)
-let find id =
-  let k = Id.Spell.to_int id in
+(* The generator sorts by ID and splits the spells into chunks with known ID bounds: a lookup
+   builds only its chunk, then binary-searches it. *)
+let search_in (table : t array) k =
   let rec go lo hi =
     if lo > hi then None
     else
@@ -19,10 +21,24 @@ let find id =
   in
   go 0 (Array.length table - 1)
 
+let find id =
+  let k = Id.Spell.to_int id in
+  let bounds = Data.Spells_data.bounds in
+  let rec chunk lo hi =
+    if lo > hi then None
+    else
+      let mid = (lo + hi) lsr 1 in
+      let first, last = Array.unsafe_get bounds mid in
+      if k < first then chunk lo (mid - 1)
+      else if k > last then chunk (mid + 1) hi
+      else search_in (Lazy.force (Array.unsafe_get Data.Spells_data.chunks mid)) k
+  in
+  chunk 0 (Array.length bounds - 1)
+
 let get id = match find id with Some s -> s | None -> raise Not_found
 let mem id = Option.is_some (find id)
-let count () = Array.length table
-let iter f = Array.iter f table
+let count () = Array.length (table ())
+let iter f = Array.iter f (table ())
 let lower = String.lowercase_ascii
 
 let contains ~sub s =
@@ -37,7 +53,7 @@ let search q =
   Array.fold_right
     (fun (s : t) acc ->
       if contains ~sub:q (lower s.name) then s :: acc else acc)
-    table []
+    (table ()) []
 
 let effect_at (s : t) i =
   Array.find_opt (fun (e : effect_row) -> Int.equal e.index i) s.effects

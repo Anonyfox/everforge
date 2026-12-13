@@ -3,39 +3,40 @@ open Basics
 type node = Schema.talent_node
 type tree = Schema.talent_tree
 
-let nodes = Data.Talents_data.nodes
-let trees = Data.Talents_data.trees
+(* Built on first use (Data defers its large tables). *)
+let nodes () = Lazy.force Data.Talents_data.nodes
+let trees () = Lazy.force Data.Talents_data.trees
 
 let tree c =
-  match List.find_opt (fun (t : tree) -> Id.Class.equal t.class_ c) trees with
+  match List.find_opt (fun (t : tree) -> Id.Class.equal t.class_ c) (trees ()) with
   | Some t -> t
   | None -> raise Not_found
 
 let of_class c =
   Array.fold_right
     (fun (n : node) acc -> if Id.Class.equal n.class_ c then n :: acc else acc)
-    nodes []
+    (nodes ()) []
 
 let of_tab tab =
   Array.fold_right
     (fun (n : node) acc -> if Int.equal n.tab tab then n :: acc else acc)
-    nodes []
+    (nodes ()) []
 
 let find id =
-  Array.find_opt (fun (n : node) -> Id.Talent_node.equal n.id id) nodes
+  Array.find_opt (fun (n : node) -> Id.Talent_node.equal n.id id) (nodes ())
 
-let by_path p = Array.find_opt (fun (n : node) -> String.equal n.path p) nodes
+let by_path p = Array.find_opt (fun (n : node) -> String.equal n.path p) (nodes ())
 
 let by_slug c s =
   Array.find_opt
     (fun (n : node) -> Id.Class.equal n.class_ c && String.equal n.slug s)
-    nodes
+    (nodes ())
 
 (* Only node spells: the legacy rank IDs are stale (see [rank_spell]). *)
 let of_spell s =
   Array.find_map
     (fun (n : node) -> if Id.Spell.equal n.spell s then Some (n, 1) else None)
-    nodes
+    (nodes ())
 
 let name (n : node) = n.name
 

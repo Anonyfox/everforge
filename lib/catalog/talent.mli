@@ -14,10 +14,10 @@ open Basics
 type node = Schema.talent_node
 type tree = Schema.talent_tree
 
-val trees : tree list
+val trees : unit -> tree list
 (** The nine live class trees. *)
 
-val nodes : node array
+val nodes : unit -> node array
 (** Every node of the nine live class trees, ordered by class, tab, row, column.
 *)
 

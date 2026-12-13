@@ -30,6 +30,25 @@ const melange = {
   },
 };
 
+// Deferred data (Data's lazy tables, gen/everforge_gen.ml) must stay deferred in the bundle.
+// Melange writes a lazy body as `VAL: (function () {...})`, and V8 compiles a parenthesized
+// function eagerly at load (its guess for an immediately invoked one), which is most of the
+// cold-import cost. Dropping the parentheses leaves V8 to pre-parse the body until first use.
+// The rewrite is exact: as many openings as closings, or the build fails.
+const lazyData = {
+  name: 'lazy-data',
+  setup(b) {
+    b.onLoad({ filter: /everforge\.data\/[a-z0-9_]+\.js$/ }, async (a) => {
+      const src = await readFile(a.path, 'utf8');
+      const open = src.split('VAL: (function () {').length - 1;
+      if (open === 0) return undefined;
+      const close = src.split('\n  })\n};').length - 1;
+      if (open !== close) throw new Error(`${a.path}: ${open} lazy openings, ${close} closings`);
+      return { contents: src.replaceAll('VAL: (function () {', 'VAL: function () {').replaceAll('\n  })\n};', '\n  }\n};'), loader: 'js' };
+    });
+  },
+};
+
 const dist = resolve(root, 'dist');
 await rm(dist, { recursive: true, force: true });
 await mkdir(dist, { recursive: true });
@@ -42,7 +61,7 @@ const common = {
   legalComments: 'none',
   metafile: true,
   logLevel: 'warning',
-  plugins: [melange],
+  plugins: [lazyData, melange],
 };
 const outputs = [
   { outfile: 'everforge.js', format: 'esm', platform: 'neutral', target: 'es2020' },

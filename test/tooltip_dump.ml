@@ -91,4 +91,4 @@ let () =
         (Id.Talent_node.to_int n.id)
         (esc (Class.get n.class_).slug)
         (esc n.name) n.row n.column (String.concat "," texts))
-    Talent.nodes
+    (Talent.nodes ())

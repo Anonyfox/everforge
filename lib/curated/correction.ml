@@ -44,8 +44,9 @@ let field_of_string s =
       | "rule" -> Rule v
       | _ -> invalid_arg ("Correction field " ^ s))
 
-let all : t list =
-  List.map
+(* Built on first use (Data defers its large tables). *)
+let all_ : t list Lazy.t =
+  lazy (List.map
     (fun (spell, field, values, params, source, note, origin) ->
       {
         spell = Basics.Id.Spell.v spell;
@@ -56,7 +57,9 @@ let all : t list =
         note;
         origin;
       })
-    Data.Corrections_data.all
+    (Lazy.force Data.Corrections_data.all))
+
+let all () = Lazy.force all_
 
 let same_field a b =
   match (a, b) with
@@ -69,10 +72,10 @@ let same_field a b =
 let find spell field =
   List.find_opt
     (fun c -> Basics.Id.Spell.equal c.spell spell && same_field c.field field)
-    all
+    (all ())
 
 let of_spell spell =
-  List.filter (fun c -> Basics.Id.Spell.equal c.spell spell) all
+  List.filter (fun c -> Basics.Id.Spell.equal c.spell spell) (all ())
 
 (** The corrected value at a 1-based rank (clamped to the values given). *)
 let value spell field ~rank =

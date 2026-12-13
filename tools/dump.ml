@@ -170,9 +170,9 @@ let () =
   | [| _; "pets" |] ->
       List.iter pet Creature_family.all;
       List.iter demon Creature_family.Demon.all
-  | [| _; "talents" |] -> Array.iter talent Talent.nodes
+  | [| _; "talents" |] -> Array.iter talent (Talent.nodes ())
   | [| _; "spells" |] -> Spell.iter spell
-  | [| _; "abilities" |] -> List.iter ability Ability.all
+  | [| _; "abilities" |] -> List.iter ability (Ability.all ())
   | _ ->
       prerr_endline "usage: dump spells|abilities|talents|items|pets";
       exit 2

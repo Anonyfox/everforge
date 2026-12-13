@@ -59,7 +59,7 @@ let () =
   check "published slug kept"
     (Option.is_some (Ability.by_path "druid/feral-combat/bear-form"));
   check "of_spell" (Option.is_some (Ability.of_spell (Id.Spell.v 8004)));
-  let paths = List.map (fun (a : Ability.t) -> a.family.path) Ability.all in
+  let paths = List.map (fun (a : Ability.t) -> a.family.path) (Ability.all ()) in
   eq_int "paths unique"
     (List.length (List.sort_uniq String.compare paths))
     (List.length paths);
@@ -67,7 +67,7 @@ let () =
 
 (* Talents (rung 2.5): the live trait trees. *)
 let () =
-  eq_int "nine trees" (List.length Talent.trees) 9;
+  eq_int "nine trees" (List.length (Talent.trees ())) 9;
   check "shaman nodes" (List.length (Talent.of_class Class.shaman) >= 48);
   let sb = Option.get (Talent.by_path "hunter/beast-mastery/spirit-bond") in
   eq_int "spirit bond ranks" sb.max_ranks 2;
@@ -83,7 +83,7 @@ let () =
     (Option.is_none (Talent.of_spell (Id.Spell.v 408490)));
   check "paths unique"
     (let ps =
-       Array.to_list (Array.map (fun (n : Talent.node) -> n.path) Talent.nodes)
+       Array.to_list (Array.map (fun (n : Talent.node) -> n.path) (Talent.nodes ()))
      in
      List.length (List.sort_uniq String.compare ps) = List.length ps)
 
@@ -121,7 +121,7 @@ let () =
   check "every family has a name"
     (List.for_all
        (fun (a : Ability.t) -> not (String.equal a.family.name ""))
-       Ability.all)
+       (Ability.all ()))
 
 (* Talent-granted abilities open with their talent row, not the client's SpellLevel. *)
 let () =
@@ -134,5 +134,19 @@ let () =
   eq_int "Premeditation on row 3" (first "rogue/subtlety/premeditation") 20;
   let ca = Option.get (Ability.by_path "hunter/survival/counterattack") in
   eq_int "Counterattack rank 2 from the trainer" (Ability.unlock_level ca (Option.get (Ability.rank ca 2))) 30
+
+(* Chunked lookup: every spell is found through its chunk's bounds; IDs between chunks and
+   outside them are not. *)
+let () =
+  let missed = ref 0 and n = ref 0 in
+  Spell.iter (fun s ->
+      incr n;
+      match Spell.find s.id with
+      | Some s' when Id.Spell.equal s'.id s.id -> ()
+      | _ -> incr missed);
+  eq_int "every spell found by ID" !missed 0;
+  eq_int "spell count" !n (Spell.count ());
+  check "before the first chunk" (Option.is_none (Spell.find (Id.Spell.v 1)));
+  check "after the last chunk" (Option.is_none (Spell.find (Id.Spell.v 99_999_999)))
 
 let () = finish ()

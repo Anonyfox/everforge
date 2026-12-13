@@ -24,7 +24,6 @@
   classes_data.ml
   races_data.ml
   skill_lines_data.ml
-  spells_pool.ml
   spells_data.ml
   spells_data_00.ml
   spells_data_01.ml

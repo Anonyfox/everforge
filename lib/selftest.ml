@@ -123,5 +123,5 @@ let tooltip_vector () =
             add (show (R.values { (R.context ()) with talents = [ (n.id, rank) ] } s))
         | None -> ()
       done)
-    Catalog.Talent.nodes;
+    (Catalog.Talent.nodes ());
   Array.of_list (List.rev !out)

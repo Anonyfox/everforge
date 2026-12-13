@@ -34,19 +34,20 @@ type family = Schema.ability = {
 
 type t = { family : family; availability : Curated.Availability.status }
 
-(* Built once at load: families joined with their availability evidence. *)
-let table =
-  Array.map
+(* Built on first use: families joined with their availability evidence. *)
+let table_ =
+  lazy (Array.map
     (fun (f : family) ->
       {
         family = f;
         availability = Curated.Availability.status f.ranks.(0).spell;
       })
-    Data.Abilities_data.all
+    (Lazy.force Data.Abilities_data.all))
 
-let all = Array.to_list table
-let count () = Array.length table
-let by_path p = Array.find_opt (fun a -> String.equal a.family.path p) table
+let table () = Lazy.force table_
+let all () = Array.to_list (table ())
+let count () = Array.length (table ())
+let by_path p = Array.find_opt (fun a -> String.equal a.family.path p) (table ())
 
 let by_slug ?class_ s =
   Array.find_opt
@@ -56,7 +57,7 @@ let by_slug ?class_ s =
       match class_ with
       | None -> true
       | Some c -> List.exists (Id.Class.equal c) a.family.classes)
-    table
+    (table ())
 
 let of_spell id =
   Array.find_map
@@ -65,7 +66,7 @@ let of_spell id =
         (fun (r : rank) ->
           if Id.Spell.equal r.spell id then Some (a, r) else None)
         a.family.ranks)
-    table
+    (table ())
 
 let class_of_owner = function
   | Class_tab { class_; _ } | Class_utility { class_; _ } -> Some class_
@@ -77,7 +78,7 @@ let of_class c =
       match class_of_owner a.family.owner with
       | Some c' -> Id.Class.equal c c'
       | None -> false)
-    all
+    (all ())
 
 let of_race r =
   List.filter
@@ -85,7 +86,7 @@ let of_race r =
       match a.family.owner with
       | Racial _ -> List.exists (Id.Race.equal r) a.family.races
       | _ -> false)
-    all
+    (all ())
 
 let skill_line_of = function
   | Class_tab { skill_line; _ } | Class_utility { skill_line; _ } ->
@@ -100,7 +101,7 @@ let of_skill_line l =
       match skill_line_of a.family.owner with
       | Some l' -> Id.Skill_line.equal l l'
       | None -> false)
-    all
+    (all ())
 
 let pet_abilities f =
   List.filter
@@ -113,7 +114,7 @@ let pet_abilities f =
           | Some fam -> List.exists (Id.Skill_line.equal line) fam.skill_lines
           | None -> false)
       | _ -> false)
-    all
+    (all ())
 
 let unlock_level ?(talented = 0) a (r : rank) =
   match a.family.talent with
