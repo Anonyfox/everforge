@@ -19,6 +19,7 @@
 (rule
  (targets
   build_info.ml
+  art_data.ml
   factions_data.ml
   power_types_data.ml
   skill_access_data.ml

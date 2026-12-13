@@ -7,5 +7,9 @@
     "target": "es2022",
     "skipLibCheck": false
   },
-  "files": ["everforge.d.ts", "test/types.check.ts"]
+  "files": [
+    "everforge.d.ts",
+    "node.d.ts",
+    "test/types.check.ts"
+  ]
 }

@@ -7,8 +7,9 @@ the character sheet. Pure computation, with no I/O, no global state and no netwo
 only. An unofficial fan project; see [NOTICE.md](NOTICE.md).
 
 OCaml first. The same code compiles with Melange to **one self-contained, typed JavaScript
-file** for Node and browsers. Icons link to Blizzard's originals, or ship locally through the
-optional [`everforge-assets`](assets/README.md) package.
+file** for Node and browsers. The game's images come along in the same package, ready to use
+from a CDN, from your bundler or from disk, and cost nothing until you use one.
+
 
 | | |
 | --- | --- |
@@ -17,7 +18,7 @@ optional [`everforge-assets`](assets/README.md) package.
 | Abilities | 1,333 rank families, each with its learn levels and availability evidence |
 | Talents | 467 nodes in 9 trees, values per rank from the client's curves |
 | Items | 69 curated items, 3 sets, 333 enchants ([curation/scope](curation/scope)) |
-| Icons | 1,019, extracted from the client (`everforge-assets`) |
+| Images | 1,090, extracted from the client: every spell, item and talent icon, class and race portraits, faction emblems, talent tab backgrounds, role, school and resistance icons |
 
 ## How exact it is
 
@@ -81,7 +82,7 @@ first use); a full level 60 character sheet takes about 0.23 ms in Node.
 ## OCaml
 
 ```sh
-opam install everforge            # and optionally everforge-assets
+opam install everforge
 ```
 
 ```ocaml
@@ -107,6 +108,35 @@ the catalog (`Class`, `Race`, `Spell`, `Ability`, `Talent`, `Item`, `Enchant`, `
 evidence (`Curated`, `Correction`), mechanics (`Effect`, `Aura`, `Spell_mod`, `Proc`), `Rules`
 (the formulas), `Tooltip`, the player (`Talents`, `Loadout`, `Character`, `Sheet`, `Reference`)
 and `Rng`. [`examples/`](examples) holds programs that run with `dune test`.
+
+## Images
+
+Every entity carries its images as plain data: `{ path, width, height }`, with `path` relative
+to the package's `assets/` folder (lossless WebP, as the client draws them). Icons are 64 × 64;
+talent backgrounds 320 × 384; portraits 128 × 128.
+
+```js
+import { assetUrl, talentTree, races, roles } from 'everforge';
+
+const resto = talentTree('shaman').tabs[2];
+assetUrl(resto.background);   // https://cdn.jsdelivr.net/npm/everforge@0.1.0/assets/talents/shaman/restoration.webp
+assetUrl(resto.icon);         // the tab's icon
+races()[0].portraits.female;  // { path: 'races/human-female.webp', width: 128, height: 128 }
+roles();                      // tank, healer, damage, each with the group finder's icon
+```
+
+Pick how they load; nothing else to configure:
+
+| Where | How |
+| --- | --- |
+| Anywhere, no setup | `assetUrl(image)`: jsDelivr, pinned to the installed version. |
+| Your own server or CDN | `npx everforge copy-assets public/everforge` once per release, then `assetUrl(image, { base: '/everforge/' })`. |
+| A bundler (Vite, webpack, esbuild, Rollup) | `import tank from 'everforge/assets/roles/tank.webp'`: the bundler emits and hashes that file. |
+| Node (servers, site builds) | `import { assetsDir, assetFile, copyAssets } from 'everforge/node'`, e.g. `express.static(assetsDir)`. |
+| OCaml | The opam package installs the same files; `Everforge_assets.dir ()` and `Everforge_assets.file image` (library `everforge.assets`). |
+
+The JavaScript bundle holds only the paths. An image is fetched, emitted or copied only when you
+use it. The art is Blizzard Entertainment's; see [NOTICE.md](NOTICE.md).
 
 ## What it is not
 

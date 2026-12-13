@@ -26,7 +26,7 @@ let url ?(cdn = Blizzard) ?(size = Large) icon =
           in
           "https://wow.zamimg.com/images/wow/icons/" ^ s ^ "/" ^ icon.name
           ^ ".jpg"
-      | Self_hosted base -> base ^ icon.name ^ ".webp")
+      | Self_hosted base -> base ^ "icons/" ^ icon.name ^ ".webp")
 
 let asset_path icon =
   if icon.name = "" then None else Some ("icons/" ^ icon.name ^ ".webp")

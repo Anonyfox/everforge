@@ -24,8 +24,9 @@ let () =
     "https://render.worldofwarcraft.com/classic-us/icons/56/spell_nature_healingwavelesser.jpg";
   eq_str "self-hosted icon url"
     (Option.get
-       (Icon.url ~cdn:(Icon.Self_hosted "/icons/") (Class.get Class.druid).icon))
-    "/icons/classicon_druid.webp";
+       (Icon.url ~cdn:(Icon.Self_hosted "/everforge/")
+          (Class.get Class.druid).icon))
+    "/everforge/icons/classicon_druid.webp";
   check "icon without name has no url"
     (Option.is_none (Icon.url { Icon.placeholder with name = "" }))
 
@@ -155,4 +156,40 @@ let () =
   check "after the last chunk"
     (Option.is_none (Spell.find (Id.Spell.v 99_999_999)))
 
-let () = finish ()
+(* Art: every image of the data has its file in assets/, and the lookups answer for every
+   playable class, race, faction, talent tab, role and magic school. *)
+let () =
+  let root = "../assets/" in
+  let exists (i : Art.image) = Sys.file_exists (root ^ i.path) in
+  let all = Art.all () in
+  check "art: every image has its file" (List.for_all exists all);
+  check "art: class portraits"
+    (List.for_all
+       (fun (c : Class.t) -> Option.is_some (Art.class_portrait c.id))
+       Class.all);
+  check "art: race portraits, both sexes"
+    (List.for_all
+       (fun (r : Race.t) ->
+         Option.is_some (Art.race_portrait r.id)
+         && Option.is_some (Art.race_portrait ~female:true r.id))
+       Race.all);
+  check "art: faction emblems"
+    (Option.is_some (Art.faction_emblem Faction.alliance)
+    && Option.is_some (Art.faction_emblem Faction.horde));
+  check "art: every talent tab has a background and an icon"
+    (List.for_all
+       (fun (c : Class.t) ->
+         List.for_all
+           (fun (tab, _, _) ->
+             Option.is_some (Art.talent_background ~tab)
+             && Option.is_some (Art.talent_tab_icon ~tab))
+           (Talent.tree c.id).tabs)
+       Class.all);
+  check "art: roles"
+    (List.for_all (fun r -> exists (Art.role r)) [ Art.Tank; Healer; Damage ]);
+  (* Every magic school has an icon, every one but Holy a resistance icon. *)
+  check "art: schools"
+    (List.length (List.filter_map Art.school School.all) = 6
+    && List.length (List.filter_map Art.resistance School.all) = 5);
+  Printf.printf "art: %d images, all present\n" (List.length all);
+  finish ()

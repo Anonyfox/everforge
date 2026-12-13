@@ -59,6 +59,7 @@ module Schema = Basics.Schema
 (** {1 Catalog} *)
 
 module Icon = Catalog.Icon
+module Art = Catalog.Art
 module Class = Catalog.Class
 module Race = Catalog.Race
 module Faction = Catalog.Faction

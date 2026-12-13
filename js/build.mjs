@@ -4,6 +4,7 @@
 //   dist/everforge.cjs        CommonJS (require)
 //   dist/everforge.global.js  IIFE for a plain <script>, exposes globalThis.Everforge
 //   dist/everforge.d.ts       hand-written types (js/everforge.d.ts), also as .d.cts
+//   dist/node.{js,cjs,d.ts}   Node-only helpers for the images on disk (js/node.mjs)
 // Prints sizes; `npm run budgets` checks them against budgets.json.
 import { execFileSync } from 'node:child_process';
 import { copyFile, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
@@ -53,7 +54,9 @@ const dist = resolve(root, 'dist');
 await rm(dist, { recursive: true, force: true });
 await mkdir(dist, { recursive: true });
 
+const pkg = JSON.parse(await readFile(resolve(root, 'package.json'), 'utf8'));
 const common = {
+  define: { __EVERFORGE_VERSION__: JSON.stringify(pkg.version) },
   entryPoints: [staged],
   bundle: true,
   minify: true,
@@ -75,5 +78,11 @@ for (const o of outputs) {
   const bytes = await readFile(out);
   console.log(`${relative(root, out).padEnd(28)} ${String(bytes.length).padStart(9)} B  ${String(gzipSync(bytes).length).padStart(8)} B gz`);
 }
+// The Node-only helpers (files on disk): dist/node.js and dist/node.cjs, next to the assets.
+for (const [outfile, format] of [['node.js', 'esm'], ['node.cjs', 'cjs']])
+  await build({ entryPoints: [resolve(here, 'node.mjs')], bundle: true, platform: 'node', target: 'node18', format, outfile: resolve(dist, outfile), logLevel: 'warning',
+    define: { __ESM__: String(format === 'esm') }, logOverride: { 'empty-import-meta': 'silent' } });
+await copyFile(resolve(here, 'node.d.ts'), resolve(dist, 'node.d.ts'));
+await copyFile(resolve(here, 'node.d.ts'), resolve(dist, 'node.d.cts'));
 await copyFile(resolve(here, 'everforge.d.ts'), resolve(dist, 'everforge.d.ts'));
 await copyFile(resolve(here, 'everforge.d.ts'), resolve(dist, 'everforge.d.cts'));

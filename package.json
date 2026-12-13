@@ -1,19 +1,20 @@
 {
   "name": "everforge",
   "version": "0.1.0",
-  "description": "World of Warcraft: Forever as a library: every class, race, spell rank, talent and curated item under Blizzard's IDs, the game's formulas, tooltips and character sheets. One self-contained, typed bundle for Node and browsers, built from OCaml.",
+  "description": "World of Warcraft: Forever as a library: every class, race, spell rank, talent and curated item under Blizzard's IDs, the game's formulas, tooltips and character sheets, with the game's icons and art. One self-contained, typed bundle for Node and browsers, built from OCaml.",
   "keywords": [
-    "wow",
-    "world-of-warcraft",
-    "warcraft",
-    "forever",
     "classic",
-    "theorycraft",
+    "forever",
     "game-data",
-    "tooltips",
-    "talents",
+    "icons",
+    "melange",
     "ocaml",
-    "melange"
+    "talents",
+    "theorycraft",
+    "tooltips",
+    "warcraft",
+    "world-of-warcraft",
+    "wow"
   ],
   "homepage": "https://github.com/Anonyfox/everforge#readme",
   "bugs": {
@@ -42,11 +43,28 @@
         "default": "./dist/everforge.cjs"
       }
     },
+    "./node": {
+      "import": {
+        "types": "./dist/node.d.ts",
+        "default": "./dist/node.js"
+      },
+      "require": {
+        "types": "./dist/node.d.cts",
+        "default": "./dist/node.cjs"
+      }
+    },
     "./global": "./dist/everforge.global.js",
+    "./assets/*": "./assets/*",
     "./package.json": "./package.json"
+  },
+  "bin": {
+    "everforge": "./bin/everforge.mjs"
   },
   "files": [
     "dist",
+    "assets/**/*.webp",
+    "assets/manifest.json",
+    "bin",
     "README.md",
     "CHANGELOG.md",
     "LICENSE",

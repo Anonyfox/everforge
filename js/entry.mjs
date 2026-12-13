@@ -15,8 +15,20 @@ export const classById = b.klass_by_id;
 export const race = b.race_by;
 export const raceById = b.race_by_id;
 
-export function iconUrl(icon, opts = {}) {
-  return b.icon_url(icon.fileDataId, icon.name, opts.size ?? 'large', opts.cdn ?? 'blizzard', opt(opts.base));
+export const factions = b.factions;
+export const roles = b.roles;
+export const schools = b.schools;
+
+// {1 Images}
+
+// The package version, set by js/build.mjs: the default base pins images to this exact release.
+export const version = __EVERFORGE_VERSION__;
+export const assetBase = `https://cdn.jsdelivr.net/npm/everforge@${version}/assets/`;
+
+export function assetUrl(asset, opts = {}) {
+  if (!asset || !asset.path) return null;
+  const base = opts.base ?? assetBase;
+  return base.endsWith('/') ? base + asset.path : `${base}/${asset.path}`;
 }
 
 // {1 Spells and abilities}

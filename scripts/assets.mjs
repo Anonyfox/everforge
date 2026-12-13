@@ -1,53 +1,56 @@
 #!/usr/bin/env node
-// Builds the everforge-assets package's icons from the installed Forever client:
-//   1. tools/icons.exe lists every icon the shipped data references (FileDataID, texture name);
-//   2. each icon's BLP file is read from the client's local CASC storage (ingest/casc.mjs);
-//   3. it is decoded here (BLP2: palette, DXT1/3/5 or raw BGRA) and written as lossless WebP at
-//      its native size by ImageMagick (`magick`), as assets/icons/<name>.webp;
-//   4. assets/manifest.json records each file's FileDataID, name, size and SHA-256.
-// Files no longer referenced are removed. `--check` only verifies that every referenced icon
-// has a file and the manifest matches the files (npm test runs it). Offline: no network.
+// Builds assets/: every image the shipped data references, extracted from the installed Forever
+// client. tools/assets.exe lists the jobs (path, kind, arguments):
+//   0  a whole texture (FileDataID): icons, school icons, faction emblems;
+//   1  a region of a texture (FileDataID, x, y, w, h): atlas members (portraits) and sprite cells
+//      (roles, resistances);
+//   2  the talent frame's four quadrants (top-left, top-right, bottom-left, bottom-right), drawn
+//      as one 320 x 384 background.
+// Each texture is read from the client's local CASC storage (ingest/casc.mjs), decoded here
+// (BLP2: palette, DXT1/3/5 or raw BGRA) and written as lossless WebP by ImageMagick. The
+// manifest records every file's size, SHA-256 and source. Files no longer referenced are
+// removed. `--check` verifies files and manifest against the jobs without the client (npm test).
 //
 //   npm run assets            (needs the client in /Applications/World of Warcraft, or WOW_DIR)
 //   npm run assets -- --check
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
 
 const root = new URL('..', import.meta.url).pathname;
-const iconsDir = join(root, 'assets/icons');
+const assetsDir = join(root, 'assets');
 const manifestPath = join(root, 'assets/manifest.json');
 const check = process.argv.includes('--check');
 
-const wanted = execFileSync('dune', ['exec', '--no-print-directory', 'tools/icons.exe'], { cwd: root, encoding: 'utf8' })
+const wanted = execFileSync('dune', ['exec', '--no-print-directory', 'tools/assets.exe'], { cwd: root, encoding: 'utf8' })
   .trim()
   .split('\n')
   .map((l) => {
-    const [id, name] = l.split('\t');
-    return { fileDataId: Number(id), name };
+    const [path, kind, args] = l.split('\t');
+    return { path, kind: Number(kind), args: args.split(' ').map(Number) };
   });
 
 const sha256 = (b) => createHash('sha256').update(b).digest('hex');
 
 if (check) {
-  const manifest = existsSync(manifestPath) ? JSON.parse(readFileSync(manifestPath, 'utf8')) : { icons: [] };
-  const byName = new Map(manifest.icons.map((i) => [i.name, i]));
+  const manifest = existsSync(manifestPath) ? JSON.parse(readFileSync(manifestPath, 'utf8')) : { files: [] };
+  const byPath = new Map(manifest.files.map((f) => [f.path, f]));
   const errors = [];
   for (const w of wanted) {
-    const m = byName.get(w.name);
-    const file = join(iconsDir, `${w.name}.webp`);
-    if (!m || !existsSync(file)) errors.push(`missing icon ${w.name} (${w.fileDataId})`);
-    else if (m.sha256 !== sha256(readFileSync(file))) errors.push(`icon ${w.name} differs from the manifest`);
+    const m = byPath.get(w.path);
+    const file = join(assetsDir, w.path);
+    if (!m || !existsSync(file)) errors.push(`missing ${w.path}`);
+    else if (m.sha256 !== sha256(readFileSync(file))) errors.push(`${w.path} differs from the manifest`);
   }
-  const names = new Set(wanted.map((w) => w.name));
-  for (const m of manifest.icons) if (!names.has(m.name)) errors.push(`icon ${m.name} is no longer referenced`);
+  const paths = new Set(wanted.map((w) => w.path));
+  for (const m of manifest.files) if (!paths.has(m.path)) errors.push(`${m.path} is no longer referenced`);
   if (errors.length) {
     console.error(errors.slice(0, 20).join('\n'));
     console.error(`${errors.length} problem(s); run npm run assets`);
     process.exit(1);
   }
-  console.log(`assets: ${wanted.length} icons, all present`);
+  console.log(`assets: ${wanted.length} files, all present`);
   process.exit(0);
 }
 
@@ -138,30 +141,54 @@ function decodeBlp(b) {
 
 // {1 Build}
 
-mkdirSync(iconsDir, { recursive: true });
-const icons = [];
+function crop({ w, h, px }, x, y, cw, ch) {
+  const out = Buffer.alloc(cw * ch * 4);
+  for (let r = 0; r < ch; r++) px.copy(out, r * cw * 4, ((y + r) * w + x) * 4, ((y + r) * w + x + cw) * 4);
+  return { w: cw, h: ch, px: out };
+}
+
+function paste(dst, src, x, y) {
+  for (let r = 0; r < src.h; r++) src.px.copy(dst.px, ((y + r) * dst.w + x) * 4, r * src.w * 4, (r + 1) * src.w * 4);
+}
+
+const texture = (id) => decodeBlp(casc.file(id));
+
+function render(job) {
+  const a = job.args;
+  if (job.kind === 0) return texture(a[0]);
+  if (job.kind === 1) return crop(texture(a[0]), a[1], a[2], a[3], a[4]);
+  // The talent frame: 256 + 64 wide, 256 + 128 high.
+  const out = { w: 320, h: 384, px: Buffer.alloc(320 * 384 * 4) };
+  const cells = [[0, 0, 256, 256], [256, 0, 64, 256], [0, 256, 256, 128], [256, 256, 64, 128]];
+  cells.forEach(([x, y, w, h], i) => paste(out, crop(texture(a[i]), 0, 0, w, h), x, y));
+  return out;
+}
+
+const files = [];
 const failed = [];
-for (const w of wanted) {
+for (const job of wanted) {
   try {
-    const { w: width, h: height, px } = decodeBlp(casc.file(w.fileDataId));
-    const out = join(iconsDir, `${w.name}.webp`);
-    execFileSync('magick', ['-size', `${width}x${height}`, '-depth', '8', 'rgba:-', '-strip', '-define', 'webp:lossless=true', '-define', 'webp:method=6', out], { input: px });
+    const { w, h, px } = render(job);
+    const out = join(assetsDir, job.path);
+    mkdirSync(dirname(out), { recursive: true });
+    execFileSync('magick', ['-size', `${w}x${h}`, '-depth', '8', 'rgba:-', '-strip', '-define', 'webp:lossless=true', '-define', 'webp:method=6', out], { input: px });
     const bytes = readFileSync(out);
-    icons.push({ fileDataId: w.fileDataId, name: w.name, width, height, bytes: bytes.length, sha256: sha256(bytes) });
+    files.push({ path: job.path, width: w, height: h, bytes: bytes.length, sha256: sha256(bytes), source: { kind: job.kind, args: job.args } });
   } catch (e) {
-    failed.push(`${w.name} (${w.fileDataId}): ${e.message}`);
+    failed.push(`${job.path}: ${e.message}`);
   }
 }
-const names = new Set(icons.map((i) => i.name));
-for (const f of readdirSync(iconsDir)) if (f.endsWith('.webp') && !names.has(f.slice(0, -5))) rmSync(join(iconsDir, f));
+const keep = new Set(files.map((f) => f.path));
+for (const f of readdirSync(assetsDir, { recursive: true }))
+  if (f.endsWith('.webp') && !keep.has(f)) rmSync(join(assetsDir, f));
 const manifest = {
-  build: JSON.parse(readFileSync(join(root, 'ingest/build.json'), 'utf8')),
-  source: 'extracted from the installed client (CASC, BLP2), lossless WebP at native size',
-  icons,
+  build: JSON.parse(readFileSync(join(root, 'ingest/build.json'), 'utf8')).version,
+  source: 'extracted from the installed client (CASC, BLP2), lossless WebP; source kind 0 file, 1 region, 2 talent quadrants',
+  files,
 };
-writeFileSync(manifestPath, JSON.stringify(manifest, null, 1) + '\n');
-const total = icons.reduce((a, i) => a + i.bytes, 0);
-console.log(`assets: ${icons.length} icons, ${(total / 1024).toFixed(0)} KiB`);
+writeFileSync(manifestPath, JSON.stringify(manifest) + '\n');
+const total = files.reduce((a, f) => a + f.bytes, 0);
+console.log(`assets: ${files.length} files, ${(total / 1024).toFixed(0)} KiB`);
 if (failed.length) {
   console.error(`${failed.length} failed:\n${failed.join('\n')}`);
   process.exit(1);

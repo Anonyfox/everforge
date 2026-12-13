@@ -15,6 +15,7 @@ depends: [
   "ocaml" {>= "5.3"}
   "dune" {>= "3.23"}
   "melange" {>= "6.0.0"}
+  "dune-site"
   "odoc" {with-doc}
 ]
 build: [

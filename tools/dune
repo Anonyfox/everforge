@@ -3,10 +3,10 @@
 (executables
  (names
   dump
-  icons
+  assets
   talent_auras
   sheet_rules
   talent_tabs
   known_auras
   spell_fields)
- (libraries everforge everforge.basics))
+ (libraries everforge everforge.basics everforge.data))

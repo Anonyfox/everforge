@@ -31,7 +31,8 @@ it carries (`curation/review/`, `test/fixtures/rust/`).
 | `lib/rng.ml` | The deterministic random generator, identical natively and in JS. |
 | `lib/everforge.ml` | The public facade. Users see flat names (`Everforge.Spell`). |
 | `js/` | Melange bindings (`src/everforge_js.ml`), `entry.mjs` (public names and argument shapes), `everforge.d.ts` (the documented contract), `build.mjs`, JS tests. |
-| `assets/` | The `everforge-assets` package for npm (`iconFile`/`cdnBase`, `everforge-assets/node`, the `copy` CLI) and opam (`Everforge_assets.dir`): `icons/*.webp` and `manifest.json`, built by `npm run assets` from the installed client. |
+| `assets/` | The images (`icons/`, `classes/`, `races/`, `factions/`, `talents/`, `roles/`, `schools/`, `manifest.json`), built by `npm run assets` from the installed client; shipped in the npm package and installed by opam, found by the library `everforge.assets` (`assets/everforge_assets.ml`). |
+| `bin/` | The npm CLI: `npx everforge copy-assets <dir>`. |
 | `examples/` | Programs that use everforge as a user would; `dune test` runs them. |
 | `test/`, `bench/` | Native tests and benchmarks. JS counterparts live in `js/test` and `bench/bench.mjs`. `test/fixtures/` holds the exams' ground truth (Forever tooltips, profiles, the Rust core's records). |
 | `scripts/` | `assets.mjs`, `check-budgets.mjs`, `port-corrections.mjs`, `apply-reviews.mjs`, the tooltip fetchers and `profiles/` (Blizzard's Profile API: base attributes, sheet rates, presets, the sheet exam's fixture). |

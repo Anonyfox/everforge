@@ -524,6 +524,24 @@
       "bytes": 533,
       "sha256": "6f63def42b6b42b7524e36aef48f7afd9a399b6968b5a979e8c3f349f163f3a6",
       "fetched": "2026-12-12"
+    },
+    "UiTextureAtlas": {
+      "rows": 2826,
+      "bytes": 71166,
+      "sha256": "a53e784e29c3a42d4a991e843fa1908d15f1fc381c66ac4ecfc508c3b7d19041",
+      "fetched": "2026-12-13"
+    },
+    "UiTextureAtlasElement": {
+      "rows": 20817,
+      "bytes": 757307,
+      "sha256": "d5b5244ceefcde365bbdcf925104ddf848ce35554bc182b7d9e06071abc7d262",
+      "fetched": "2026-12-13"
+    },
+    "UiTextureAtlasMember": {
+      "rows": 20685,
+      "bytes": 1597486,
+      "sha256": "000fe3517bb7600aeee97b4465e9c721accd6914dde6ba079ebe00a6e2562d6b",
+      "fetched": "2026-12-13"
     }
   }
 }

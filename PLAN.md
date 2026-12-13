@@ -37,7 +37,7 @@ top of everforge, in examples and apps. The library gives them exact data and ru
 | Tooltips | All 5,870 templates parse; 1,314 spell and 1,210 talent tooltips equal Forever's own, the rest with named causes. |
 | Player | Talent builds (2,000 real builds), loadouts, known spells, trained skills, the sheet (2,513 real sheets, 21 fields, 84 to 100% exact, the rest logout state), 101 reference presets, tooltips per character. |
 | JavaScript | The whole user-facing API (`js/everforge.d.ts`): classes, races, spells, abilities, talents, items, characters, sheets, tooltips, presets, icons, `rng`. Native and JS identical on 1,039 formula values, 2,227 tooltips and every preset's sheet. |
-| Assets | `everforge-assets` on npm and opam: 1,019 icons extracted from the client as lossless WebP, with a manifest; `npm test` checks every referenced icon has its file. |
+| Images | In the same package on npm and opam: 1,090 images extracted from the client as lossless WebP (icons, class and race portraits, faction emblems, talent backgrounds and tab icons, role, school and resistance icons), with a manifest; `assetUrl`, `everforge/assets/*`, `everforge/node`, `npx everforge copy-assets`, OCaml `everforge.assets`. Tests check every image the API returns has its file. |
 | Performance | Bundle about 670 KB gzipped, cold import about 35 ms, `Spell.find` about 30 ns native and 50 ns in Node, a level 60 character sheet about 56 µs native and 230 µs in Node (`npm run budgets`). |
 
 Still estimates, with what would settle each:
@@ -55,7 +55,7 @@ Still estimates, with what would settle each:
    What an example needs that the library should own (a formula, a lookup) goes into the
    library with its test; simulation code stays in the example.
 2. **Release 0.1.0.** Versions `<semver>` with the build in the changelog; a release script that
-   publishes `everforge` and `everforge-assets` on npm and opam and tags git in lockstep, with a
+   publishes `everforge` on npm and opam and tags git in lockstep, with a
    dry run; odoc API docs. Only when the owner says so.
 3. **Hand-over and deletion (O5).** Check that every evidence file of anonyfox.com
    `data/forever` (README notes, `ABILITY_AVAILABILITY.json`, the coverage policy, test comments
@@ -70,7 +70,10 @@ Still estimates, with what would settle each:
 
 - **O1: publish** on npm and opam, data included, as a fan project that credits Blizzard and
   links to Blizzard for the art.
-- **O2: icons** ship as their own package (`everforge-assets`), independent of the main import.
+- **O2: images** (2026-12-13, replacing "a separate icon package"): one package per ecosystem,
+  the images included but optional to use: the bundle holds paths only, files load from
+  jsDelivr, the user's own copy, a bundler import or disk. All of the game's art the data
+  refers to ships, talent backgrounds and role icons included.
 - **O3: scope.** Items, recipes and the like ship only when `curation/scope/` lists them, never
   all 19k rows. Adding one is a line and a rebuild.
 - **O4: English only.**

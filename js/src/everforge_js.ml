@@ -10,17 +10,20 @@ let ints l = Array.of_list (List.map Id.Spell.to_int l)
 
 (* {1 Shared pieces} *)
 
+let image (i : Art.image) =
+  [%mel.obj { path = i.path; width = i.width; height = i.height }]
+
 let icon (i : Icon.t) =
   [%mel.obj
     {
       fileDataId = Id.File_data.to_int i.file_data_id;
       name = i.name;
-      url = nullable (Icon.url i);
-      wowheadUrl = nullable (Icon.url ~cdn:Icon.Wowhead i);
-      asset = nullable (Icon.asset_path i);
+      path = nullable (Icon.asset_path i);
+      width = 64;
+      height = 64;
     }]
 
-let schools mask =
+let school_names mask =
   Array.of_list (List.map School.name (School.Mask.to_list mask))
 
 let stats_obj (l : (Stat.item * float) list) =
@@ -43,6 +46,7 @@ let class_ (c : Class.t) =
       slug = c.slug;
       color = [%mel.obj { r = c.color.r; g = c.color.g; b = c.color.b }];
       icon = icon c.icon;
+      portrait = nullable (Option.map image (Art.class_portrait c.id));
       powers = Array.of_list (List.map Power.name c.powers);
     }]
 
@@ -59,6 +63,13 @@ let race (r : Race.t) =
       slug = r.slug;
       faction = faction_name r.faction;
       classes = Array.of_list (List.map class_slug (Race.classes r));
+      portraits =
+        [%mel.obj
+          {
+            male = nullable (Option.map image (Art.race_portrait r.id));
+            female =
+              nullable (Option.map image (Art.race_portrait ~female:true r.id));
+          }];
     }]
 
 let classes_cache = lazy (Array.of_list (List.map class_ Class.all))
@@ -100,21 +111,57 @@ let race_by key =
 
 let race_by_id id = nullable (Array.find_opt (fun r -> r##id = id) (races ()))
 
-let icon_url file_data_id name size cdn base =
-  let size =
-    match size with
-    | "small" -> Icon.Small
-    | "medium" -> Icon.Medium
-    | _ -> Icon.Large
-  in
-  let cdn =
-    match (Js.Nullable.toOption base, cdn) with
-    | Some base, _ -> Icon.Self_hosted base
-    | None, "wowhead" -> Icon.Wowhead
-    | None, _ -> Icon.Blizzard
-  in
-  nullable
-    (Icon.url ~size ~cdn { file_data_id = Id.File_data.v file_data_id; name })
+(* {1 Factions, roles, schools} *)
+
+let factions_cache =
+  lazy
+    (Faction.all
+    |> List.filter_map (fun (f : Faction.t) ->
+        Option.map
+          (fun e ->
+            [%mel.obj
+              {
+                id = Id.Faction.to_int f.id;
+                name = f.name;
+                slug = String.lowercase_ascii f.name;
+                emblem = image e;
+              }])
+          (Art.faction_emblem f.id))
+    |> Array.of_list)
+
+let factions () = Lazy.force factions_cache
+
+let roles_cache =
+  lazy
+    (Array.of_list
+       (List.map
+          (fun r ->
+            [%mel.obj
+              {
+                slug = Art.role_slug r;
+                name = Art.role_name r;
+                image = image (Art.role r);
+              }])
+          [ Art.Tank; Healer; Damage ]))
+
+let roles () = Lazy.force roles_cache
+
+let schools_cache =
+  lazy
+    (School.all
+    |> List.filter_map (fun sc ->
+        Option.map
+          (fun i ->
+            [%mel.obj
+              {
+                name = School.name sc;
+                image = image i;
+                resistance = nullable (Option.map image (Art.resistance sc));
+              }])
+          (Art.school sc))
+    |> Array.of_list)
+
+let schools () = Lazy.force schools_cache
 
 (* {1 Spells} *)
 
@@ -156,7 +203,7 @@ let spell_obj (s : Spell.t) =
       description = s.description;
       auraDescription = s.aura_description;
       icon = icon s.icon;
-      schools = schools s.school;
+      schools = school_names s.school;
       level = s.levels.spell;
       baseLevel = s.levels.base;
       maxLevel = s.levels.max;
@@ -329,6 +376,13 @@ let talent_tree key =
                            {
                              id;
                              name;
+                             icon =
+                               nullable
+                                 (Option.map icon (Art.talent_tab_icon ~tab:id));
+                             background =
+                               nullable
+                                 (Option.map image
+                                    (Art.talent_background ~tab:id));
                              nodes =
                                Array.of_list
                                  (List.map node_obj (Talent.of_tab id));
@@ -443,9 +497,7 @@ let item_obj (i : Item.t) =
                    speedMs = i.delay_ms;
                    dps =
                      Option.value ~default:0. (Rules.Item_scaling.weapon_dps i);
-                   schools =
-                     schools
-                       (if i.damage_school = 0 then 1 else 1 lsl i.damage_school);
+                   schools = school_names (1 lsl i.damage_school);
                  }])
              (Rules.Item_scaling.weapon_damage i));
       set = nullable (Option.map Id.Item_set.to_int i.item_set);

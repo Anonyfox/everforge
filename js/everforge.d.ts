@@ -4,7 +4,8 @@
 // Conventions: every entity is a plain object under Blizzard's own IDs; lookups return null when
 // nothing matches; chances (crit, hit, dodge, ...) are fractions from 0 to 1; times are in
 // milliseconds unless the name says otherwise. Invalid character input throws an Error whose
-// message starts with "everforge:".
+// message starts with "everforge:". Images and icons are paths into the package's assets/
+// folder; assetUrl() turns them into URLs. Node helpers for the files: everforge/node.
 
 // {1 Build, classes, races, icons}
 
@@ -16,17 +17,27 @@ export interface Build {
   readonly locale: string;
 }
 
+/**
+ * An image in the package's `assets/` folder (lossless WebP, extracted from the game client):
+ * a portrait, an emblem, a talent background. Get a URL with `assetUrl(image)`.
+ */
+export interface Image {
+  /** Relative to `assets/`, e.g. "talents/shaman/restoration.webp". */
+  readonly path: string;
+  readonly width: number;
+  readonly height: number;
+}
+
+/** A spell, item or talent icon: an image named by the client texture, 64 x 64. */
 export interface Icon {
   /** Client FileDataID. */
   readonly fileDataId: number;
   /** Lower-case texture name, e.g. "spell_nature_healingwavelesser"; "" if unknown. */
   readonly name: string;
-  /** Blizzard's original, 56 px. */
-  readonly url: string | null;
-  /** Wowhead's mirror, 56 px. */
-  readonly wowheadUrl: string | null;
-  /** Path inside the everforge-assets package ("icons/<name>.webp"). */
-  readonly asset: string | null;
+  /** "icons/<name>.webp"; null when the client gives no texture name. */
+  readonly path: string | null;
+  readonly width: number;
+  readonly height: number;
 }
 
 export type Power = 'Mana' | 'Rage' | 'Focus' | 'Energy' | 'Combo Points' | 'Happiness' | 'Health';
@@ -42,6 +53,8 @@ export interface Class {
   readonly slug: ClassSlug;
   readonly color: { readonly r: number; readonly g: number; readonly b: number };
   readonly icon: Icon;
+  /** Character creation's class icon, 128 x 128. */
+  readonly portrait: Image | null;
   /** Primary first. */
   readonly powers: readonly Power[];
 }
@@ -55,6 +68,31 @@ export interface Race {
   readonly faction: 'Alliance' | 'Horde';
   /** The classes this race may play, by slug. */
   readonly classes: readonly ClassSlug[];
+  /** Character creation's portraits, 128 x 128 (Skyborne 256 x 256). */
+  readonly portraits: { readonly male: Image | null; readonly female: Image | null };
+}
+
+export interface Faction {
+  readonly id: number;
+  readonly name: 'Alliance' | 'Horde';
+  readonly slug: 'alliance' | 'horde';
+  /** 256 x 256. */
+  readonly emblem: Image;
+}
+
+/** A group role with the group finder's icon (64 x 64). */
+export interface Role {
+  readonly slug: 'tank' | 'healer' | 'damage';
+  readonly name: 'Tank' | 'Healer' | 'Damage';
+  readonly image: Image;
+}
+
+/** A magic school with the character sheet's school icon (16 x 16) and resistance icon (32 x 29). */
+export interface SchoolArt {
+  readonly name: Exclude<School, 'Physical'>;
+  readonly image: Image;
+  /** Null for Holy, which has no resistance. */
+  readonly resistance: Image | null;
 }
 
 export declare const build: Build;
@@ -66,14 +104,26 @@ export declare function classById(id: number): Class | null;
 /** A race by slug ("troll") or token ("Troll"). */
 export declare function race(key: string): Race | null;
 export declare function raceById(id: number): Race | null;
+export declare function factions(): readonly Faction[];
+export declare function roles(): readonly Role[];
+export declare function schools(): readonly SchoolArt[];
+
+// {1 Images}
+
+/** This package's version. */
+export declare const version: string;
+/** Where images load from by default: jsDelivr, pinned to this exact version of the package. */
+export declare const assetBase: string;
 /**
- * Blizzard's original (default), Wowhead's mirror, or, with `base`, your own copy of the
- * everforge-assets icons: `iconUrl(icon, { base: '/static/icons/' })` gives
- * "/static/icons/<name>.webp".
+ * A URL for an image or icon. By default from jsDelivr (this exact package version; nothing to
+ * set up). To serve them yourself, copy the folder (`npx everforge copy-assets public/everforge`)
+ * and pass where it is served: `assetUrl(image, { base: '/everforge/' })`. Bundlers can also
+ * import a file directly: `import tank from 'everforge/assets/roles/tank.webp'`. Null for an
+ * icon without a texture.
  */
-export declare function iconUrl(
-  icon: Pick<Icon, 'fileDataId' | 'name'>,
-  opts?: { size?: 'small' | 'medium' | 'large'; cdn?: 'blizzard' | 'wowhead'; base?: string },
+export declare function assetUrl(
+  asset: { readonly path: string | null } | null | undefined,
+  opts?: { base?: string },
 ): string | null;
 
 // {1 Spells}
@@ -206,6 +256,9 @@ export interface TalentTree {
   readonly tabs: readonly {
     readonly id: number;
     readonly name: string;
+    readonly icon: Icon | null;
+    /** The talent frame's background for the tab, 320 x 384. */
+    readonly background: Image | null;
     readonly nodes: readonly TalentNode[];
   }[];
 }

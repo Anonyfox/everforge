@@ -19,18 +19,6 @@
  (depends
   (ocaml (>= 5.3))
   (dune (>= 3.23))
-  (melange (>= 6.0.0))))
-
-(package
- (name everforge-assets)
- (synopsis "Icons for everforge: every icon its data references, as WebP")
- (description
-  "Optional companion to everforge: the icon of every class, spell, talent, item and enchant the library ships, extracted from the World of Warcraft: Forever client as lossless WebP named by texture, installed in dune's share section; Everforge_assets.dir () finds them. Fan project; the art is Blizzard Entertainment's.")
- (license "LicenseRef-Blizzard-Art")
- (tags (wow warcraft forever icons))
- (sites (share assets))
- (depends
-  (ocaml (>= 5.3))
-  (dune (>= 3.23))
-  dune-site
-  (everforge (= :version))))
+  (melange (>= 6.0.0))
+  dune-site)
+ (sites (share assets)))

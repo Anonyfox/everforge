@@ -21,7 +21,8 @@
   test_items_data)
  (libraries everforge everforge.basics str)
  (deps
-  (source_tree fixtures)))
+  (source_tree fixtures)
+  (source_tree %{project_root}/assets)))
 
 ; The rules exam's reference items (curation/scope/test-items.tsv), generated for tests only so
 ; they never ship in the bundle.

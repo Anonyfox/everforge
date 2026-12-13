@@ -109,3 +109,8 @@ Mount
 MountTypeXCapability
 MountCapability
 TraitDefinitionEffectPoints
+
+# UI art: texture atlases (race portraits, role and school icons live in them)
+UiTextureAtlas
+UiTextureAtlasMember
+UiTextureAtlasElement

@@ -22,14 +22,6 @@ test('classes and races', () => {
   assert.equal(E.klass('nope'), null);
 });
 
-test('icons link to the originals', () => {
-  const icon = E.klass('druid').icon;
-  assert.equal(icon.url, 'https://render.worldofwarcraft.com/classic-us/icons/56/classicon_druid.jpg');
-  assert.equal(icon.asset, 'icons/classicon_druid.webp');
-  assert.equal(E.iconUrl(icon, { size: 'medium', cdn: 'wowhead' }), 'https://wow.zamimg.com/images/wow/icons/medium/classicon_druid.jpg');
-  assert.equal(E.iconUrl(icon, { base: '/static/icons/' }), '/static/icons/classicon_druid.webp');
-});
-
 test('spells and abilities', () => {
   assert.ok(E.spellCount() > 4000);
   const hw = E.ability('healing-wave', { class: 'shaman' });

@@ -19,3 +19,14 @@ const code: string = talentBuild('7...05', { level: 40 }).code;
 const r = rng(42);
 const x: number = r.float() + r.range(1, 2) + (r.chance(0.5) ? 1 : 0) + r.bits32();
 void s, sp, healer, code, x;
+
+// Images: data objects carry paths; assetUrl and everforge/node turn them into URLs and files.
+import type { Image } from '../everforge.d.ts';
+import { assetBase, assetUrl, roles, talentTree, version } from '../everforge.js';
+import { assetFile, assetsDir, copyAssets } from '../node.js';
+const bg: Image | null = talentTree('shaman')?.tabs[2].background ?? null;
+const u1: string | null = assetUrl(bg);
+const u2: string | null = assetUrl(roles()[0].image, { base: '/everforge/' });
+const f: string | null = assetFile(roles()[0].image);
+const d: string = assetsDir + assetBase + version;
+void u1, u2, f, d, copyAssets;

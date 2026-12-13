@@ -34,5 +34,5 @@ jobs:
       - run: npm ci
       - run: opam exec -- dune build @fmt
       - run: opam exec -- npm test
-      - run: opam exec -- dune build -p everforge,everforge-assets @install @runtest
-      - run: npm pack --dry-run && (cd assets && npm pack --dry-run)
+      - run: opam exec -- dune build -p everforge @install @runtest
+      - run: npm pack --dry-run

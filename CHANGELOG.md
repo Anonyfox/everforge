@@ -5,8 +5,7 @@ is at least a minor version.
 
 ## 0.1.0 (unreleased): client build wowf 1.60.1.71346
 
-The first release of everforge, World of Warcraft: Forever as a library, and of its icon
-package everforge-assets.
+The first release of everforge, World of Warcraft: Forever as a library, on npm and opam.
 
 - **Data** under Blizzard's IDs, from the pinned client build and its hotfixes: 9 classes, 10
   races, 4,665 spells, 1,333 ability families with learn levels and availability evidence, 467
@@ -20,5 +19,8 @@ package everforge-assets.
   skills, 101 reference presets of typical real characters, tooltips per character.
 - **JavaScript:** one self-contained bundle per format (ESM, CommonJS, global) with
   hand-written types; results identical to native OCaml.
-- **everforge-assets:** 1,019 icons extracted from the client as lossless WebP, for npm (bundler
-  URLs, jsDelivr, a copy CLI) and opam (`Everforge_assets.dir`).
+- **Images in the same package:** 1,090 images extracted from the client as lossless WebP:
+  every icon the data references, class and race portraits, faction emblems, talent tab
+  backgrounds and icons, role, school and resistance icons (`Art` in OCaml). JavaScript gets
+  `assetUrl` (jsDelivr by default, or your own base), `everforge/assets/*` for bundlers,
+  `everforge/node` and `npx everforge copy-assets`; OCaml gets the library `everforge.assets`.

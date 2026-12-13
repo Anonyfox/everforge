@@ -236,6 +236,7 @@ let generators =
     ("presets_data", Curation.presets);
     ("corrections_data", Curation.corrections);
     ("mounts_data", Items.mounts);
+    ("art_data", Art.generate);
     ("test_items_data", Items.test_items);
   ]
   @ Spells.generators

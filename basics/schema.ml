@@ -27,6 +27,11 @@ type icon = {
 
 (** {1 Identity} *)
 
+type image = { path : string; width : int; height : int }
+(** An image under [assets/] (lossless WebP), with its size in pixels: a
+    portrait, an emblem, a talent background. Icons have their own type,
+    {!icon}. *)
+
 type faction = { id : Id.Faction.t; name : string; token : string }
 
 type power_type = {
