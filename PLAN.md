@@ -398,7 +398,7 @@ Also `combat_estimates.rs` (`reference_attributes`, `reference_attack_dps`, `phy
      - 34 come from the weapon-percent rule;
      - the rest are clearer output: client coefficients the Rust core left out (absorbs, damage shields), simplified expressions, decided conditions, and the Rust core's sign and unit slips.
    - Native and JS: `Selftest.tooltip_vector` (2,227 renders) is identical in both builds (`js/test/rules.test.mjs`).
-4. **Open.** Vindication's ported correction says 68/136/204 Attack Power at level 60. The client data under the server's level rule gives 66.83/133.67/200.5 (`curation/corrections.tsv`, to recheck). The 22 references to spells the client no longer has render as missing.
+4. **Settled after the rung.** Vindication's ported correction said 68/136/204 Attack Power at level 60. The client data gives 66.83/133.67/200.5: rank/3 of helper 440667, growing from spell level 1, which is the only reading that matches Forever's -2/-4/-6 at level 1. The correction now says so, with a test against the client values; the server's rounding of the fraction is unmeasured. **Open:** the 22 references to spells the client no longer has render as missing.
 
 ### Rung 6: player
 

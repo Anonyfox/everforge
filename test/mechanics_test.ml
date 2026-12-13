@@ -698,6 +698,31 @@ let () =
          (Correction.Rule "voidwalker_sacrifice_healing_coefficient")
      with
     | Some { source = Provenance.Official_notes _; _ } -> true
-    | _ -> false)
+    | _ -> false);
+  (* Vindication: rank/3 of helper 440667's effect at the caster level. The client grows it
+     from spell level 1 (Forever's talent tooltip reads -2/-4/-6 at level 1), so level 60 gives
+     200.5 at full rank, not the Rust port's 204. *)
+  let helper l =
+    let s = spell 440667 in
+    (Effect.base_amount s s.effects.(0) ~level:l ~combo_points:0).min
+  in
+  check "Vindication helper at 1 is 6" (Float.equal (helper 1) 6.);
+  check "Vindication helper at 60 is -200.5" (Float.equal (helper 60) (-200.5));
+  let contains s sub =
+    let n = String.length sub in
+    let rec go i =
+      i + n <= String.length s && (String.sub s i n = sub || go (i + 1))
+    in
+    go 0
+  in
+  check "Vindication correction matches the client"
+    (match
+       Correction.find (Id.Spell.v 9452)
+         (Correction.Rule "vindication_attack_power_reduction")
+     with
+    | Some c ->
+        contains c.params
+          "[66.83333333333333,133.66666666666666,200.5]"
+    | None -> false)
 
 let () = finish ()
