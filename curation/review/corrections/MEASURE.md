@@ -32,10 +32,11 @@ Each keeps its provenance label, so a consumer can tell it is an estimate.
 ## Base attributes below level 10
 
 Settled 2026-12-13 from Blizzard's Profile API (`scripts/base-attributes`): levels 10 to 60 of
-all 56 race and class pairs are measured. Open: Hunter and Shaman at levels 1 to 9, which the API
-does not index (characters below 10 are not listed). They use Classic's class rows; Forever's
-rows differ from Classic's by 0 or 1 at levels 10 to 12. A naked level 1 to 9 Hunter or Shaman
-sheet of any race settles them.
+all 56 race and class pairs are measured. Hunter and Shaman at levels 1 to 9, which the API does
+not index (characters below 10 are not listed), are decided (2026-12-13), not measured: Classic's
+class rows, as Forever's differ from them by 0 or 1 at levels 10 to 12; the per-level crit, dodge
+and spell-crit rates interpolate from Classic's level 1 to the first measured level. A naked
+level 1 to 9 Hunter or Shaman sheet would replace the estimate, if one ever turns up.
 
 ## From the game client's tooltips (a screenshot each)
 

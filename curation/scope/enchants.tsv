@@ -1,1 +1,21 @@
 id	slug	note
+13	sharpened-3	Rough Sharpening Stone: +3 weapon damage
+14	sharpened-4	Coarse Sharpening Stone: +4 weapon damage
+40	sharpened-2	Rough Sharpening Stone (low): +2 weapon damage
+483	sharpened-6	Heavy Sharpening Stone: +6 weapon damage
+1643	sharpened-8	Solid Sharpening Stone: +8 weapon damage
+19	weighted-2	Rough Weightstone: +2 weapon damage
+20	weighted-3	Coarse Weightstone: +3 weapon damage
+21	weighted-4	Heavy Weightstone (low): +4 weapon damage
+484	weighted-6	Heavy Weightstone: +6 weapon damage
+1703	weighted-8	Solid Weightstone: +8 weapon damage
+2623	minor-wizard-oil	Minor Wizard Oil
+2626	lesser-wizard-oil	Lesser Wizard Oil
+2627	wizard-oil	Wizard Oil
+2628	brilliant-wizard-oil	Brilliant Wizard Oil
+2624	minor-mana-oil	Minor Mana Oil
+2625	lesser-mana-oil	Lesser Mana Oil
+2629	brilliant-mana-oil	Brilliant Mana Oil
+2506	elemental-sharpening-stone	Elemental Sharpening Stone: +2% crit
+25	shadow-oil	Shadow Oil: chance on hit
+26	frost-oil	Frost Oil: chance on hit

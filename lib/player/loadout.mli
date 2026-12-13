@@ -47,6 +47,11 @@ val imbue : t -> slot -> Id.Enchant.t -> (t, string) result
 (** A temporary enchant (oil, stone, poison, Shaman imbue) on a weapon slot. *)
 
 val get : t -> slot -> piece option
+
+val skill_of : Schema.item -> int option
+(** The skill line an item needs: its armor type, Shield, or weapon type
+    (client ItemSubClass to SkillLine). *)
+
 val pieces : t -> (slot * piece) list
 val of_list : (slot * Id.Item.t) list -> (t, string) result
 

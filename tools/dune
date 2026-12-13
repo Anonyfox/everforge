@@ -1,5 +1,5 @@
 ; Developer tools: dumps for parity checks and audits. Not shipped.
 
 (executables
- (names dump talent_auras sheet_rules talent_tabs)
+ (names dump talent_auras sheet_rules talent_tabs known_auras spell_fields)
  (libraries everforge everforge.basics))

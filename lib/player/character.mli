@@ -24,6 +24,11 @@ type t = {
       (** Active shapeshift form, client [SpellShapeshiftForm.ID]. *)
   extra : (Stat.item * float) list;
       (** Flat additions for "what if" questions. *)
+  skills : (int * int) list;
+      (** Trained skill by client skill line (95 Defense, 43 Swords, 54 Maces,
+          ...), where it is below the level's maximum. A skill not listed is at
+          the maximum, 5 × level: what a character has once it has used the
+          weapon or been hit for a while. *)
 }
 
 val make :
@@ -36,8 +41,15 @@ val make :
   ?legacy:Curated.Legacy.ranks ->
   ?form:int ->
   ?extra:(Stat.item * float) list ->
+  ?skills:(int * int) list ->
   unit ->
   t
+
+val max_skill : t -> int
+(** The level's skill cap, 5 × level. *)
+
+val skill : t -> int -> int
+(** The trained value of a skill line, clamped to 1 .. [max_skill]. *)
 
 val known_spells : t -> Id.Spell.t list
 (** Every rank the character can have learned at its level, plus talent grants.

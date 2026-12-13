@@ -10,10 +10,11 @@ type t = {
   legacy : Curated.Legacy.ranks;
   form : int option;
   extra : (Stat.item * float) list;
+  skills : (int * int) list;
 }
 
 let make ~class_ ~race ~level ?talents ?(gear = Loadout.empty) ?(buffs = [])
-    ?(legacy = []) ?form ?(extra = []) () =
+    ?(legacy = []) ?form ?(extra = []) ?(skills = []) () =
   {
     class_;
     race;
@@ -24,7 +25,15 @@ let make ~class_ ~race ~level ?talents ?(gear = Loadout.empty) ?(buffs = [])
     legacy;
     form;
     extra;
+    skills;
   }
+
+let max_skill t = 5 * t.level
+
+let skill t line =
+  match List.assoc_opt line t.skills with
+  | Some v -> max 1 (min v (max_skill t))
+  | None -> max_skill t
 
 let talented t = Curated.Legacy.rank t.legacy "talented"
 

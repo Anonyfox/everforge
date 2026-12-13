@@ -16,10 +16,14 @@ type t = {
   ranged_crit : float;
   spell_crit : float array;
   melee_hit : float;
+  melee_hit_off : float;
+  ranged_hit : float;
   spell_hit : float;
   melee_haste : float;
   spell_haste : float;
   defense : float;
+  weapon_skill : float;
+  ranged_skill : float;
   dodge : float;
   parry : float;
   block : float;
@@ -55,21 +59,22 @@ let no_gear =
    the item's base armor (a percent armor talent such as Toughness scales it). *)
 let enchant_parts (e : Id.Enchant.t option) =
   match Option.bind e Catalog.Enchant.find with
-  | None -> ([], [], 0.)
+  | None -> ([], [], 0., 0.)
   | Some (en : Schema.enchant) ->
       List.fold_left
-        (fun (st, sp, dmg) (x : Schema.enchant_effect) ->
+        (fun (st, sp, dmg, armor) (x : Schema.enchant_effect) ->
+          let v = float_of_int x.points in
           match x.kind with
-          | 5 -> ((Stat.item_of_client x.arg, float_of_int x.points) :: st, sp, dmg)
+          | 5 -> ((Stat.item_of_client x.arg, v) :: st, sp, dmg, armor)
           | 4 -> (
               match List.nth_opt School.all x.arg with
-              | Some School.Physical -> ((Stat.Other (-1), float_of_int x.points) :: st, sp, dmg)
-              | Some s -> ((Stat.Resistance s, float_of_int x.points) :: st, sp, dmg)
-              | None -> (st, sp, dmg))
-          | 3 -> (st, Id.Spell.v x.arg :: sp, dmg)
-          | 2 -> (st, sp, dmg +. float_of_int x.points)
-          | _ -> (st, sp, dmg))
-        ([], [], 0.) en.effects
+              | Some School.Physical -> (st, sp, dmg, armor +. v)
+              | Some s -> ((Stat.Resistance s, v) :: st, sp, dmg, armor)
+              | None -> (st, sp, dmg, armor))
+          | 3 -> (st, Id.Spell.v x.arg :: sp, dmg, armor)
+          | 2 -> (st, sp, dmg +. v, armor)
+          | _ -> (st, sp, dmg, armor))
+        ([], [], 0., 0.) en.effects
 
 let gear_of (lo : Loadout.t) =
   let set_counts = Hashtbl.create 8 in
@@ -82,11 +87,15 @@ let gear_of (lo : Loadout.t) =
             (match i.item_set with
             | Some s -> Hashtbl.replace set_counts s (1 + Option.value ~default:0 (Hashtbl.find_opt set_counts s))
             | None -> ());
-            let st1, sp1, d1 = enchant_parts p.enchant and st2, sp2, d2 = enchant_parts p.temporary in
-            let enchant_armor, st12 =
-              List.partition (fun (s, _) -> match s with Stat.Other (-1) -> true | _ -> false) (st1 @ st2)
+            let st1, sp1, d1, a1 = enchant_parts p.enchant and st2, sp2, d2, a2 = enchant_parts p.temporary in
+            let caster =
+              match Rules.Item_scaling.caster_spell_power i with
+              | Some (d, h) -> [ (Stat.Spell_damage, d); (Stat.Spell_healing, h) ]
+              | None -> []
             in
-            let stats = List.map (fun (s, v) -> (s, float_of_int v)) (Rules.Item_scaling.stats i) @ st12 in
+            let stats =
+              List.map (fun (s, v) -> (s, float_of_int v)) (Rules.Item_scaling.stats i) @ caster @ st1 @ st2
+            in
             let weapon =
               Option.map
                 (fun (lo, hi) -> (lo +. d1 +. d2, hi +. d1 +. d2, i.delay_ms))
@@ -97,8 +106,7 @@ let gear_of (lo : Loadout.t) =
                 g with
                 stats = stats @ g.stats;
                 item_armor =
-                  g.item_armor +. float_of_int (Rules.Item_scaling.armor i)
-                  +. List.fold_left (fun a (_, v) -> a +. v) 0. enchant_armor;
+                  g.item_armor +. float_of_int (Rules.Item_scaling.armor i) +. a1 +. a2;
                 spells = Catalog.Item.equip_spells i @ sp1 @ sp2 @ g.spells;
                 shield = g.shield || (i.class_id = 4 && i.subclass_id = 6);
                 worn = (i.class_id, i.subclass_id) :: g.worn;
@@ -119,6 +127,10 @@ let gear_of (lo : Loadout.t) =
         | Some x -> List.filter_map (fun (k, sp) -> if n >= k then Some sp else None) x.bonuses @ acc)
       set_counts []
   in
+  (* Set bonuses are cast without an item, so the same spell from two sets (Vestments of Prophecy
+     and a Forever set both give spell 18679, +8 resistances) applies once; equip spells of
+     different items stack. *)
+  let set_spells = List.sort_uniq Id.Spell.compare set_spells in
   { g with spells = set_spells @ g.spells }
 
 (* {1 Aura accumulation} *)
@@ -133,6 +145,8 @@ type acc = {
   mutable mana_pct : float;
   mutable armor_flat : float;
   mutable armor_base_pct : float;
+  mutable bonus_armor : float;  (** Items' and enchants' "+N Armor" (the Armor_bonus stat). *)
+  mutable bonus_armor_pct : float;  (** Aura 466: Paladins' Toughness raises bonus armor too. *)
   mutable armor_total_pct : float;
   resist : float array;
   mutable ap : float;
@@ -145,6 +159,9 @@ type acc = {
   mutable ranged_crit : float;
   spell_crit : float array;
   mutable melee_hit : float;
+  mutable melee_hit_off : float;  (** Hit with off-hand attacks only (Furious Precision). *)
+  mutable melee_hit_only : float;  (** Hit with melee attacks only (melee hit rating). *)
+  mutable ranged_hit_only : float;  (** Hit with ranged weapons only (scopes' and bows' equip spells). *)
   mutable spell_hit : float;
   mutable melee_haste : float;
   mutable ranged_haste : float;
@@ -158,17 +175,22 @@ type acc = {
   mutable mp5 : float;
   mutable casting_regen : float;
   mutable mods : Mechanics.Spell_mod.t list;
+  mutable of_stat : (from_stat * int * float) list;
+      (** Numbers from a primary stat's final value: what, the stat index, the percent. *)
 }
+
+and from_stat = Spell_damage of int  (** School mask; aura 174. *) | Healing  (** 175 *)
+  | Melee_ap  (** 598 *) | Ranged_ap  (** 580 *) | Armor_of  (** 268 *)
 
 let new_acc () =
   {
     flat = Array.make 5 0.; base_pct = Array.make 5 1.; total_pct = Array.make 5 1.;
-    health = 0.; health_pct = 1.; mana = 0.; mana_pct = 1.; armor_flat = 0.; armor_base_pct = 1.;
+    health = 0.; health_pct = 1.; mana = 0.; mana_pct = 1.; armor_flat = 0.; armor_base_pct = 1.; bonus_armor = 0.; bonus_armor_pct = 1.;
     armor_total_pct = 1.; resist = Array.make 7 0.; ap = 0.; ap_pct = 1.; rap = 0.; rap_pct = 1.;
     spell_power = Array.make 7 0.; healing = 0.; melee_crit = 0.; ranged_crit = 0.;
-    spell_crit = Array.make 7 0.; melee_hit = 0.; spell_hit = 0.; melee_haste = 1.; ranged_haste = 1.;
+    spell_crit = Array.make 7 0.; melee_hit = 0.; melee_hit_off = 0.; melee_hit_only = 0.; ranged_hit_only = 0.; spell_hit = 0.; melee_haste = 1.; ranged_haste = 1.;
     spell_haste = 1.; defense = 0.; dodge = 0.; parry = 0.; block = 0.; block_value = 0.;
-    block_value_pct = 1.; mp5 = 0.; casting_regen = 0.; mods = [];
+    block_value_pct = 1.; mp5 = 0.; casting_regen = 0.; mods = []; of_stat = [];
   }
 
 let primary_index = function
@@ -190,7 +212,7 @@ let add_stat a ~level (s : Stat.item) v =
   | Primary p -> a.flat.(primary_index p) <- a.flat.(primary_index p) +. v
   | Health -> a.health <- a.health +. v
   | Mana -> a.mana <- a.mana +. v
-  | Armor_bonus -> a.armor_flat <- a.armor_flat +. v
+  | Armor_bonus -> a.bonus_armor <- a.bonus_armor +. v
   | Resistance sc -> a.resist.(school_index sc) <- a.resist.(school_index sc) +. v
   | Attack_power -> a.ap <- a.ap +. v; a.rap <- a.rap +. v
   | Ranged_attack_power -> a.rap <- a.rap +. v
@@ -213,7 +235,8 @@ let add_stat a ~level (s : Stat.item) v =
       let p = rating_percent s v ~level in
       a.melee_crit <- a.melee_crit +. p; a.ranged_crit <- a.ranged_crit +. p;
       for b = 1 to 6 do a.spell_crit.(b) <- a.spell_crit.(b) +. p done
-  | Hit_melee | Hit_ranged -> a.melee_hit <- a.melee_hit +. rating_percent s v ~level
+  | Hit_melee -> a.melee_hit_only <- a.melee_hit_only +. rating_percent s v ~level
+  | Hit_ranged -> a.ranged_hit_only <- a.ranged_hit_only +. rating_percent s v ~level
   | Hit_spell -> a.spell_hit <- a.spell_hit +. rating_percent s v ~level
   | Hit ->
       let p = rating_percent s v ~level in
@@ -234,7 +257,7 @@ let stats_of (e : Schema.spell_effect) =
 
 (* One aura effect at value [v]. Codes are the client's SPELL_AURA numbers (Mechanics.Aura).
    [weapon_only]: the spell needs a weapon worn, so its crit is for attacks with it, not spells. *)
-let add_aura ?(weapon_only = false) a (e : Schema.spell_effect) v =
+let add_aura ?(weapon_only = false) ?(off_hand = false) ?(ranged = false) a (e : Schema.spell_effect) v =
   let m0, _ = e.misc and pct = 1. +. (v /. 100.) in
   match e.aura with
   | 29 -> List.iter (fun i -> a.flat.(i) <- a.flat.(i) +. v) (stats_of e)
@@ -246,12 +269,14 @@ let add_aura ?(weapon_only = false) a (e : Schema.spell_effect) v =
   | 83 -> if m0 land 1 <> 0 then a.armor_flat <- a.armor_flat +. v
   | 101 -> if m0 land 1 <> 0 then a.armor_total_pct <- a.armor_total_pct *. pct
   | 142 -> if m0 land 1 <> 0 then a.armor_base_pct <- a.armor_base_pct *. pct
+  | 466 -> a.bonus_armor_pct <- a.bonus_armor_pct *. pct
   | 99 -> a.ap <- a.ap +. v
   | 124 -> a.rap <- a.rap +. v
   | 166 -> a.ap_pct <- a.ap_pct *. pct
   | 167 -> a.rap_pct <- a.rap_pct *. pct
   | 13 -> school_bits m0 (fun b -> if b > 0 then a.spell_power.(b) <- a.spell_power.(b) +. v)
   | 135 -> a.healing <- a.healing +. v
+  | 52 when ranged -> a.ranged_crit <- a.ranged_crit +. v
   | 52 -> a.melee_crit <- a.melee_crit +. v; a.ranged_crit <- a.ranged_crit +. v
   | 57 -> for b = 1 to 6 do a.spell_crit.(b) <- a.spell_crit.(b) +. v done
   | 71 -> school_bits m0 (fun b -> if b > 0 then a.spell_crit.(b) <- a.spell_crit.(b) +. v)
@@ -259,7 +284,8 @@ let add_aura ?(weapon_only = false) a (e : Schema.spell_effect) v =
       a.melee_crit <- a.melee_crit +. v; a.ranged_crit <- a.ranged_crit +. v;
       ignore weapon_only;
       for b = 1 to 6 do a.spell_crit.(b) <- a.spell_crit.(b) +. v done
-  | 54 -> a.melee_hit <- a.melee_hit +. v
+  | 54 when ranged -> a.ranged_hit_only <- a.ranged_hit_only +. v
+  | 54 -> if off_hand then a.melee_hit_off <- a.melee_hit_off +. v else a.melee_hit <- a.melee_hit +. v
   | 55 -> a.spell_hit <- a.spell_hit +. v
   | 49 -> a.dodge <- a.dodge +. v
   | 47 -> a.parry <- a.parry +. v
@@ -269,11 +295,23 @@ let add_aura ?(weapon_only = false) a (e : Schema.spell_effect) v =
   | 133 -> a.health_pct <- a.health_pct *. pct
   | 35 -> if m0 = 0 then a.mana <- a.mana +. v
   | 132 -> if m0 = 0 then a.mana_pct <- a.mana_pct *. pct
+  (* MOD_MAX_POWER_PCT: Expansive Mind (+5%), the Warlock talent's 5/10/15%; they multiply. *)
+  | 178 -> if m0 = 0 then a.mana_pct <- a.mana_pct *. pct
   | 85 -> if m0 = 0 then a.mp5 <- a.mp5 +. v
   | 134 -> a.casting_regen <- a.casting_regen +. v
   | 138 -> a.melee_haste <- a.melee_haste *. pct
   | 140 -> a.ranged_haste <- a.ranged_haste *. pct
   | 65 -> a.spell_haste <- a.spell_haste *. pct
+  (* Spell damage and healing from a stat's final value (Holy Guidance-like Paladin talent: 60% of
+     Intellect; Spiritual Guidance: of Spirit). 174: school mask, stat; 175: stat. *)
+  | 174 -> a.of_stat <- (Spell_damage m0, snd e.misc, v) :: a.of_stat
+  | 175 -> a.of_stat <- (Healing, m0, v) :: a.of_stat
+  (* Attack power from Intellect (Shamans' Mental Dexterity: melee, 598; Hunters' Careful Aim:
+     melee 598 and ranged 580); armor from Intellect (Mages' Arcane Resilience, 268). Forever
+     profiles: 310 Hunter and Shaman sheets miss their Intellect in attack power without them. *)
+  | 598 -> a.of_stat <- (Melee_ap, m0, v) :: a.of_stat
+  | 580 -> a.of_stat <- (Ranged_ap, m0, v) :: a.of_stat
+  | 268 -> a.of_stat <- (Armor_of, m0, v) :: a.of_stat
   | 158 -> a.block_value <- a.block_value +. v
   | 150 -> a.block_value_pct <- a.block_value_pct *. pct
   | _ -> ()
@@ -308,7 +346,31 @@ let equip_ok ~worn (s : Schema.spell) =
 let needs_weapon (s : Schema.spell) =
   match s.equipped with Some (2, m, _) -> m <> 0 | _ -> false
 
-let add_spell a ~level ~form ?(worn = []) ?(stacks = 1) ?(scale = 1.) id =
+(* A spell whose required inventory types are only off-hand weapons (InventoryType 22, Furious
+   Precision) is about off-hand attacks. *)
+let off_hand_only (s : Schema.spell) =
+  match s.equipped with Some (_, _, inv) -> inv = 1 lsl 22 | None -> false
+
+(* A spell that needs a ranged weapon (bows, guns, thrown, crossbows, wands: "Improves your
+   chance to hit with ranged weapons by 1%") is about ranged attacks. *)
+let ranged_only (s : Schema.spell) =
+  let ranged_mask = (1 lsl 2) lor (1 lsl 3) lor (1 lsl 16) lor (1 lsl 18) lor (1 lsl 19) in
+  match s.equipped with
+  | Some (2, m, _) -> m <> 0 && m land lnot ranged_mask = 0
+  | _ -> false
+
+(* Effects the server leaves off the sheet although the client lists them (Correction
+   rule:sheet_effect_inactive, measured on Forever profiles: Maelstrom Weapon's spell hit). *)
+let inactive (s : Schema.spell) (e : Schema.spell_effect) =
+  match Curated.Correction.find s.id (Curated.Correction.Rule "sheet_effect_inactive") with
+  | Some c -> (
+      let key = "\"effect\":" ^ string_of_int e.index in
+      let n = String.length key and p = c.params in
+      let rec go i = i + n <= String.length p && (String.equal (String.sub p i n) key || go (i + 1)) in
+      go 0)
+  | None -> false
+
+let add_spell a ~level ~form ?(worn = []) ?(stacks = 1) ?(scale = 1.) ?mods id =
   match Catalog.Spell.find id with
   | Some (s : Schema.spell) when not (form_ok ~form s && equip_ok ~worn s) -> ()
   | None -> ()
@@ -316,9 +378,27 @@ let add_spell a ~level ~form ?(worn = []) ?(stacks = 1) ?(scale = 1.) id =
       let weapon_only = needs_weapon s in
       Array.iter
         (fun (e : Schema.spell_effect) ->
-          if applies_aura e then begin
+          if applies_aura e && not (inactive s e) then begin
             let amt = Mechanics.Effect.base_amount s e ~level ~combo_points:0 in
-            add_aura ~weapon_only a e (scale *. float_of_int stacks *. ((amt.min +. amt.max) /. 2.))
+            let v = (amt.min +. amt.max) /. 2. in
+            (* A buff of the character's own class takes its talents' effect modifiers (Elemental
+               Weapons on Rockbiter Weapon's attack power): the talents' modifiers name only their
+               class's spell family, so another class's buff is left alone. *)
+            let v =
+              match mods with
+              | None -> v
+              | Some t ->
+                  let module M = Mechanics.Spell_mod in
+                  let op =
+                    match e.index with
+                    | 0 -> Some M.Effect1 | 1 -> Some M.Effect2 | 2 -> Some M.Effect3
+                    | 3 -> Some M.Effect4 | 4 -> Some M.Effect5 | _ -> None
+                  in
+                  let v = match op with Some op -> M.Table.apply t s op v | None -> v in
+                  M.Table.apply t s M.All_effects v
+            in
+            add_aura ~weapon_only ~off_hand:(off_hand_only s) ~ranged:(ranged_only s) a e
+              (scale *. float_of_int stacks *. v)
           end)
         s.effects;
       a.mods <- Mechanics.Spell_mod.of_spell s @ a.mods
@@ -333,9 +413,9 @@ let add_talent a ~form ~worn (n : Catalog.Talent.node) rank =
   | Some (s : Schema.spell) ->
       Array.iter
         (fun (e : Schema.spell_effect) ->
-          if applies_aura e then
+          if applies_aura e && not (inactive s e) then
             match Catalog.Talent.effect_value n ~effect_index:e.index ~rank with
-            | Some v -> add_aura ~weapon_only:(needs_weapon s) a e v
+            | Some v -> add_aura ~weapon_only:(needs_weapon s) ~off_hand:(off_hand_only s) ~ranged:(ranged_only s) a e v
             | None -> ())
         s.effects;
       a.mods <- Mechanics.Spell_mod.of_talent n ~rank @ a.mods
@@ -407,7 +487,8 @@ let compute (c : Character.t) (g : gear) =
       List.iter (fun id -> add_spell a ~level ~form ~worn:g.worn ~scale id) (talent_grants n))
     taken;
   List.iter (fun id -> add_spell a ~level ~form id) g.spells;
-  List.iter (fun (id, stacks) -> add_spell a ~level ~form ~stacks id) c.buffs;
+  let mods = Mechanics.Spell_mod.Table.of_list a.mods in
+  List.iter (fun (id, stacks) -> add_spell a ~level ~form ~stacks ~mods id) c.buffs;
   (* Primary: ((base × base %) + flat) × total %, one floor at the end. *)
   let base =
     match Curated.Base_stats.attributes ~class_ ~race:c.race ~level with
@@ -420,20 +501,36 @@ let compute (c : Character.t) (g : gear) =
   in
   let str = primary.(0) and agi = primary.(1) and sta = primary.(2) and int_ = primary.(3)
   and spi = primary.(4) in
+  List.iter
+    (fun (target, stat, pct) ->
+      if stat >= 0 && stat <= 4 then
+        let x = primary.(stat) *. pct /. 100. in
+        match target with
+        | Spell_damage mask -> school_bits mask (fun b -> if b > 0 then a.spell_power.(b) <- a.spell_power.(b) +. x)
+        | Healing -> a.healing <- a.healing +. x
+        | Melee_ap -> a.ap <- a.ap +. x
+        | Ranged_ap -> a.rap <- a.rap +. x
+        | Armor_of -> a.armor_flat <- a.armor_flat +. x)
+    a.of_stat;
   let bs = Curated.Base_stats.get ~class_ ~race:c.race ~level in
   let health =
-    Float.floor
+    Mechanics.Effect.round_even
       ((float_of_int bs.health +. A.health_from_stamina sta +. a.health) *. a.health_pct)
   in
   let mana =
     if A.uses_mana class_ then
-      Float.floor
+      (* Rounded to nearest, halves to even: Forever profiles (1,715 mana sheets), where a floor
+         misses every Gnome and Warlock percent and halves away from zero miss three. *)
+      Mechanics.Effect.round_even
         ((float_of_int bs.mana +. A.mana_from_intellect ~class_ int_ +. a.mana) *. a.mana_pct)
     else 0.
   in
+  (* Item armor with its percent (Toughness) rounds to nearest before agility joins: Forever
+     profiles, 61 Paladins with Toughness (a floor misses 33 by one point). *)
   let armor =
     Float.floor
-      (((g.item_armor *. a.armor_base_pct) +. A.armor_from_agility agi +. a.armor_flat)
+      ((Float.round ((g.item_armor *. a.armor_base_pct) +. (a.bonus_armor *. a.bonus_armor_pct))
+       +. A.armor_from_agility agi +. a.armor_flat)
       *. a.armor_total_pct)
   in
   let form =
@@ -456,13 +553,34 @@ let compute (c : Character.t) (g : gear) =
        +. A.ranged_attack_power ~class_ ~agility:agi +. a.rap)
       *. a.rap_pct)
   in
-  let defense = float_of_int (5 * level) +. a.defense in
+  let defense = float_of_int (Character.skill c 95) +. a.defense in
   let defense_bonus = (defense -. float_of_int (5 * level)) *. A.defense_per_point in
+  (* Weapon skill: the trained value of the weapon's skill line. The game's sheet takes 0.04% crit
+     per point below the level's maximum and never shows less than none (Forever profiles: 2,186
+     of 2,513 sheets differ from the maximum-skill crit by whole points, 0 to 300; casters who
+     never swing a weapon show 0%). Forms fight with the level's maximum. *)
+  let line slot =
+    match Loadout.get c.gear slot with
+    | Some p -> Option.bind (Catalog.Item.find p.item) Loadout.skill_of
+    | None -> ( match slot with Loadout.Main_hand -> Some 162 | _ -> None)
+  in
+  let skill_at slot =
+    match (c.form, line slot) with
+    | Some _, _ -> float_of_int (Character.max_skill c)
+    | None, Some l -> float_of_int (Character.skill c l)
+    | None, None -> 0.
+  in
+  let weapon_skill = skill_at Loadout.Main_hand and ranged_skill = skill_at Loadout.Ranged in
+  let deficit s = if s <= 0. then 0. else Float.max 0. (float_of_int (Character.max_skill c) -. s) in
   let melee_crit =
-    A.base_melee_crit ~class_ ~level +. A.melee_crit_from_agility ~class_ ~level agi +. a.melee_crit
+    Float.max 0.
+      (A.base_melee_crit ~class_ ~level +. A.melee_crit_from_agility ~class_ ~level agi +. a.melee_crit
+      -. (0.04 *. deficit weapon_skill))
   in
   let ranged_crit =
-    A.base_melee_crit ~class_ ~level +. A.melee_crit_from_agility ~class_ ~level agi +. a.ranged_crit
+    Float.max 0.
+      (A.base_melee_crit ~class_ ~level +. A.melee_crit_from_agility ~class_ ~level agi +. a.ranged_crit
+      -. (0.04 *. deficit ranged_skill))
   in
   let spell_crit =
     let from_int =
@@ -500,16 +618,20 @@ let compute (c : Character.t) (g : gear) =
     resistances = Array.mapi (fun i r -> if i = 0 then armor else r) a.resist;
     attack_power;
     ranged_attack_power;
-    spell_power = a.spell_power;
-    healing_power = a.healing;
+    spell_power = Array.map Float.floor a.spell_power;
+    healing_power = Float.floor a.healing;
     melee_crit = melee_crit /. 100.;
     ranged_crit = ranged_crit /. 100.;
     spell_crit = Array.map (fun x -> x /. 100.) spell_crit;
-    melee_hit = a.melee_hit /. 100.;
+    melee_hit = (a.melee_hit +. a.melee_hit_only) /. 100.;
+    melee_hit_off = (a.melee_hit +. a.melee_hit_only +. a.melee_hit_off) /. 100.;
+    ranged_hit = (a.melee_hit +. a.ranged_hit_only) /. 100.;
     spell_hit = a.spell_hit /. 100.;
     melee_haste = a.melee_haste;
     spell_haste = a.spell_haste;
     defense;
+    weapon_skill;
+    ranged_skill;
     dodge = dodge /. 100.;
     parry = parry /. 100.;
     block = block /. 100.;

@@ -41,7 +41,7 @@ let gear_stat k v =
   | "health" -> [ (Stat.Health, v) ] | "mana" -> [ (Stat.Mana, v) ]
   | "critpct" | "critpct_melee" -> [ (Stat.Crit_melee, v *. 14.); (Stat.Crit_ranged, v *. 14.) ]
   | "critpct_spell" -> [ (Stat.Crit_spell, v *. 14.) ]
-  | "hitpct" -> [ (Stat.Hit, v *. 10.) ] | "hitpct_spell" -> [ (Stat.Hit_spell, v *. 10.) ]
+  | "hitpct" -> [ (Stat.Hit_melee, v *. 10.); (Stat.Hit_ranged, v *. 10.) ] | "hitpct_spell" -> [ (Stat.Hit_spell, v *. 10.) ]
   | "res_fire" -> [ (Stat.Resistance School.Fire, v) ] | "res_frost" -> [ (Stat.Resistance School.Frost, v) ]
   | "res_nature" -> [ (Stat.Resistance School.Nature, v) ]
   | "res_shadow" -> [ (Stat.Resistance School.Shadow, v) ]

@@ -23,11 +23,17 @@ type t = {
   melee_crit : float;  (** 0..1 *)
   ranged_crit : float;
   spell_crit : float array;
-  melee_hit : float;
+  melee_hit : float;  (** Main hand. *)
+  melee_hit_off : float;  (** Off hand: the main hand's plus off-hand-only bonuses. *)
+  ranged_hit : float;  (** Ranged weapons: general hit plus ranged-only bonuses (scopes, bows). *)
   spell_hit : float;
   melee_haste : float;  (** Multiplier, 1.0 = none. *)
   spell_haste : float;
-  defense : float;
+  defense : float;  (** Defense skill: trained (Character.skills) plus gear. *)
+  weapon_skill : float;
+      (** Main-hand weapon skill (unarmed without one; the level's maximum in a
+          form). Each point below 5 × level lowers melee crit by 0.04%. *)
+  ranged_skill : float;  (** Ranged weapon skill; 0 without one. *)
   dodge : float;
   parry : float;
   block : float;
@@ -60,6 +66,11 @@ type gear = {
 }
 
 val no_gear : gear
+
+val enchant_parts :
+  Id.Enchant.t option -> (Stat.item * float) list * Id.Spell.t list * float * float
+(** An enchant's stats, equip spells, weapon damage and armor; armor from an
+    enchant is base armor on the server (Toughness scales it). *)
 
 val gear_of : Loadout.t -> gear
 (** From catalog items: [Rules.Item_scaling] stats and armor, weapon damage,

@@ -168,3 +168,20 @@ let armor (i : Schema.item) =
       | Some k, Some total, Some loc, Some qual ->
           int_of_float (Float.round (total.(k) *. loc.(k) *. qual.(q)))
       | _ -> 0
+
+(* Caster weapons carry spell power the tooltip shows but ItemSparse stores no stat for:
+   Flags_4 0x200 gives spell damage and healing of 2 × the budget (column 0 of the
+   quality, whatever the slot); 0x400 is the healer variant, 1.25 × damage and 3.75 ×
+   healing. Fitted to 2,199 Forever character sheets (Blizzard Profile API, 2026-12-13). *)
+let caster_spell_power (i : Schema.item) =
+  if Array.length i.flags < 5 then None
+  else
+    let f = i.flags.(4) in
+    match at T.rand_prop_points i.item_level with
+    | None -> None
+    | Some row ->
+        let column = match i.quality with q when q >= 4 -> 0 | 3 -> 5 | _ -> 10 in
+        let b = row.(column) in
+        if f land 0x400 <> 0 then Some (Float.floor (1.25 *. b), Float.floor (3.75 *. b))
+        else if f land 0x200 <> 0 then Some (2. *. b, 2. *. b)
+        else None
