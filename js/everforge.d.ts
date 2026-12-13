@@ -121,3 +121,5 @@ export declare function rngWords(seed: number, n: number): number[];
 export declare function rngFloats(seed: number, n: number): number[];
 /** Formula self-test vector (tests only). */
 export declare function _rulesVector(): number[];
+/** Tooltip self-test vector (tests only). */
+export declare function _tooltipVector(): string[];

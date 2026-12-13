@@ -155,6 +155,9 @@ let icon_url file_data_id name size cdn base =
 (* The formula self-test vector, for the native/JS parity test. *)
 let rules_vector () = Selftest.rules_vector ()
 
+(* The tooltip self-test vector, for the native/JS parity test. *)
+let tooltip_vector () = Selftest.tooltip_vector ()
+
 (* Seeded RNG, identical to the native stream (see test/fixtures/rng.json). *)
 let rng_words seed n =
   let r = Rng.make seed in

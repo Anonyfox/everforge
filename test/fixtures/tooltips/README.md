@@ -8,4 +8,13 @@ independent ground truth:
 - `talents.jsonl`: every talent of the nine classes with the text of each rank
   (`scripts/fetch-talent-tooltips.mjs`), checked by `test/mechanics_test.ml`.
 
+- `spells.jsonl`: Forever's rendered spell tooltips from the nine class spellbooks, with the level
+  each was rendered at (`scripts/fetch-spell-tooltips.mjs`).
+- `spells-differences.tsv`, `talents-differences.tsv`: the reason for each tooltip everforge renders
+  differently (`scripts/classify-tooltip-differences.mjs`), checked by `test/tooltip_test.ml`.
+
+60.tools renders the client's base values with its own renderer, so it is ground truth for the
+data, not for every rendering rule: it shows negative values inside expressions, prints `$v` as 0,
+and lacks this build's hotfixes. The differences files name each case.
+
 Fetched by hand, never in tests.

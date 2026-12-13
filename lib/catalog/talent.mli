@@ -38,13 +38,17 @@ val by_path : string -> node option
 val by_slug : Id.Class.t -> string -> node option
 
 val of_spell : Id.Spell.t -> (node * int) option
-(** The node and 1-based rank a talent spell belongs to. *)
+(** The node whose spell this is, with rank 1 (the node spell carries every
+    rank). Legacy rank IDs do not match: most now name other spells. *)
 
 val name : node -> string
 
 val rank_spell : node -> int -> Spell.t option
-(** The spell of rank [r]: the legacy rank spell when the client keeps one, else
-    the node's spell. *)
+(** The spell of rank [r] (1 to max ranks): the node's spell, which carries
+    every rank through its curves ([effect_value]). The legacy
+    [Talent.SpellRank_N] IDs are stale in this build: of the 11 the client still
+    has beyond rank 1, 10 now name other spells (Arcane Geometry's rank 2, 12606,
+    is Magic Attunement). *)
 
 val effect_value : node -> effect_index:int -> rank:int -> float option
 (** The value of the node spell's effect at a rank (clamped to 1..max ranks):

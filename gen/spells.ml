@@ -46,17 +46,28 @@ let one (_, h) id =
 
 let all_rows (_, h) id = Option.value ~default:[] (Hashtbl.find_opt h id)
 
-(* "$123d", "$123s1", "$@spelldesc123" style references to other spells in tooltip text. *)
+(* Spells a tooltip template reads: [$7922d], [$@spelldesc123], scaled
+   [$/10;17057s1], and the spells of conditions ([$?s123|a456]), whose names
+   formula tooltips print. *)
 let referenced_spells text =
-  let re = Str.regexp "\\$@?[a-z]*\\([0-9][0-9]+\\)" in
-  let rec go pos acc =
-    match Str.search_forward re text pos with
-    | exception Not_found -> acc
-    | _ ->
-        let n = int_of_string (Str.matched_group 1 text) in
-        go (Str.match_end ()) (n :: acc)
+  let res =
+    [
+      Str.regexp "\\$@?[a-z]*\\([0-9][0-9]+\\)";
+      Str.regexp "\\$[/*]-?[0-9.]+;\\([0-9][0-9]+\\)";
+      Str.regexp "[?|&!]\\$?[sap]\\([0-9][0-9]+\\)";
+    ]
   in
-  go 0 []
+  List.concat_map
+    (fun re ->
+      let rec go pos acc =
+        match Str.search_forward re text pos with
+        | exception Not_found -> acc
+        | _ ->
+            let n = int_of_string (Str.matched_group 1 text) in
+            go (Str.match_end ()) (n :: acc)
+      in
+      go 0 [])
+    res
 
 type tables = {
   names : (int, string array) Hashtbl.t;
@@ -149,13 +160,29 @@ let closure ctx tb extra_roots =
       List.iter
         (fun r -> List.iter (fun c -> visit (c r)) ar_cols)
         (all_rows ar id);
-      match Hashtbl.find_opt tb.texts id with
+      (match Hashtbl.find_opt tb.texts id with
       | Some r ->
           let t = table ctx "Spell" in
           List.iter
             (fun c -> List.iter visit (referenced_spells (Table.str t c r)))
             [ "Description_lang"; "AuraDescription_lang" ]
-      | None -> ()
+      | None -> ());
+      (* Description variables ([$mult=$?s14165[...]]) read spells too. *)
+      match all_rows tb.dvars_x id with
+      | [] -> ()
+      | xs ->
+          let dv = table ctx "SpellDescriptionVariables" in
+          let idx = Table.index dv "ID" in
+          List.iter
+            (fun r ->
+              match
+                Hashtbl.find_opt idx
+                  (Table.int (fst tb.dvars_x) "SpellDescriptionVariablesID" r)
+              with
+              | Some d ->
+                  List.iter visit (referenced_spells (Table.str dv "Variables" d))
+              | None -> ())
+            xs
     end
   in
   List.iter visit (roots ctx);
@@ -543,6 +570,7 @@ let emit ctx ids tb =
                learns;
                equipped;
                pi (ti "MaxTargets");
+               pi (ti "MaxTargetLevel");
                pi (ti "TargetCreatureType");
                pi (ii "InterruptFlags");
                int_array

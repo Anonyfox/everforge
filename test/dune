@@ -1,7 +1,7 @@
 ; Native tests. One executable per layer keeps failures readable; no test framework needed.
 
 (tests
- (names catalog_test sim_test rules_test tooltip_exam mechanics_test)
+ (names catalog_test sim_test rules_test tooltip_exam mechanics_test tooltip_test)
  (modules
   check
   catalog_test
@@ -9,6 +9,7 @@
   rules_test
   tooltip_exam
   mechanics_test
+  tooltip_test
   test_items_data)
  (libraries everforge everforge.basics str)
  (deps
@@ -29,6 +30,16 @@
    %{exe:../gen/everforge_gen.exe}
    %{project_root}/inputs/wowf-1.60.1.71346
    %{targets})))
+
+(executable
+ (name tooltip_dump)
+ (modules tooltip_dump)
+ (libraries everforge str))
+
+(executable
+ (name tooltip_fixture)
+ (modules tooltip_fixture)
+ (libraries everforge))
 
 (executable
  (name rng_fixture)

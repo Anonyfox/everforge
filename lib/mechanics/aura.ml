@@ -267,6 +267,7 @@ type kind =
       (** 319: MOD_MELEE_HASTE_NO_REGEN: Mind Control Rank 1 (605). *)
   | Trigger_spell_on_power_pct
       (** 328: TRIGGER_SPELL_ON_POWER_PCT: Consumed By Rage (425418). *)
+  | Cast_while_walking  (** 330: CAST_WHILE_WALKING: Chronostatic Preservation (443369). *)
   | Override_actionbar_spells
       (** 332: OVERRIDE_ACTIONBAR_SPELLS: Improved Slam (12862). *)
   | Mod_durability_loss  (** 338: MOD_DURABILITY_LOSS: Reinforce (1225497). *)
@@ -483,6 +484,7 @@ let decode (e : Schema.spell_effect) : kind =
   | 317 -> Mod_spell_power_pct
   | 319 -> Mod_melee_haste_no_regen
   | 328 -> Trigger_spell_on_power_pct
+  | 330 -> Cast_while_walking
   | 332 -> Override_actionbar_spells
   | 338 -> Mod_durability_loss
   | 341 -> Mod_spell_category_cooldown
@@ -669,6 +671,7 @@ let code = function
   | Mod_spell_power_pct -> 317
   | Mod_melee_haste_no_regen -> 319
   | Trigger_spell_on_power_pct -> 328
+  | Cast_while_walking -> 330
   | Override_actionbar_spells -> 332
   | Mod_durability_loss -> 338
   | Mod_spell_category_cooldown -> 341

@@ -45,7 +45,7 @@ let spell id name rank_text description aura_description description_variables
     icon school attributes levels cast_time_ms duration range speed costs
     cooldowns categories class_options aura_options shapeshift_mask
     shapeshift_exclude aura_state learns equipped max_targets
-    target_creature_type interrupt_flags channel_interrupt_flags
+    max_target_level target_creature_type interrupt_flags channel_interrupt_flags
     aura_interrupt_flags reagents labels effects =
   {
     id = Id.Spell.v id;
@@ -73,6 +73,7 @@ let spell id name rank_text description aura_description description_variables
     learns;
     equipped;
     max_targets;
+    max_target_level;
     target_creature_type;
     interrupt_flags;
     channel_interrupt_flags;

@@ -48,7 +48,7 @@
     "parity:abilities": "node scripts/parity-abilities.mjs",
     "bench": "dune exec bench/bench.exe && node bench/bench.mjs",
     "ingest:gametables": "node ingest/gametables.mjs",
-    "fixtures": "dune exec --no-print-directory test/rules_fixture.exe > test/fixtures/rules.json"
+    "fixtures": "dune exec --no-print-directory test/rules_fixture.exe > test/fixtures/rules.json && dune exec --no-print-directory test/tooltip_fixture.exe > test/fixtures/tooltips-native.json"
   },
   "repository": {
     "type": "git",

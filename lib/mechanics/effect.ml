@@ -289,7 +289,9 @@ type amount = { min : float; max : float }
 (** The caster level the client uses for per-level growth: clamped to the
     spell's base level below and its max level above (0 means no cap). *)
 let scaling_level (s : Schema.spell) ~level =
-  let l = max level s.levels.base in
+  (* Never below the spell's own level: growth is never negative (Conjure Water
+     468766, learned at 60, would otherwise conjure -98 bottles at level 1). *)
+  let l = max level (max s.levels.base s.levels.spell) in
   if s.levels.max > 0 then min l s.levels.max else l
 
 (** The client's value of an effect for a caster level and combo points, before
@@ -321,7 +323,19 @@ let base_amount (s : Schema.spell) (e : Schema.spell_effect) ~level
     max = (e.base_points *. (1. +. half)) +. extra;
   }
 
-(** The whole numbers a tooltip shows for an amount: each end rounded half away
-    from zero, as the client prints. *)
+(** Rounds to the nearest whole number, ties to even: the client's tooltip
+    rounding. Holy Strike rank 1 rolls 10.5 to 13.5, which Forever's tooltip
+    shows as 10 to 14 (60.tools), and scaled by its 25% weapon percent as 2 to 4
+    (in game, wowsims/forever EV-0101): only ties to even give both. *)
+let round_even x =
+  let f = Float.floor x in
+  let d = x -. f in
+  if Float.abs (d -. 0.5) < 1e-9 then
+    if Float.equal (Float.rem f 2.) 0. then f else f +. 1.
+  else if d > 0.5 then f +. 1.
+  else f
+
+(** The whole numbers a tooltip shows for an amount: each end rounded to the
+    nearest, ties to even ([round_even]). *)
 let shown (a : amount) =
-  (Float.to_int (Float.round a.min), Float.to_int (Float.round a.max))
+  (Float.to_int (round_even a.min), Float.to_int (round_even a.max))

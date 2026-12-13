@@ -231,6 +231,9 @@ type spell = {
   equipped : (int * int * int) option;
       (** Item class, subclass mask, inventory type mask. *)
   max_targets : int;
+  max_target_level : int;
+      (** [SpellTargetRestrictions.MaxTargetLevel]: highest target level
+          affected, 0 for any ([$v] in tooltips: Mind Soothe's 40). *)
   target_creature_type : int;
   interrupt_flags : int;
   channel_interrupt_flags : int array;
@@ -333,7 +336,9 @@ type talent_node = {
   spell : Id.Spell.t;  (** [TraitDefinition.SpellID]: the node's spell. *)
   rank_spells : Id.Spell.t array;
       (** Legacy [Talent.SpellRank_N], one spell per rank, when the client keeps
-          a legacy row for the node; empty otherwise. *)
+          a legacy row for the node; empty otherwise. Stale: most of these IDs
+          are gone or now name other spells; the node's [spell] carries every
+          rank. *)
   rank_points : talent_points list;
       (** Per-rank values of the node spell's effects (see [talent_points]). *)
   edges : talent_edge list;

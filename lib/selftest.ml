@@ -82,3 +82,46 @@ let rules_vector () =
           add hi
       | None -> ());
   Array.of_list (List.rev !out)
+
+(* The tooltip self-test vector: rendered texts of a fixed sample of spells
+   (every 13th spell with a description, as formula, as values with stats at
+   level 60 and as values at the spell's own level) and of every talent rank,
+   for the native/JS parity test (number formatting, rounding, ranges). *)
+let tooltip_vector () =
+  let module R = Tooltip.Render in
+  let out = ref [] in
+  let add s = out := s :: !out in
+  let show = function
+    | Ok s -> s
+    | Error ms ->
+        "missing: "
+        ^ String.concat "; " (List.map (fun (m : R.missing) -> m.var ^ " " ^ m.why) ms)
+  in
+  let stats =
+    {
+      (R.context ()) with
+      spell_power = 300.;
+      attack_power = 1000.;
+      ranged_attack_power = 800.;
+      spirit = 150.;
+      healing_power = 300.;
+    }
+  in
+  let i = ref 0 in
+  Catalog.Spell.iter (fun s ->
+      if not (String.equal s.description "") then (
+        if !i mod 13 = 0 then (
+          add (R.formula s);
+          add (show (R.values stats s));
+          add (show (R.values (R.context ~level:(max 1 s.levels.base) ()) s)));
+        incr i));
+  Array.iter
+    (fun (n : Schema.talent_node) ->
+      for rank = 1 to n.max_ranks do
+        match Catalog.Talent.rank_spell n rank with
+        | Some s ->
+            add (show (R.values { (R.context ()) with talents = [ (n.id, rank) ] } s))
+        | None -> ()
+      done)
+    Catalog.Talent.nodes;
+  Array.of_list (List.rev !out)

@@ -31,25 +31,16 @@ let by_slug c s =
     (fun (n : node) -> Id.Class.equal n.class_ c && String.equal n.slug s)
     nodes
 
+(* Only node spells: the legacy rank IDs are stale (see [rank_spell]). *)
 let of_spell s =
   Array.find_map
-    (fun (n : node) ->
-      if Id.Spell.equal n.spell s then Some (n, 1)
-      else
-        let rec at i =
-          if i >= Array.length n.rank_spells then None
-          else if Id.Spell.equal n.rank_spells.(i) s then Some (n, i + 1)
-          else at (i + 1)
-        in
-        at 0)
+    (fun (n : node) -> if Id.Spell.equal n.spell s then Some (n, 1) else None)
     nodes
 
 let name (n : node) = n.name
 
 let rank_spell (n : node) r =
-  if r < 1 || r > n.max_ranks then None
-  else if r <= Array.length n.rank_spells then Spell.find n.rank_spells.(r - 1)
-  else Spell.find n.spell
+  if r < 1 || r > n.max_ranks then None else Spell.find n.spell
 
 let effect_value (n : node) ~effect_index ~rank =
   match Spell.find n.spell with

@@ -1,0 +1,66 @@
+class	talent	rank	category
+warrior	Improved Slam	1	60tools-sign-in-expression
+warrior	Improved Slam	2	60tools-sign-in-expression
+warrior	Piercing Howl	1	template-reads-removed-effect
+warrior	Improved Whirlwind	1	60tools-sign-in-expression
+warrior	Improved Whirlwind	2	60tools-sign-in-expression
+warrior	Improved Shield Wall	1	60tools-sign-in-expression
+warrior	Improved Shield Wall	2	60tools-sign-in-expression
+paladin	Infusion of Light	1	60tools-sign-in-expression
+paladin	Infusion of Light	2	60tools-sign-in-expression
+paladin	Oath of Light	1	60tools-prints-zero
+paladin	Sacred Duty	1	60tools-sign-in-expression
+paladin	Sacred Duty	2	60tools-sign-in-expression
+paladin	Shieldsworn	1	60tools-sign-in-expression
+paladin	Champion of the Light	1	60tools-sign-in-expression
+paladin	Champion of the Light	2	60tools-sign-in-expression
+paladin	Champion of the Light	3	60tools-sign-in-expression
+paladin	Champion of the Light	4	60tools-sign-in-expression
+paladin	Champion of the Light	5	60tools-sign-in-expression
+hunter	Improved Stings	1	60tools-sign-in-expression
+hunter	Improved Stings	2	60tools-sign-in-expression
+hunter	Improved Stings	3	60tools-sign-in-expression
+hunter	Rapid Killing	1	60tools-sign-in-expression
+hunter	Rapid Killing	2	60tools-sign-in-expression
+rogue	Blood Splatter	1	60tools-older-data
+priest	Improved Mana Burn	1	60tools-sign-in-expression
+priest	Improved Mana Burn	2	60tools-sign-in-expression
+priest	Soul Warding	1	60tools-sign-in-expression
+priest	Renewed Hope	1	60tools-sign-in-expression
+priest	Renewed Hope	2	60tools-sign-in-expression
+priest	Renewed Hope	3	60tools-sign-in-expression
+priest	Renewed Hope	4	60tools-sign-in-expression
+priest	Renewed Hope	5	60tools-sign-in-expression
+shaman	Reverberation	1	60tools-sign-in-expression
+shaman	Reverberation	2	60tools-sign-in-expression
+shaman	Reverberation	3	60tools-sign-in-expression
+shaman	Reverberation	4	60tools-sign-in-expression
+shaman	Reverberation	5	60tools-sign-in-expression
+shaman	Elemental Alacrity	1	60tools-sign-in-expression
+shaman	Elemental Alacrity	2	60tools-sign-in-expression
+shaman	Elemental Alacrity	3	60tools-sign-in-expression
+shaman	Trial by Fire	1	60tools-sign-in-expression
+shaman	Trial by Fire	2	60tools-sign-in-expression
+shaman	Lightning Mastery	1	60tools-sign-in-expression
+shaman	Guardian Totems	1	60tools-sign-in-expression
+shaman	Guardian Totems	2	60tools-sign-in-expression
+shaman	Improved Ghost Wolf	1	60tools-sign-in-expression
+shaman	Improved Ghost Wolf	2	60tools-sign-in-expression
+shaman	Improved Healing Wave	1	60tools-sign-in-expression
+shaman	Improved Healing Wave	2	60tools-sign-in-expression
+shaman	Improved Healing Wave	3	60tools-sign-in-expression
+shaman	Improved Healing Wave	4	60tools-sign-in-expression
+shaman	Improved Healing Wave	5	60tools-sign-in-expression
+shaman	Improved Reincarnation	1	60tools-sign-in-expression
+shaman	Improved Reincarnation	2	60tools-sign-in-expression
+warlock	Improved Felhunter	1	60tools-sign-in-expression
+warlock	Improved Felhunter	2	60tools-sign-in-expression
+warlock	Improved Felhunter	3	60tools-sign-in-expression
+druid	Eclipse	1	60tools-sign-in-expression
+druid	Eclipse	2	60tools-sign-in-expression
+druid	Eclipse	3	60tools-sign-in-expression
+druid	Brutal Impact	1	60tools-sign-in-expression
+druid	Brutal Impact	2	60tools-sign-in-expression
+druid	Shredding Attacks	1	60tools-sign-in-expression
+druid	Shredding Attacks	2	60tools-sign-in-expression
+druid	Shredding Attacks	3	60tools-sign-in-expression

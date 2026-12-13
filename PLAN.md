@@ -39,7 +39,7 @@ to its own site built on everforge (decision O5).
 | 2 | Catalog data | Done except the corrections port (moved after 4.4): 4,651 spells with client hotfixes (D15), 1,333 families (547 of Rust's 577 identical, the rest explained), 467 talents, 67 curated items with exact weapon damage, 3 sets, 315 enchants, 26 creature families, 7 demons, 21 Legacy perks. Owner questions: `needs-owner` rows in `curation/review/*.tsv`. |
 | 3 | Rules | Done, refined 2026-12-13 with Forever measurements (wowsims/forever evidence; Blizzard hotfixes): 15 health per Stamina since 2026-12-01; Spirit mana Spirit/4 a second to 50, 6.25 + Spirit/8 above; level 60 health regen 1.517 × class rates on a 2.02 s tick; Rage from white hits by swing time (3.46, two-hand 4.5, crit ×2) and from damage taken with the assumed-armor curve; resistance constant 8L + 19, 75% partial cap, binary spells; downranking only for heals (clamp((32 + MaxLevel − level)/20, 0.1, 1)); heal threat 0.25 for Holy Light, Flash of Light, Holy Shock. Open: base attributes of the race and class pairs Forever added beyond Dwarf Shaman 60 (wowsims' class base + racial offset model fits Forever where measured, but disagrees with the Classic Orc, Tauren and Troll Shaman rows). Before: attributes, base stats (client pools, mangoszero attributes), armor, attack tables, spell hit, resistance, threat, regeneration and rage, spell scaling and downranking, item stats, ratings, armor and weapon damage (exam: 458 Forever tooltip values, 0 mismatches), movement and mounts. 1,039 formula values bit-identical native/JS. |
 | 4 | Mechanics | Done. 4.1–4.4: every effect, aura and modifier op of the shipped data named against the modern client numbering (audit test: no unexplained `Other`); effect values (variance on base points, growth and combo points on top); procs (41 of 45 Rust records identical, 4 client changes); talent ranks from `TraitDefinitionEffectPoints` curves (exam: 467 talents, 1,760 per-rank values against Forever tooltips); the indexed modifier table with the server's special cases. 4.5: the Rust core's 488 outside-the-client facts reviewed per class (codex `gpt-6-luna` workers, `curation/review/corrections/`): 341 talent rank values superseded by client curves, 133 reviewed; 134 corrections ported as named rules in `curation/corrections.tsv` (22 from Blizzard's notes, 99 historical estimates, 12 assumptions, 1 measured), each with its origin; 18 of the 21 first-pass estimates since settled from client flags, Blizzard's notes and published Forever logs (wowsims/forever); 3 stay estimates (`MEASURE.md`). |
-| 5 | Tooltips | interfaces only |
+| 5 | Tooltips | Done. `Template.parse` reads all 5,870 templates and variable sets of the build, with no token left as text; `Render.formula`, `values` and `segments` render them (talent ranks, talent and aura modifiers, official coefficients from `Correction`). Exams: Forever's own tooltips on 60.tools (1,314 spells and 1,210 talent ranks equal; 60 and 65 differences, each with a named cause); the Rust renderer (3,351 of its formula and values renders equal, 587 differences categorised); native and JS identical on 2,227 renders. |
 | 6 | Player | interfaces only |
 | 7 | Simulation | 7.1 RNG done (native/JS parity tested); the rest are interfaces |
 | 8 | Assets | package entry points, CLI and self-hosted links done; no icons yet |
@@ -373,12 +373,32 @@ Also `combat_estimates.rs` (`reference_attributes`, `reference_attack_dps`, `phy
    - the about 14 page-local "sum the talent modifiers" helpers have one replacement.
 5. **Corrections port.** The Rust core's hand-sourced facts the client lacks (deferred from rung 2), as curated rules over this data. Census of the 488 (2026-12-12): 345 are talent rank values (`TalentModifierValue`), now read from the client's curves and checked against Forever's tooltips, so nothing to port beyond the 10 whose effects this build dropped; to curate: 62 `SupplementalMechanic`s, 42 per-rank proc chances (`ProcChance::ByTalentRank`), about 40 one-off rules (proc actions, damage models, class facts), plus Barrage's empty client mask. Worker fan-out per class with the review brief; each item becomes a patch line or a `Correction` with its provenance, or is dropped with the client row that supersedes it.
 
-### Rung 5: tooltips
+### Rung 5: tooltips (done)
 
-1. **`Template.parse`.** Parses 100% of the closure's descriptions and aura descriptions without errors, and never raises.
-2. **`Render.formula`, `values` and `segments`.** Per-spell resolvers, like Execute's extra-Rage coefficient, become curated rules.
-   - Exam: the strings equal the Rust renderer's for all 1,795 rank descriptions and 947 aura descriptions, in both formula mode and values mode at the Rust test parameters.
-   - Where this newer build changed a template, the difference is listed.
+1. **`Template.parse`.** Parses 100% of the closure's descriptions, aura descriptions and description variables without errors, never raises, and leaves no token as text (`test/tooltip_test.ml`). The one client typo, `$$444681s2`, reads as one `$`.
+2. **`Render.formula`, `values` and `segments`.** What the renderer does, each rule with its evidence:
+   - Rolls print as "lo to hi", each end rounded to the nearest with ties to even. Holy Strike's 10.5 to 13.5 reads 10 to 14 on 60.tools, and 2 to 4 in game at 25% weapon damage (wowsims/forever EV-0101).
+   - A strike's flat weapon damage is scaled by its weapon percent, the scaled ends floored and ceiled (EV-0101; Ambush's template writes 28 at 250% as "70").
+   - Bare tokens print their size; expressions keep the sign. Benediction's "by $m1%" holds −2, Improved Slam's `${$m1/-1000}` divides −250.
+   - Values print at most two decimals; formulas keep six, like the Rust core.
+   - A scaled token (`$/2;20467s1`) scales the roll's midpoint.
+   - Growth per level counts from the higher of base and spell level and never goes negative.
+   - Spell power and attack power count on damage, heal, leech, absorb and damage-shield effects only. Low heal ranks keep less of their spell power; damage ranks keep all of it (rung 3).
+   - Official server coefficients the client lacks come from `Correction`: Swipe 3% of attack power, Thorns and Retribution Aura 6% of spell power.
+   - A talent's spell carries every rank through its curves. Values read the rank from `context.talents`; formulas print every rank ("2/4/6/8/10%").
+   - Taken talents and active auras modify the spells they name (`Spell_mod`), as the in-game tooltip shows them: Fire Ward reads 20% with Improved Fire Ward 2/2. A template that reads a talent's value itself (`${$s1*(1+$14748s1/100)}`) applies it once.
+   - Server-side values (`$<frostdamage>`, `$apm`, `$z`) come from `overrides`, else values mode fails naming them.
+   - Execute's extra Rage per point needed no rule: `$F1` is the client's chain amplitude.
+3. **Exams.** `scripts/classify-tooltip-differences.mjs` names the reason for every difference; `test/tooltip_test.ml` checks every other row is equal and every listed row still differs.
+   - Forever's spell tooltips on 60.tools (`test/fixtures/tooltips/spells.jsonl`): 1,314 equal. The 60 differences are hotfixes 60.tools lacks (26), the weapon-percent rule (27), helpers rendered at their own level (2), and 60.tools' own gaps (5: `$v` as 0, a dropped sign, `$z`).
+   - Forever's talent tooltips: 1,210 ranks equal. The 65 differences: 60.tools signs negative values inside expressions (62), plus a template reading a removed effect, a value 60.tools prints as 0, and one with older data.
+   - The Rust renderer (`test/fixtures/rust/tooltips.jsonl`, `export_everforge --tooltips`): 3,244 renders equal, 107 equal after conventions ("1 hour" for "60 min", float noise). 361 ranks changed their template since the Rust core's build and 22 spells are gone; these are counted. The 587 categorised differences:
+     - 332 come from client data changed since builds 70009 and 70338;
+     - 141 come from the Rust core's hand-written resolvers;
+     - 34 come from the weapon-percent rule;
+     - the rest are clearer output: client coefficients the Rust core left out (absorbs, damage shields), simplified expressions, decided conditions, and the Rust core's sign and unit slips.
+   - Native and JS: `Selftest.tooltip_vector` (2,227 renders) is identical in both builds (`js/test/rules.test.mjs`).
+4. **Open.** Vindication's ported correction says 68/136/204 Attack Power at level 60. The client data under the server's level rule gives 66.83/133.67/200.5 (`curation/corrections.tsv`, to recheck). The 22 references to spells the client no longer has render as missing.
 
 ### Rung 6: player
 
