@@ -105,10 +105,12 @@ let () =
     Option.get (attributes ~class_:warrior ~race:Race.human ~level:60)
   in
   eq_int "human warrior str 60" human_warrior.(0) 120;
-  eq_int "human warrior spi 60" human_warrior.(4) 47;
-  check "skyborne has no source yet"
-    (Option.is_none
-       (attributes ~class_:warrior ~race:Race.high_order_skyborne ~level:60));
+  (* Before The Human Spirit: mangoszero's 47 had Classic's 5% in it. *)
+  eq_int "human warrior spi 60" human_warrior.(4) 45;
+  (* High Order Skyborne: Human's row plus -3, +4, -1, +4, -3 (EV-0093, confirmed by profiles). *)
+  check "high order warrior 60"
+    (attributes ~class_:warrior ~race:Race.high_order_skyborne ~level:60
+    = Some [| 117; 84; 109; 34; 42 |]);
   (* Hunter Arcane Shot rank 1 costs 11% of base mana at level 6. *)
   eq_int "11% of hunter base mana at 6"
     (mana_cost ~class_:hunter ~level:6 ~percent:11.)
@@ -423,5 +425,17 @@ let () =
   with
   | Some a -> check "dwarf shaman 60" (a = [| 90; 48; 98; 86; 99 |])
   | None -> check "dwarf shaman 60 present" false
+
+(* Profile-measured rows (scripts/base-attributes): Hunter's new class row, Human Spirit
+   before its racial, a Skyborne pair. *)
+let () =
+  let at c r l = Curated.Base_stats.attributes ~class_:(Id.Class.v c) ~race:(Id.Race.v r) ~level:l in
+  check "night elf hunter 60" (at 3 4 60 = Some [| 52; 127; 91; 62; 70 |]);
+  check "human paladin 60 spirit before The Human Spirit" (match at 2 1 60 with Some a -> a.(4) = 75 | None -> false);
+  check "high order mage present" (Option.is_some (at 8 95 30));
+  check "undead paladin present" (Option.is_some (at 2 5 45));
+  check "no tauren mage" (Option.is_none (at 8 6 60));
+  check "measured from 10"
+    (match Curated.Base_stats.attributes_source ~level:10 with Provenance.Measured _ -> true | _ -> false)
 
 let () = finish ()

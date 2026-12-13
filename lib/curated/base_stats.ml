@@ -1,13 +1,19 @@
 (** Per-level base values: base health and base mana come from the client's own
     game tables ([basehp], [basemp]); the five base attributes are server data
-    the client does not ship, so they come from the mangoszero Classic tables
-    ([curation/base-attributes.tsv]) as a historical estimate until measured in
-    Forever. The Skyborne races have no attribute table yet, nor do the race and
-    class pairs Forever added (Dwarf Shaman and others): the one exception is the
-    level 60 Dwarf Shaman, measured from a Forever character sheet log
-    (wowsims/forever EV-0181: 90, 48, 98, 86, 99). Deriving the others as
-    class base plus racial offset misses that measurement by up to 3 points, so
-    they stay unknown ([None]) until measured. *)
+    the client does not ship ([curation/base-attributes.tsv]).
+
+    The attributes are measured from Forever's character profiles at levels 10
+    to 60 (Blizzard's Profile API, 11,009 characters, 2026-12-13;
+    [scripts/base-attributes]): a class row per level plus a race offset, for
+    all 56 legal race and class pairs, the Skyborne races and the pairs Forever
+    added included. Six classes keep Classic's rows; Hunter and Shaman have new
+    ones (the level 60 Dwarf Shaman reads 90, 48, 98, 86, 99, as wowsims/forever
+    EV-0181 measured). Below level 10, which the API does not index, the rows
+    are Classic's class rows with Forever's race offsets.
+
+    Values are before percentage racials: The Human Spirit and the like apply
+    on top (mangoszero's Classic table had the 1.12 5% racials baked into Human
+    Spirit and Gnome Intellect). *)
 
 open Basics
 
@@ -15,8 +21,9 @@ type t = {
   health : int;  (** Base health before Stamina. *)
   mana : int;  (** Base mana before Intellect; 0 for classes without mana. *)
   attributes : int array option;
-      (** Strength, Agility, Stamina, Intellect, Spirit; [None] where no source
-          has them (the Skyborne races). *)
+      (** Strength, Agility, Stamina, Intellect, Spirit, before percentage
+          racials; [None] only for a race and class pair the game does not
+          allow. *)
 }
 
 let level_ok level = level >= 1 && level <= 60
@@ -60,13 +67,24 @@ let health_source =
 let mana_source =
   Provenance.Client { build = "1.60.1.71346 gametables/basemp.txt" }
 
-let attributes_source =
-  Provenance.Historical_estimate
-    {
-      source =
-        "mangoszero player_levelstats (Classic 1.12), \
-         curation/base-attributes.tsv";
-    }
+(** Where a level's attributes come from: measured from Forever's profiles at
+    10 and above, Classic's class rows below. *)
+let attributes_source ~level =
+  if level >= 10 then
+    Provenance.Measured
+      {
+        date = "2026-12-13";
+        note =
+          "Blizzard Profile API base attributes of 11,009 Forever characters \
+           (scripts/base-attributes), class row plus race offset";
+      }
+  else
+    Provenance.Historical_estimate
+      {
+        source =
+          "Classic class row (mangoszero player_levelstats) with Forever's race \
+           offset; the Profile API indexes no character below level 10";
+      }
 
 (** Experience to reach the next level, from the client's [xp] game table
     (column Total); 0 at the level cap. *)

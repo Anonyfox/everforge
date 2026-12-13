@@ -1,6 +1,6 @@
 # Open measurements
 
-Everything everforge still models without Forever evidence, as of 2026-12-13. Each item says what
+Everything everforge still models without Forever evidence, as of 2026-12-13 (base attributes settled the same day). Each item says what
 it rests on now and what would settle it. Nothing else in `curation/corrections.tsv` is an
 estimate: 143 rows are measured from Forever logs or character sheets, 44 come from Blizzard's
 notes, 10 from client rows. A test keeps the provenance counts honest
@@ -28,18 +28,13 @@ The method for each is the one wowsims/forever's evidence files use (`docs/evide
 | Ice Lance ranks 3–5 (1240044–1240046) | Not modelled; ranks 1, 2 and 6 read 0.095, 0.113, 0.115 | Spell power share per rank |
 | Serpent Sting attack power share (13552) | Not modelled; 0.05 was read on a build with other base damage | Tick amounts against ranged attack power in the current build |
 
-## From Blizzard's Profile API (needs API access)
+## Base attributes below level 10
 
-**Base attributes.** `curation/base-attributes.tsv` holds mangoszero's Classic 1.12 tables for
-the 40 Classic race and class pairs (`historical`) and one measured row, level 60 Dwarf Shaman
-(EV-0181). Unknown: the five new Classic-race pairs (Human Hunter, Orc Mage, Undead Paladin, Gnome
-Priest, Troll Warlock), the ten Skyborne pairs (only level 1 offsets known, EV-0093), Dwarf Shaman
-below 60, and whether the Classic rows hold in Forever at all. The mangos Human Spirit and Gnome
-Intellect columns include the 1.12 racial 5%, which Forever replaced (The Human Spirit is +10%,
-Expansive Mind raises mana instead). The statistics endpoint
-(`/profile/wow/character/{realm}/{name}/statistics`, namespace `profile-forever-{region}`) gives
-base and effective values per character: a sample across races, classes and levels settles all
-of it, including the racial question.
+Settled 2026-12-13 from Blizzard's Profile API (`scripts/base-attributes`): levels 10 to 60 of
+all 56 race and class pairs are measured. Open: Hunter and Shaman at levels 1 to 9, which the API
+does not index (characters below 10 are not listed). They use Classic's class rows; Forever's
+rows differ from Classic's by 0 or 1 at levels 10 to 12. A naked level 1 to 9 Hunter or Shaman
+sheet of any race settles them.
 
 ## From the game client's tooltips (a screenshot each)
 
