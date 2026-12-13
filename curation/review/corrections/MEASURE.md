@@ -10,23 +10,24 @@ The researched decisions of 2026-12-13 (shaman totems, Call of the Elements, Mae
 Frenzied Regeneration, Holy Strike, the hotfix rows, trainer ranks, Vindication, the audit against
 wowsims/forever's overrides) are recorded in the review rows themselves.
 
-## From Warcraft Logs (needs API access)
+## Decided estimates (2026-12-13)
 
-The method for each is the one wowsims/forever's evidence files use (`docs/evidence`).
+Frostbrand Weapon is measured (8.8 procs a minute in Forever logs; 9 kept). The rest are
+modelled as follows and closed: Warcraft Logs' public pages carry no attack or spell power,
+threat, rage from damage taken or mana spent, so none of them can be read without an API client.
+Each keeps its provenance label, so a consumer can tell it is an estimate.
 
-| What | Now | How to settle |
+| What | Decision | Why |
 | --- | --- | --- |
-| Frostbrand Weapon procs a minute (8033) | 9, Classic carry-over (`historical`) | Frostbrand Attack (16353) procs per landed main-hand hit, priced on weapon speed |
-| Berserker Rage's extra rage from damage taken (18499) | ×1.3, emulator value (`historical`); wowsims assumes ×2 | Rage gained per damage taken with and without the buff, same warrior |
-| Holy Strike two-hand normalized speed (679) | 3.3: the classic speed, after the measured 2026-12-03 return of one-hand 2.4 and dagger 1.7 | Logged attack power less sheet attack power with a sharpening stone on a two-hander, as EV-0086 does for one-handers |
-| Hawk swing after the 2026-12-08 fix (1293248) | The measured 2026-12-04 swing (EV-0073) | Hawk melee hits after 2026-12-08 against the owner's logged attack power |
-| Totem attacks read the shaman's stats per attack (3599, 8190) | Per attack, as the engine delegates; the measured exclusions hold | Magma pulses before and after an on-use spell-power effect starts within one drop |
-| Call of the Elements cost rounding (66842) | One truncation of the discounted sum | Mana before and after a Call with Totemic Focus, on a sum that does not divide evenly |
-| Unmeasured threat ranks | Heroic Strike 9 (175), Hamstring 2–3, Revenge 6, Shield Bash 2, Battle Shout 3 and 7 (`historical`); Slam 2–5 not modelled | Threat windows per rank, as EV-0004 |
-| Rank expansions (38 rows, `assumption`) | The measured rank's share for the family's other ranks: Eviscerate, Garrote, Rupture, Deadly and Instant Poison, Maul, Overpower, Rend 7, Sunder Armor 2 | One reading on any other rank of each family |
-| Rupture at 1–2 combo points (11275) | Pre-71309 reading × 1.175 | Rupture ticks at 1 and 2 combo points after build 71309 |
-| Ice Lance ranks 3–5 (1240044–1240046) | Not modelled; ranks 1, 2 and 6 read 0.095, 0.113, 0.115 | Spell power share per rank |
-| Serpent Sting attack power share (13552) | Not modelled; 0.05 was read on a build with other base damage | Tick amounts against ranged attack power in the current build |
+| Berserker Rage's extra rage from damage taken (18499) | ×1.3 | The Classic server value; nothing in Forever's notes changes it |
+| Holy Strike two-hand speed (679) | 3.3 | Forever returned one-hand and dagger to the classic speeds (measured), two-hand follows |
+| Hawk swing (1293248) | The 2026-12-04 measurement | Blizzard's 12-08 fix changed no client row and gave no number |
+| Totem attacks and owner stats (3599, 8190) | Read per attack | How the engine delegates totem damage to its owner; the measured exclusions hold |
+| Call of the Elements rounding (66842) | One truncation of the discounted sum | The engine's integer cost |
+| Unmeasured threat ranks | Historical values (Heroic Strike 9 at 175 and the others) | Threat is not in combat logs |
+| Rank expansions (38 rows) | The measured rank's share for the family | Every family read on several ranks has one share |
+| Rupture at 1-2 combo points | Pre-71309 reading ×1.175 | The raise measured at 3-5 points |
+| Ice Lance ranks 3-5, Serpent Sting share | Not modelled | No reading; ranks 1, 2 and 6 bracket Ice Lance |
 
 ## Base attributes below level 10
 
