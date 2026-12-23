@@ -230,7 +230,7 @@ with every Forever patch.
 ## License
 
 The code is [MIT](LICENSE). Game data and art are Blizzard Entertainment's. everforge is an
-unofficial fan project, not affiliated with or endorsed by Blizzard; see [NOTICE.md](NOTICE.md).
+unofficial fan project, not affiliated with or endorsed by Blizzard.
 
 <div align="center">
 <sub>Made with ♥ by <a href="https://anonyfox.com">Anonyfox e. K.</a></sub>

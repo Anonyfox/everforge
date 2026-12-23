@@ -26,7 +26,7 @@ browser:
 top of everforge, in examples and apps. The library gives them exact data and rules, and
 `Rng`, a random stream identical in both languages.
 
-## Status (0.1.0, unreleased)
+## Status (0.1.0)
 
 | Area | State and exam |
 | --- | --- |

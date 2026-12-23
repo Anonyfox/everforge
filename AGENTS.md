@@ -45,7 +45,7 @@ it carries (`curation/review/`, `test/fixtures/rust/`).
 - **Client data is not edited by hand.** Not in the snapshot, the generator or the catalog. Blizzard's live changes arrive through the client's hotfix tables (`npm run ingest:hotfixes`); a server fact the client lacks goes in `curation/review/corrections/` (then `node scripts/port-corrections.mjs`) or, when it is code, in `lib/curated` as a `Correction.Rule`. Every one carries provenance. A note older than the build never overrides the client.
 - **Scope is curated.** Player spells come from the client automatically; items, sets, enchants, recipes and extra spells ship only when `curation/scope/` lists them. Never generate all 19k items.
 - **English only.** No locale tables or locale parameters.
-- **Fan project.** Credit Blizzard as `NOTICE.md` does; never present everforge as official.
+- **Fan project.** Never present everforge as official.
 - **Availability is evidence.** A spell row, tooltip or SkillLineAbility row (even with `AcquireMethod 0`) does not make an ability playable. Follow the policy in anonyfox.com `data/forever/ABILITY_COVERAGE.md`.
 - **No I/O, no global mutable state and no lazy caches in the engine.**
   - The data modules are immutable literals.

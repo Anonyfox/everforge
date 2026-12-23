@@ -79,8 +79,7 @@
     "bin",
     "README.md",
     "CHANGELOG.md",
-    "LICENSE",
-    "NOTICE.md"
+    "LICENSE"
   ],
   "engines": {
     "node": ">=18"

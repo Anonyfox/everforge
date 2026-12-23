@@ -3,7 +3,7 @@
 Versions follow semver. Each release names the client build its data comes from; a new build
 is at least a minor version.
 
-## 0.1.0 (unreleased): client build wowf 1.60.1.71346
+## 0.1.0 (2026-12-23): client build wowf 1.60.1.71346
 
 The first release of everforge, World of Warcraft: Forever as a library, on npm and opam.
 
