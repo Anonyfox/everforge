@@ -1,0 +1,43 @@
+; lib/ for JavaScript (see ../../dune). basics.ml and data.ml here take the place of lib/'s: they
+; name the JavaScript twins of those two libraries.
+
+(include_subdirs qualified)
+
+(copy_files#
+ (files ../../../lib/{everforge,rng,selftest}.{ml,mli}))
+
+(subdir
+ catalog
+ (copy_files# ../../../../lib/catalog/*.{ml,mli}))
+
+(subdir
+ curated
+ (copy_files# ../../../../lib/curated/*.{ml,mli}))
+
+(subdir
+ mechanics
+ (copy_files# ../../../../lib/mechanics/*.{ml,mli}))
+
+(subdir
+ player
+ (copy_files# ../../../../lib/player/*.{ml,mli}))
+
+(subdir
+ rules
+ (copy_files# ../../../../lib/rules/*.{ml,mli}))
+
+(subdir
+ tooltip
+ (copy_files# ../../../../lib/tooltip/*.{ml,mli}))
+
+(library
+ (name everforge_js_engine)
+ (public_name everforge-js)
+ (modes melange)
+ (libraries everforge_js_basics everforge_js_data)
+ (flags
+  (:standard
+   -w
+   +a-4-40-41-42-44-45-70
+   -open
+   Everforge_js_basics.Strict_float)))

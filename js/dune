@@ -1,11 +1,15 @@
-; Melange output of the library plus the JavaScript-facing bindings in js/src. js/build.mjs
-; bundles everforge_js.js into one self-contained file per format (no chunks, no subpaths).
+; The JavaScript build: the dune package everforge-js, never published to opam, so the opam package
+; everforge needs no Melange. js/lib compiles the very sources of basics/, data/ and lib/ (copied by
+; dune, nothing is duplicated in git) with Melange; js/src holds the JavaScript-facing bindings.
+; js/build.mjs bundles everforge_js.js into one self-contained file per format (no chunks, no
+; subpaths). Library names must differ from the native ones, hence the everforge_js_ prefix.
 
-(include_subdirs unqualified)
+(copy_files# src/*.ml)
 
 (melange.emit
  (target generated)
- (libraries everforge)
+ (package everforge-js)
+ (libraries everforge-js)
  (preprocess
   (pps melange.ppx))
  (module_systems esm))

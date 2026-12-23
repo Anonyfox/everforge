@@ -1,11 +1,10 @@
 (** Everforge: World of Warcraft: Forever as a library.
 
     Game data under Blizzard's own IDs (classes, races, every rank of every
-    player spell, talents, the items, sets and enchants that matter, icons with
-    links to the originals), the game's formulas, tooltip rendering and the
-    character sheet. Pure: no I/O, no global state, no network. Native OCaml
-    first; the same code runs in Node and browsers through one Melange-built
-    bundle.
+    player spell, talents, the items, sets and enchants that matter, with their
+    icons), the game's formulas, tooltip rendering and the character sheet.
+    Pure: no I/O, no global state, no network. Native OCaml first; the same code
+    runs in Node and browsers through one Melange-built bundle.
 
     {[
     open Everforge

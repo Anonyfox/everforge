@@ -30,7 +30,7 @@ it carries (`curation/review/`, `test/fixtures/rust/`).
 | `lib/player` | Talents, Loadout, Character, Sheet, Reference presets. |
 | `lib/rng.ml` | The deterministic random generator, identical natively and in JS. |
 | `lib/everforge.ml` | The public facade. Users see flat names (`Everforge.Spell`). |
-| `js/` | Melange bindings (`src/everforge_js.ml`), `entry.mjs` (public names and argument shapes), `everforge.d.ts` (the documented contract), `build.mjs`, JS tests. |
+| `js/` | The JavaScript build, its own dune package `everforge-js` (never published to opam), so the opam package `everforge` needs no Melange. `lib/` compiles copies of `basics/`, `data/` and `lib/` made by dune (a new subdirectory of `lib/` needs a line in `js/lib/engine/dune`); Melange bindings (`src/everforge_js.ml`), `entry.mjs` (public names and argument shapes), `everforge.d.ts` (the documented contract), `build.mjs`, JS tests. |
 | `assets/` | The images (`icons/`, `classes/`, `races/`, `factions/`, `talents/`, `roles/`, `schools/`, `manifest.json`), built by `npm run assets` from the installed client; shipped in the npm package and installed by opam, found by the library `everforge.assets` (`assets/everforge_assets.ml`). |
 | `bin/` | The npm CLI: `npx everforge copy-assets <dir>`. |
 | `examples/` | Programs that use everforge as a user would; `dune test` runs them. |
@@ -68,7 +68,7 @@ it carries (`curation/review/`, `test/fixtures/rust/`).
 - **`effect` is a keyword in OCaml 5.3+.** Use `effect_row`, `effect_at` and the like.
 - **A file named like its directory becomes that namespace's main module** under `(include_subdirs qualified)`. That is why the player layer lives in `lib/player`, not `lib/character`.
 - **`*)` ends a comment**, even inside a doc comment such as `PROC_FLAG_*)`.
-- **The opam files are generated from `dune-project`.** After changing it, run `dune build @install` and `dune promote`.
+- **The opam files are generated from `dune-project`.** After changing it, run `dune build @install` and `dune promote`. `available` (64-bit only: client masks and the RNG need more than 31 bits) lives in `everforge.opam.template`.
 - **ocamlopt's default register allocator is superlinear on big generated modules** (40 s per spell chunk). The data library uses `-linscan`; keep generated modules split into chunks.
 - **Generated literals:** negative numbers need parentheses in positional calls (`Power.of_client (-2)`); `Emit.float` prints the shortest exact decimal.
 - **`Array.sort` throws an exception per call under Melange** (its heap sort exits through `Bottom`), and every JS exception builds an `Error` with a stack trace: 2 ms per character sheet in Node. Use `Array.stable_sort` or `List.sort`, and never use exceptions for control flow in `lib/`.

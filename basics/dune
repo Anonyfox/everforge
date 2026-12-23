@@ -4,6 +4,5 @@
 (library
  (name everforge_basics)
  (public_name everforge.basics)
- (modes :standard melange)
  (flags
   (:standard -w +a-4-40-41-42-44-45-70)))

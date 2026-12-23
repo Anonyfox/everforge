@@ -30,7 +30,7 @@ val faction_emblem : Id.Faction.t -> image option
 
 val talent_background : tab:int -> image option
 (** A talent tab's background as the talent frame draws it, 320 x 384; by
-    [TalentTab.ID] (the tabs of {!Talent.tree}). *)
+    [TalentTab.ID] (the tabs of {!Talent.val-tree}). *)
 
 val talent_tab_icon : tab:int -> Schema.icon option
 (** A talent tab's icon. *)

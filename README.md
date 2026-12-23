@@ -86,7 +86,7 @@ Prefer a plain `<script>` tag? `everforge/global` exposes everything as `window.
 ### OCaml
 
 ```sh
-opam install everforge
+opam install everforge   # native only, no Melange or Node needed
 ```
 
 ```ocaml
@@ -211,7 +211,7 @@ issue with it, and the fix comes with a test that checks it against the game fro
 examples and docs are just as welcome. Start with [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ```sh
-opam install . --deps-only --with-test   # OCaml >= 5.3, dune >= 3.23, melange >= 6
+opam install . --deps-only --with-test   # OCaml >= 5.3, dune >= 3.23; Melange >= 6 for the JavaScript build
 npm ci
 npm test         # snapshot hashes, OCaml build and tests, the bundle, JS tests, types, images
 npm run budgets  # bundle size, import time and per-call timings, native and Node

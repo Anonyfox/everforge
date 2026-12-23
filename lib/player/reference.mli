@@ -5,7 +5,7 @@
     little below the band's level, legal without Legacy perks, with the median
     of their gear totals as flat stats ([curation/presets.tsv], from Blizzard's
     Profile API, 2026-12-13). A preset is still a modelling choice, so its
-    source is a {!Basics.Provenance.Assumption} that says how it was made.
+    source is a [Provenance.Assumption] that says how it was made.
 
     {[
     let healer = Reference.find ~class_:Class.shaman ~role:Healer ~level:60 in

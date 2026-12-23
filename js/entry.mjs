@@ -1,7 +1,7 @@
 // The npm package's single entry: the public names and argument shapes of the Melange bindings
 // (js/src/everforge_js.ml). esbuild flattens the module graph into one file per format.
 // Types and documentation: js/everforge.d.ts.
-import * as b from './generated/js/src/everforge_js.js';
+import * as b from './generated/js/everforge_js.js';
 
 const opt = (v) => (v === undefined ? null : v);
 

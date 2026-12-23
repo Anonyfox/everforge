@@ -27,7 +27,7 @@ comes with a test, so the game keeps checking it from then on.
 ## Setup
 
 ```sh
-opam install . --deps-only --with-test   # OCaml >= 5.3, dune >= 3.23, melange >= 6
+opam install . --deps-only --with-test   # OCaml >= 5.3, dune >= 3.23; Melange >= 6 for the JavaScript build
 npm ci
 npm test                                 # everything CI runs
 dune build @fmt --auto-promote           # formatting (ocamlformat 0.29.0)

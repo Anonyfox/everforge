@@ -1,0 +1,10 @@
+; basics/ for JavaScript (see ../../dune).
+
+(copy_files# ../../../basics/*.ml)
+
+(library
+ (name everforge_js_basics)
+ (public_name everforge-js.basics)
+ (modes melange)
+ (flags
+  (:standard -w +a-4-40-41-42-44-45-70)))

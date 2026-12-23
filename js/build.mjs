@@ -21,13 +21,12 @@ execFileSync('dune', ['build', '@melange'], { cwd: root, stdio: 'inherit' });
 const staged = resolve(root, '_build/default/js/entry.mjs');
 await writeFile(staged, await readFile(resolve(here, 'entry.mjs')));
 
-// Melange emits bare `everforge/...` and `melange/...` imports; point them at the generated tree
-// (a bare `everforge` would otherwise resolve to this repository's own package.json).
+// Melange emits bare `everforge-js/...` and `melange/...` imports; point them at the generated tree.
 const modules = resolve(root, '_build/default/js/generated/node_modules');
 const melange = {
   name: 'melange',
   setup(b) {
-    b.onResolve({ filter: /^(everforge|melange)(\.[\w.]+)?\// }, (a) => ({ path: resolve(modules, a.path) }));
+    b.onResolve({ filter: /^(everforge-js|melange)(\.[\w.]+)?\// }, (a) => ({ path: resolve(modules, a.path) }));
   },
 };
 
@@ -39,7 +38,7 @@ const melange = {
 const lazyData = {
   name: 'lazy-data',
   setup(b) {
-    b.onLoad({ filter: /everforge\.data\/[a-z0-9_]+\.js$/ }, async (a) => {
+    b.onLoad({ filter: /everforge-js\.data\/[a-z0-9_]+\.js$/ }, async (a) => {
       const src = await readFile(a.path, 'utf8');
       const open = src.split('VAL: (function () {').length - 1;
       if (open === 0) return undefined;

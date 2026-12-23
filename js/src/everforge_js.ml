@@ -3,7 +3,7 @@
    the OCaml side has none). js/entry.mjs gives these functions their public names and argument
    shapes; js/everforge.d.ts is the hand-written contract, and js/test checks both agree. *)
 
-open Everforge
+open Everforge_js_engine.Everforge
 
 let nullable = Js.Null.fromOption
 let ints l = Array.of_list (List.map Id.Spell.to_int l)

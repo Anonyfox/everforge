@@ -17,6 +17,8 @@ The first release of everforge, World of Warcraft: Forever as a library, on npm 
 - **Tooltips** as the client prints them, with numbers for any inputs or as formulas.
 - **Players:** talent builds with build codes, loadouts, the character sheet with trained
   skills, 101 reference presets of typical real characters, tooltips per character.
+- **OCaml:** the opam package is native only and needs no Melange; it runs on every 64-bit
+  platform OCaml does.
 - **JavaScript:** one self-contained bundle per format (ESM, CommonJS, global) with
   hand-written types; results identical to native OCaml.
 - **Images in the same package:** 1,090 images extracted from the client as lossless WebP:

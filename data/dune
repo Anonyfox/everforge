@@ -6,7 +6,6 @@
 (library
  (name everforge_data)
  (public_name everforge.data)
- (modes :standard melange)
  (libraries everforge_basics)
  (flags
   (:standard -w +a-4-40-41-42-44-45-70 -w -32-33))
