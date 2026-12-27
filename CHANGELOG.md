@@ -26,6 +26,8 @@ is at least a minor version.
   abilities are verified now. Gone from the game: Berserk, Tiger's Fury, Voice of Truth, Improved Seal
   of Fury, Lava Burst, Lightwell, Research. Omen of Clarity, a trainer passive in Forever, is an ability
   again; the client's retired talent nodes had hidden it.
+- Talents: Intimidation no longer requires Bestial Wrath, a talent two rows below it that requires
+  Intimidation. Builds with Intimidation alone are legal again.
 
 ## 0.1.0 (2026-12-23): client build wowf 1.60.1.71346
 

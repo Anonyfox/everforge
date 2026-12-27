@@ -12,7 +12,8 @@
      order.
    - Row: (PosY - lowest PosY of the tree) / 600; column: (PosX - lowest PosX of the block) / 600.
    - Prerequisites: only TraitEdge.Type 2 rows into the node (other edge types are layout);
-     the parent must be fully ranked. Evidence: every threshold anonyfox.com verified (Tactical
+     the parent must be fully ranked. The client also links Bestial Wrath back up to
+     Intimidation, its own prerequisite; a parent in a later row is skipped. Evidence: every threshold anonyfox.com verified (Tactical
      Mastery 5 -> Anger Management, Improved Rend 3 -> Deep Wounds, Sweeping Strikes 1 -> Mortal
      Strike) equals the parent's maximum, while legacy Talent.PrereqRank disagrees in places
      (Illumination). Published slugs that differ from the client's current name come from
@@ -278,9 +279,11 @@ let compute ctx =
           | None -> ())
         with_tab;
       let max_ranks_of = Hashtbl.create 1024 in
+      let y_of = Hashtbl.create 1024 in
       List.iter
-        (fun ((id, _, _, _, _, mr, _, _, _, _, _), _, _) ->
-          Hashtbl.replace max_ranks_of id mr)
+        (fun ((id, _, _, _, y, mr, _, _, _, _, _), _, _) ->
+          Hashtbl.replace max_ranks_of id mr;
+          Hashtbl.replace y_of id y)
         with_tab;
       let nodes =
         List.map
@@ -301,7 +304,8 @@ let compute ctx =
                   let parent = Table.int te "LeftTraitNodeID" e in
                   if
                     Table.int te "Type" e <> 2
-                    || not (Hashtbl.mem max_ranks_of parent)
+                    || (not (Hashtbl.mem max_ranks_of parent))
+                    || Hashtbl.find y_of parent > y
                   then None
                   else
                     let ranks = Hashtbl.find max_ranks_of parent in

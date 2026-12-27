@@ -169,6 +169,13 @@ test('rules: the measured formulas', () => {
   assert.throws(() => R.rageFromDamage({ damage: 1, kind: 'x' }));
 });
 
+test('talents: a requirement never sits in a later row', () => {
+  for (const c of E.classes())
+    for (const { nodes } of E.talentTree(c.slug).tabs)
+      for (const n of nodes)
+        for (const q of n.requires) assert.ok(nodes.find((x) => x.id === q.node).row <= n.row, n.name);
+});
+
 test('CommonJS build matches ESM', () => {
   const C = createRequire(import.meta.url)('../../dist/everforge.cjs');
   assert.deepEqual(C.classes(), E.classes());
