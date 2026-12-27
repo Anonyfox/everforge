@@ -181,6 +181,16 @@ let generate ctx b =
         if sp > 0 then sp else Table.int (fst levels) "BaseLevel" r
     | None -> 0
   in
+  let curated_levels = Hashtbl.create 8 in
+  List.iter
+    (fun (where, s, l) ->
+      if learn_level s = 0 then
+        failwith (sprintf "%s: spell %d has no level in the client" where s);
+      Hashtbl.replace curated_levels s l)
+    (Curation.learn_levels ctx);
+  let learn_level s =
+    Option.value ~default:(learn_level s) (Hashtbl.find_opt curated_levels s)
+  in
   let class_opts = Spells.by_spell ctx "SpellClassOptions" in
   let family_set s =
     match Spells.one class_opts s with
@@ -510,11 +520,20 @@ let generate ctx b =
         Hashtbl.replace scope_slugs (scope ^ "/" ^ generated) ();
         Hashtbl.replace scope_slugs path ();
         let prev = ref 0 in
+        (* A talent grants its first rank when its row opens (10, 15, ... as in
+           [Catalog.Talent.level_for_row]), whatever the client's spell level says; a trainer
+           never teaches a later rank before it. *)
+        let talent_level =
+          Option.map (fun (n : Talents.node) -> 10 + (5 * n.row)) talent
+        in
         let rank_lits =
           List.mapi
             (fun i (n, r) ->
-              ignore i;
-              let learned_at = max 1 (learn_level r.spell) in
+              let learned_at =
+                match talent_level with
+                | Some l when i = 0 -> l
+                | l -> max (Option.value ~default:1 l) (learn_level r.spell)
+              in
               let lit =
                 sprintf
                   "{ number = %d; spell = Id.Spell.Spell %d; learned_at = %d; \

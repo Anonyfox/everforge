@@ -28,6 +28,28 @@ is at least a minor version.
   again; the client's retired talent nodes had hidden it.
 - Talents: Intimidation no longer requires Bestial Wrath, a talent two rows below it that requires
   Intimidation. Builds with Intimidation alone are legal again.
+- Learn levels: a talent's ability is learned when its talent row opens (Stormstrike at 25, not 40;
+  39 abilities moved), and Study at 20, the level of its quest (`curation/learn-levels.tsv`, new).
+- Cast times: shots and stings are instant (0), no longer -1000000.
+- Ranks: Holy Shock has its ranks 2 to 4 back, whose heals live logs show. Quarantined: the 22 top
+  ranks taught only by books from the Ruins of Ahn'Qiraj, a raid Forever has not opened (Frostbolt 11,
+  Fireball 12, Shadow Bolt 10, Healing Wave 10, ...), and Conjure Water 8, whose book is not in the
+  client.
+- Server facts: Grace of Air Totem stacks with Windfury and Flametongue Totem again (Blizzard,
+  2026-10-15).
+- Rules: energy gained makes 0.5 threat a point, not 5 (measured). `rage_from_damage_taken` takes
+  `?attacker_uses_rage` and ends with `()`; JavaScript's `rageFromDamage` takes `attackerUsesRage`.
+  Attackers that use mana or energy give half the rage.
+- Items: Totem of Charged Flames and Mark of Urs'endris.
+- Numbers: the client's 32-bit floats read as the decimals Blizzard typed (13.9, not
+  13.89999961853), and exact halves in damage ranges round to even as documented.
+- Tooltips: `$s` keeps its sign inside expressions, so Flash of Steel, Improved Fire Blast and Turn
+  Evil no longer reduce anything by a negative number.
+- Formulas: a talent's ranks are worked out one by one (Life Tap's "× 1.1/1.2", Improved Slam's
+  "2.5/5.0 sec"), a range between two formulas reads "to" (Eviscerate), and growth counts from the
+  base level like the values.
+- Rules: `Spell_scaling.effect_value` and `effect_range` count level growth from the base level, like
+  every tooltip, and spread only the base points.
 
 ## 0.1.0 (2026-12-23): client build wowf 1.60.1.71346
 

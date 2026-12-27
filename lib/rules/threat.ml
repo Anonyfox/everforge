@@ -3,8 +3,8 @@
     ThreatContainer::selectNextVictim). Taunt sets the caster's threat to the
     highest entry. Per-point threat of healing, resource gains and damage are
     Classic rules; stance, form and talent multipliers come from the client's
-    [MOD_THREAT] auras (mechanics). Historical estimates except the heal and
-    rage rules marked as measured. *)
+    [MOD_THREAT] auras (mechanics). Historical estimates except the heal, rage
+    and energy rules marked as measured. *)
 
 type range = Melee | Ranged
 
@@ -17,7 +17,7 @@ let of_damage ~amount ~multiplier = amount *. multiplier
 let healing_threat_per_point = 0.5
 let mana_gain_threat_per_point = 0.5
 let rage_gain_threat_per_point = 5.0
-let energy_gain_threat_per_point = 5.0
+let energy_gain_threat_per_point = 0.5
 
 (** Threat a point healed for a heal spell: 0.25 for the Paladin's Holy Light,
     Flash of Light and Holy Shock (measured in Forever, wowsims/forever EV-0057
@@ -59,13 +59,13 @@ let source =
   Basics.Provenance.Historical_estimate
     { source = "CMaNGOS Classic ThreatManager; anonyfox.com threat.rs" }
 
-(** The heal and rage threat rules measured in Forever. *)
+(** The heal, rage and energy threat rules measured in Forever. *)
 let measured_source =
   Basics.Provenance.Measured
     {
       date = "2026-11-06";
       note =
-        "Forever: heal threat EV-0057/EV-0058, rage threat EV-0044; \
-         wowsims/forever \
+        "Forever: heal threat EV-0057/EV-0058, rage threat EV-0044, energy \
+         threat EV-0035; wowsims/forever \
          https://github.com/wowsims/forever/tree/master/docs/evidence";
     }

@@ -261,6 +261,8 @@ let () =
     (healing_threat_per_point_of (Spell.get (Id.Spell.v 331)))
     0.5;
   close "bloodrage rage threat" (of_rage_gain ~amount:10. ~enemies:1 ()) 50.;
+  (* EV-0035: Shifting Power's 40 energy made 20 threat. *)
+  close "energy threat" (40. *. energy_gain_threat_per_point) 20.;
   close "white hit rage no threat"
     (of_rage_gain ~source:From_damage ~amount:10. ~enemies:1 ())
     0.
@@ -305,12 +307,17 @@ let () =
     (1.73 *. 1.8);
   (* Taken: 2.5 x (1 - 0.218) = 1.955 x damage / c up to attacker level 38; spells twice. *)
   close "taken white at 32"
-    (rage_from_damage_taken ~attacker_level:32 ~damage:100. ~kind:White_melee)
+    (rage_from_damage_taken ~attacker_level:32 ~damage:100. ~kind:White_melee ())
     (1.955 *. 100. /. rage_conversion ~level:32);
   close "taken spell at 32"
     (rage_from_damage_taken ~attacker_level:32 ~damage:100.
-       ~kind:Spell_or_periodic)
+       ~kind:Spell_or_periodic ())
     (3.91 *. 100. /. rage_conversion ~level:32);
+  (* EV-0052: a mana user's swings read 1.058, its spells 2.06 to 2.10. *)
+  close "taken white from a mana user at 32"
+    (rage_from_damage_taken ~attacker_uses_rage:false ~attacker_level:32
+       ~damage:100. ~kind:White_melee ())
+    (0.9775 *. 100. /. rage_conversion ~level:32);
   close "assumed armor 40"
     (assumed_armor_reduction ~attacker_level:40)
     (0.218 +. (0.021 /. 2.))

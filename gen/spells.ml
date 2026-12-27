@@ -342,7 +342,10 @@ let emit ctx ids tb =
       in
       let cast_ms =
         match Hashtbl.find_opt casts (mi "CastingTimeIndex") with
-        | Some r -> Table.int (table ctx "SpellCastTimes") "Base" r
+        | Some r ->
+            (* -1000000 marks shots and stings, instant casts that leave with the ranged
+               weapon; attribute 0 bit 1 says so too ([Spell.is_ranged_weapon_attack]). *)
+            max 0 (Table.int (table ctx "SpellCastTimes") "Base" r)
         | None -> 0
       in
       let costs =

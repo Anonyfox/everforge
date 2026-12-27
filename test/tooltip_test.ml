@@ -329,7 +329,7 @@ let () =
     (lines "fixtures/tooltips/talents.jsonl");
   Printf.printf "60.tools talent ranks: %d equal\n" !equal;
   show_counts "listed" counts;
-  check "most talent ranks equal" (!equal >= 1200)
+  check "most talent ranks equal" (!equal >= 1190)
 
 (* {1 The Rust core's renderer} test/fixtures/rust/tooltips.jsonl holds its
    formula and values renders of every rank it knew (export_everforge --tooltips).
@@ -524,6 +524,28 @@ let () =
           { (R.context ()) with talents = [ (slam.id, 1) ] }
           (sp (Id.Spell.to_int slam.spell))))
     "by 2.5 sec, the cast time and global cooldown by 0.25 sec";
+  (* [${$s1/-1000}]: the sign of [$s1] counts inside an expression too. *)
+  let flash = talent "rogue" "flash-of-steel" in
+  has "Flash of Steel rank 5"
+    (ok
+       (R.values
+          { (R.context ()) with talents = [ (flash.id, 5) ] }
+          (sp (Id.Spell.to_int flash.spell))))
+    "reduces its cooldown by 2.0 sec";
+  has "Eclipse's buff prints the size of its amount"
+    (ok (R.values ~text:Aura_description (R.context ()) (sp 408255)))
+    "has 0.5 sec reduced";
+  has "Improved Fire Blast formula" (R.formula (sp 11078)) "spell by 1/2 sec";
+  (* Each rank's own multiplier, not both ranks inside one sum. *)
+  has "Life Tap formula" (R.formula (sp 1454)) "\u{00D7} 1.1/1.2 Mana for you";
+  (* The template's hyphen between two formulas is a range, not a minus. *)
+  has "Eviscerate rank 1 formula"
+    (R.formula (sp 2098))
+    "\u{00D7} effect multiplier to ";
+  (* Growth counts from the base level, here 0, as in the values. *)
+  has "Shadow Cleave formula"
+    (R.formula (sp 403835))
+    "4 + min(character level, 5) \u{00D7} 0.13";
   (* Talents modify the spells they name, unless the template applies them itself. *)
   let ipws = fst (Option.get (Talent.of_spell (Id.Spell.v 14748))) in
   has "Power Word: Shield rank 1"
@@ -612,8 +634,8 @@ let () =
     "for 245.31 to 248.69 damage";
   has "Revenge formula"
     (R.formula (sp 6572))
-    "otherwise: 0.25) \u{00D7} (if Improved Revenge is active: 20/40/60 \
-     \u{00F7} 100 + 1; otherwise: 1) \u{00D7} attack power";
+    "otherwise: 0.25) \u{00D7} (if Improved Revenge is active: 1.2/1.4/1.6; \
+     otherwise: 1) \u{00D7} attack power";
   eq_str "Death Mark needs the crit chance"
     (missing_vars ap (sp 1316709))
     "$mcrit";

@@ -182,7 +182,8 @@ let () =
   check "level 1 warrior knows Heroic Strike r1" (knows Class.warrior 1 1 78);
   check "level 1 warrior does not know r2 (level 8)"
     (not (knows Class.warrior 1 1 284));
-  check "level 60 mage knows Frostbolt r11" (knows Class.mage 1 60 25304);
+  check "level 60 mage knows Frostbolt r10, not the AQ book's r11"
+    (knows Class.mage 1 60 10181 && not (knows Class.mage 1 60 25304));
   check "Plate Mail at 40"
     (knows Class.warrior 1 40 750 && not (knows Class.warrior 1 39 750));
   check "Shaman Dual Wield at 1" (knows Class.shaman 2 1 674);

@@ -14,6 +14,7 @@ resolve. Blizzard's own later changes need no file here: the client's hotfix tab
 | `base-attributes.tsv` | Base Strength to Spirit per race, class and level | `scripts/profiles/` (Blizzard's Profile API) |
 | `sheet-curves.tsv` | Per class and level: dodge and crit per Agility, spell crit per Intellect, bases | `scripts/profiles/curves/` |
 | `presets.tsv` | Typical real characters per class, role and level band | `scripts/profiles/presets.py` |
+| `learn-levels.tsv` | The level a player gets a spell where the client's level is not it | Hand |
 | `slugs.tsv` | Public slugs that differ from the generated ones | Hand |
 | `text.tsv` | English text the exports lack: rows and changed templates that only hotfixes carry, in German | Hand |
 | `review/` | The evidence behind availability and corrections | Hand (closed reviews) |
@@ -89,6 +90,12 @@ changed (an export started carrying it: delete the line), or reads other values 
 Measured from real Forever characters through Blizzard's Profile API; how is in
 [`scripts/profiles/README.md`](../scripts/profiles/README.md). Rows below level 10 are Classic's
 values (the API lists no lower character) and say so in their `source` column.
+
+## learn-levels.tsv
+
+`spell	level	source`. An ability's learn level is the client's spell level, or its talent's row; a
+line here replaces the client's level for a spell a quest gives later (Mage Study). `level` is the
+quest's level, as pages about the quest state it. Only proven cases, each with its source.
 
 ## slugs.tsv
 

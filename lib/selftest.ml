@@ -35,7 +35,7 @@ let rules_vector () =
       add (Rules.Armor.reduction ~attacker_level:lvl ~armor:3456.);
       add
         (Rules.Regen.rage_from_damage_taken ~attacker_level:lvl ~damage:500.
-           ~kind:White_melee);
+           ~kind:White_melee ());
       add (Rules.Regen.assumed_armor_reduction ~attacker_level:lvl);
       List.iter
         (fun skill ->

@@ -46,9 +46,9 @@ let () =
 (* Abilities: rank families and paths. *)
 let () =
   let hw = Option.get (Ability.by_path "shaman/restoration/healing-wave") in
-  eq_int "healing wave ranks" (Array.length hw.family.ranks) 10;
+  eq_int "healing wave ranks" (Array.length hw.family.ranks) 9;
   eq_int "healing wave rank 1" (Id.Spell.to_int hw.family.ranks.(0).spell) 331;
-  eq_int "healing wave rank 10 level" hw.family.ranks.(9).learned_at 60;
+  eq_int "healing wave rank 9 level" hw.family.ranks.(8).learned_at 56;
   check "healing wave rank 2 replaces rank 1"
     (match hw.family.ranks.(1).replaces with
     | Some s -> Id.Spell.to_int s = 331
@@ -139,7 +139,67 @@ let () =
   let ca = Option.get (Ability.by_path "hunter/survival/counterattack") in
   eq_int "Counterattack rank 2 from the trainer"
     (Ability.unlock_level ca (Option.get (Ability.rank ca 2)))
-    30
+    30;
+  (* [learned_at] says the same for every family, and no later rank comes before it. *)
+  List.iter
+    (fun (a : Ability.t) ->
+      let r = a.family.ranks in
+      if Option.is_some a.family.talent then (
+        eq_int
+          (a.family.path ^ " learned_at")
+          r.(0).learned_at
+          (Ability.unlock_level a r.(0));
+        Array.iter
+          (fun (x : Ability.rank) ->
+            check
+              (a.family.path ^ " ranks after the talent")
+              (x.learned_at >= r.(0).learned_at))
+          r))
+    (Ability.all ());
+  eq_int "Stormstrike on row 3" (first "shaman/enhancement/stormstrike") 25;
+  (* A quest reward opens with its quest (curation/learn-levels.tsv). *)
+  eq_int "Study from a level 20 quest" (first "mage/comprehension/study") 20
+
+(* Ranks no player can learn stay out of their family; ranks seen in live logs stay in. *)
+let () =
+  let ranks path =
+    Array.length (Option.get (Ability.by_path path)).family.ranks
+  in
+  eq_int "Holy Shock's four ranks" (ranks "paladin/holy/holy-shock") 4;
+  eq_int "Frostbolt without the AQ book" (ranks "mage/frost/frostbolt") 10;
+  eq_int "Conjure Water without the lost book"
+    (ranks "mage/arcane/conjure-water")
+    7
+
+(* Shots and stings leave with the ranged weapon: the client's -1000000 is an instant cast. *)
+let () =
+  List.iter
+    (fun id ->
+      let s = Spell.get (Id.Spell.v id) in
+      eq_int (s.name ^ " is instant") s.cast_time_ms 0;
+      check
+        (s.name ^ " uses the ranged weapon")
+        (Spell.is_ranged_weapon_attack s))
+    [ 1978; 3044; 5116; 3043 ];
+  Spell.iter (fun s ->
+      if s.cast_time_ms < 0 then check (s.name ^ " has no negative cast") false)
+
+(* The client's 32-bit floats read as the decimals Blizzard typed. *)
+let () =
+  let percent id =
+    (List.hd (Spell.get (Id.Spell.v id)).costs).percent_of_base
+  in
+  check "13.9% of base mana" (Float.equal (percent 2643) 13.9);
+  check "5.81% of base mana" (Float.equal (percent 1317257) 5.81)
+
+(* The two quest relics raiders were measured with, and the Bear one beside them. *)
+let () =
+  List.iter
+    (fun (slug, id) ->
+      match Item.by_slug slug with
+      | Some i -> eq_int slug (Id.Item.to_int i.id) id
+      | None -> check slug false)
+    [ ("totem-of-charged-flames", 263412); ("mark-of-ursendris", 263435) ]
 
 (* Chunked lookup: every spell is found through its chunk's bounds; IDs between chunks and
    outside them are not. *)

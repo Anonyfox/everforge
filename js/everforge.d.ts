@@ -571,8 +571,16 @@ export interface Rules {
   spiritHealth(o: { class: string; spirit: number; level?: number }): number;
   /** Rage from a landed white hit; `speed` is the weapon's in seconds. Damage plays no part. */
   rageFromHit(o: { speed: number; offHand?: boolean; twoHand?: boolean; crit?: boolean }): number;
-  /** Rage from damage taken: white hits before armor, other physical hits after it, spells and ticks. */
-  rageFromDamage(o: { damage: number; attackerLevel?: number; kind?: 'white' | 'physical' | 'spell' }): number;
+  /**
+   * Rage from damage taken: white hits before armor, other physical hits after it, spells and ticks.
+   * An attacker that uses mana or energy (`attackerUsesRage: false`) gives half.
+   */
+  rageFromDamage(o: {
+    damage: number;
+    attackerLevel?: number;
+    kind?: 'white' | 'physical' | 'spell';
+    attackerUsesRage?: boolean;
+  }): number;
   /** Share of its spell power coefficient a rank keeps; `maxLevel` is where the rank stops growing. */
   downrank(o: { maxLevel: number; casterLevel?: number; healing?: boolean }): number;
   /** How a swing at a creature resolves; the outcomes sum to 1. Skill defaults to 5 per level. */
@@ -610,7 +618,10 @@ export interface Rules {
     readonly manaPerIntellect: number;
     readonly armorPerAgility: number;
   };
-  /** Threat needed to pull (times the victim's), and threat per point healed or gained. */
+  /**
+   * Threat needed to pull (times the victim's), and threat per point healed or gained. The heal, rage
+   * and energy values are measured (`sources.healingAndRageThreat`).
+   */
   readonly threat: {
     readonly pullMelee: number;
     readonly pullRanged: number;

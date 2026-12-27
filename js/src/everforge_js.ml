@@ -889,14 +889,15 @@ let rage_from_hit seconds off_hand two_hand crit =
     ~hand:(if off_hand then Off_hand else Main_hand)
     ~two_hand ~crit
 
-let rage_from_damage damage attacker_level kind =
-  Rules.Regen.rage_from_damage_taken ~attacker_level ~damage
+let rage_from_damage damage attacker_level kind attacker_uses_rage =
+  Rules.Regen.rage_from_damage_taken ~attacker_uses_rage ~attacker_level ~damage
     ~kind:
       (match kind with
       | "white" -> White_melee
       | "physical" -> Physical_other
       | "spell" -> Spell_or_periodic
       | k -> invalid_arg ("unknown damage kind " ^ k))
+    ()
 
 let downrank healing max_level caster_level =
   Rules.Spell_scaling.downrank_multiplier ~healing ~max_level ~caster_level

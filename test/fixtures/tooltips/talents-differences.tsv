@@ -22,6 +22,11 @@ hunter	Improved Stings	3	60tools-sign-in-expression
 hunter	Rapid Killing	1	60tools-sign-in-expression
 hunter	Rapid Killing	2	60tools-sign-in-expression
 rogue	Blood Splatter	1	60tools-older-data
+rogue	Flash of Steel	1	60tools-sign-in-expression
+rogue	Flash of Steel	2	60tools-sign-in-expression
+rogue	Flash of Steel	3	60tools-sign-in-expression
+rogue	Flash of Steel	4	60tools-sign-in-expression
+rogue	Flash of Steel	5	60tools-sign-in-expression
 priest	Improved Mana Burn	1	60tools-sign-in-expression
 priest	Improved Mana Burn	2	60tools-sign-in-expression
 priest	Soul Warding	1	60tools-sign-in-expression
@@ -66,3 +71,7 @@ druid	Shredding Attacks	3	60tools-sign-in-expression
 paladin	Vindication	1	60tools-growth-from-spell-level
 paladin	Vindication	2	60tools-growth-from-spell-level
 paladin	Vindication	3	60tools-growth-from-spell-level
+paladin	Turn Evil	1	60tools-sign-in-expression
+paladin	Turn Evil	2	60tools-sign-in-expression
+mage	Improved Fire Blast	1	60tools-sign-in-expression
+mage	Improved Fire Blast	2	60tools-sign-in-expression

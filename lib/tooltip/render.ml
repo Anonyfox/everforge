@@ -93,16 +93,21 @@ let times = {js|×|js}
 let divide = {js|÷|js}
 
 (* {1 Values} A value is exact (a range, equal ends for a plain number) or, in
-   formula mode, a printed formula with its loosest operator. *)
+   formula mode, a talent's exact value at each rank or a printed formula with
+   its loosest operator. *)
 
 type prec = Sum | Prod | Atom
-type v = N of float * float | F of string * prec
+type v = N of float * float | Ranks of float list | F of string * prec
 
 let num x = N (x, x)
 
+let ranks = function
+  | x :: rest when List.for_all (Float.equal x) rest -> num x
+  | xs -> Ranks xs
+
 let is_num x = function
   | N (a, b) -> Float.equal a x && Float.equal b x
-  | F _ -> false
+  | Ranks _ | F _ -> false
 
 let paren_if p (s, q) =
   let needs =
@@ -113,6 +118,7 @@ let paren_if p (s, q) =
 let show_formula = function
   | N (a, b) when Float.equal a b -> (format_number a, Atom)
   | N (a, b) -> (format_number a ^ " to " ^ format_number b, Sum)
+  | Ranks xs -> (String.concat "/" (List.map format_number xs), Atom)
   | F (s, p) -> (s, p)
 
 let corners f (al, ah) (bl, bh) =
@@ -122,8 +128,14 @@ let corners f (al, ah) (bl, bh) =
 
 exception Divide_by_zero
 
-let arith (op : T.op) a b =
+let rec arith (op : T.op) a b =
   match (op, a, b) with
+  | _, Ranks xs, N (l, h) when Float.equal l h ->
+      by_rank op (List.map (fun x -> (num x, b)) xs)
+  | _, N (l, h), Ranks ys when Float.equal l h ->
+      by_rank op (List.map (fun y -> (a, num y)) ys)
+  | _, Ranks xs, Ranks ys when List.compare_lengths xs ys = 0 ->
+      by_rank op (List.map2 (fun x y -> (num x, num y)) xs ys)
   | Add, N (al, ah), N (bl, bh) -> N (al +. bl, ah +. bh)
   | Sub, N (al, ah), N (bl, bh) -> N (al -. bh, ah -. bl)
   | Mul, N (al, ah), N (bl, bh) ->
@@ -148,6 +160,14 @@ let arith (op : T.op) a b =
       in
       F (paren_if lp l ^ sym ^ paren_if rp r, p)
 
+(* Every rank's own result: [${$s1/-1000}] over -1000 and -2000 is 1/2. *)
+and by_rank op pairs =
+  ranks
+    (List.filter_map
+       (fun (a, b) ->
+         match arith op a b with N (x, _) -> Some x | Ranks _ | F _ -> None)
+       pairs)
+
 (* {1 State} *)
 
 type mode = Formula | Values of context
@@ -161,6 +181,7 @@ type st = {
   mutable no_power : bool;
       (** The expression adds spell or attack power itself ([$m1+($bh*$bc)]), so
           its tokens leave theirs out. *)
+  mutable bare : bool;  (** The value is a token of its own ([which]). *)
   mutable in_sum : bool;
       (** The value being read is a term of a sum ([1+$18182m1/100]). *)
   mutable reads : (Id.Spell.t * T.var) list;
@@ -222,22 +243,23 @@ let spell_name id =
 
 let physical_only (s : Schema.spell) = not (School.Mask.is_magic s.school)
 
-(* The Rust core's formula text for level growth: "(min(character level, 5) − 1)". *)
+(* Level growth as [Mechanics.Effect.growth_levels] counts it, from the base
+   level: "(min(character level, 5) − 1)". *)
 let level_text (s : Schema.spell) =
   let c = "character level" in
   let c =
-    if s.levels.base > s.levels.spell then
-      Printf.sprintf "max(%s, %d)" c s.levels.base
-    else c
-  in
-  let c =
     if s.levels.max > 0 then Printf.sprintf "min(%s, %d)" c s.levels.max else c
   in
-  if s.levels.spell > 0 then
-    "(" ^ c ^ " " ^ minus ^ " " ^ string_of_int s.levels.spell ^ ")"
+  if s.levels.base > 0 then
+    "(" ^ c ^ " " ^ minus ^ " " ^ string_of_int s.levels.base ^ ")"
   else c
 
-type which = Value | Min | Max
+(* What a token reads of an amount. [$s1] standing alone prints its [Size], as does
+   [$w1], the strength of the buff at hand (Eclipse's [${$w1/$w2/1000}] over -500
+   reads 0.5). [$s1] inside an expression is signed, and the template does the
+   rest: Improved Fire Blast's [${$s1/-1000}] over -2000 reads 2. Wowhead's
+   Forever tooltips agree on all three. *)
+type which = Size | Value | Min | Max
 
 (* Effects whose amount grows with spell power and attack power: damage, heals,
    leeches, absorbs and damage shields, direct or through an aura. Others carry
@@ -375,15 +397,9 @@ let talent_values st (s : Schema.spell) (e : Schema.spell_effect) =
   | _ -> None
 
 let effect_amount st (s : Schema.spell) (e : Schema.spell_effect) which =
+  let abs_ = match which with Size -> Float.abs | _ -> Fun.id in
   match talent_values st s e with
-  | Some (v :: rest) ->
-      let f = match which with Value -> Float.abs | Min | Max -> Fun.id in
-      if List.for_all (Float.equal v) rest then num (f v)
-      else
-        F
-          ( String.concat "/"
-              (List.map (fun x -> format_number (f x)) (v :: rest)),
-            Atom )
+  | Some (_ :: _ as xs) -> ranks (List.map abs_ xs)
   | Some [] | None -> (
       let scales = scales_with_power e && not st.no_power in
       let sp_fix, ap_fix = corrected_coefficients s e in
@@ -398,18 +414,18 @@ let effect_amount st (s : Schema.spell) (e : Schema.spell_effect) which =
         | Some c -> c
         | None -> if scales then e.bonus_coefficient_from_ap else 0.
       in
-      let abs_ = match which with Value -> Float.abs | Min | Max -> Fun.id in
       let half = e.variance /. 2. in
       match st.mode with
       | Formula ->
           let base =
             match which with
-            | Value -> e.base_points
+            | Size | Value -> e.base_points
             | Min -> e.base_points *. (1. -. half)
             | Max -> e.base_points *. (1. +. half)
           in
           (match which with
-          | Value when not (Float.equal e.variance 0.) -> st.varies <- true
+          | (Size | Value) when not (Float.equal e.variance 0.) ->
+              st.varies <- true
           | _ -> ());
           let terms =
             (if Float.equal e.real_points_per_level 0. then []
@@ -436,7 +452,7 @@ let effect_amount st (s : Schema.spell) (e : Schema.spell_effect) which =
           in
           let lo, hi =
             match which with
-            | Value -> (a.min, a.max)
+            | Size | Value -> (a.min, a.max)
             | Min -> (a.min, a.min)
             | Max -> (a.max, a.max)
           in
@@ -452,7 +468,8 @@ let effect_amount st (s : Schema.spell) (e : Schema.spell_effect) which =
           in
           let f x =
             match which with
-            | Value -> Float.abs x +. Float.abs bonus
+            | Size | Value ->
+                abs_ (Float.copy_sign (Float.abs x +. Float.abs bonus) x)
             | Min | Max -> x +. bonus
           in
           let l = f lo and h = f hi in
@@ -547,9 +564,12 @@ let rec var st (self : Schema.spell) (r : T.spell_ref) (x : T.var) : v =
       in
       match x with
       | Effect_value i | Aura_amount i ->
+          let which =
+            match x with Effect_value _ when not st.bare -> Value | _ -> Size
+          in
           need "no such effect"
             (Option.map
-               (fun e -> weapon_scaled st s e (effect_amount st s e Value))
+               (fun e -> weapon_scaled st s e (effect_amount st s e which))
                (eff i))
       | Effect_min i ->
           need "no such effect"
@@ -564,7 +584,7 @@ let rec var st (self : Schema.spell) (r : T.spell_ref) (x : T.var) : v =
                 Float.of_int
                   (Float.to_int (d *. 1000. /. float_of_int e.aura_period_ms))
               in
-              arith Mul (effect_amount st s e Value) (num ticks)
+              arith Mul (effect_amount st s e Size) (num ticks)
           | _ -> need "not periodic, or no duration" None)
       | Period i ->
           need "not periodic"
@@ -751,6 +771,7 @@ let rec expr st (self : Schema.spell) (e : T.expr) : v =
   | Neg a -> (
       match expr st self a with
       | N (l, h) -> N (-.h, -.l)
+      | Ranks xs -> Ranks (List.map Float.neg xs)
       | F (s, p) -> F (minus ^ paren_if Atom (s, p), Prod))
   | Binop (op, a, b) -> (
       let outer = st.in_sum in
@@ -827,13 +848,13 @@ and named st (self : Schema.spell) n =
       | Some nodes -> (
           match T.expr_of nodes with
           | Some e -> (
+              st.bare <- false;
               match (st.mode, expr st self e) with
-              | Formula, N (a, b) -> N (a, b)
-              | Formula, F (s, p) -> (
+              | Formula, ((Ranks _ | F _) as v) -> (
                   match variable_label n with
                   | Some l -> F (l, Atom)
-                  | None -> F (s, p))
-              | Values _, v -> v)
+                  | None -> v)
+              | _, v -> v)
           | None ->
               miss st ("$<" ^ n ^ ">") "variable is not a number";
               F (n, Atom))
@@ -1013,6 +1034,10 @@ let rec render_nodes st (self : Schema.spell) depth (nodes : T.t) : segment list
   let last = ref None in
   let rec go = function
     | [] -> ()
+    | (T.Value _ as v) :: T.Text "-" :: (T.Value _ :: _ as rest)
+      when match st.mode with Formula -> true | Values _ -> false ->
+        (* A range: between two formulas a hyphen would read as a minus. *)
+        go (v :: T.Text " to " :: rest)
     | node :: rest ->
         let next_text = match rest with T.Text t :: _ -> t | _ -> "" in
         (* [$t3 $lsecond:seconds;] brings its own unit. *)
@@ -1030,6 +1055,7 @@ let rec render_nodes st (self : Schema.spell) depth (nodes : T.t) : segment list
             last := None;
             emit (Plain "until canceled")
         | Value { expr = e; precision; bare } -> (
+            st.bare <- bare;
             let v =
               if (not bare) && adds_power (Lazy.force defs) e then (
                 st.no_power <- true;
@@ -1049,6 +1075,7 @@ let rec render_nodes st (self : Schema.spell) depth (nodes : T.t) : segment list
                     | v -> arith op v (num f))
                 | _ -> expr st self e
             in
+            st.bare <- false;
             (* A bare token prints its size; the sign is for expressions. Forever's
                templates rely on both: Benediction's "by $m1%" holds -2 and reads
                2%, Improved Slam's "${$m1/-1000}.2 sec" divides -250 by -1000. *)
@@ -1058,11 +1085,7 @@ let rec render_nodes st (self : Schema.spell) depth (nodes : T.t) : segment list
                   N
                     ( Float.min (Float.abs lo) (Float.abs hi),
                       Float.max (Float.abs lo) (Float.abs hi) )
-              | F (s, Atom)
-                when bare && String.contains s '/'
-                     && not (String.contains s ' ') ->
-                  (* A talent's per-rank values, "-2/-4/-6". *)
-                  F (String.concat "" (String.split_on_char '-' s), Atom)
+              | Ranks xs when bare -> Ranks (List.map Float.abs xs)
               | v -> v
             in
             let unit_ () =
@@ -1072,6 +1095,14 @@ let rec render_nodes st (self : Schema.spell) depth (nodes : T.t) : segment list
               | _ -> `None
             in
             match v with
+            | Ranks xs ->
+                let shown =
+                  match precision with
+                  | Some p -> fixed p
+                  | None -> format_number
+                in
+                last := None;
+                emit (Plain (String.concat "/" (List.map shown xs)))
             | F (s, _) ->
                 (* "$c Mana": the label already ends with the word. *)
                 let s =
@@ -1289,6 +1320,7 @@ let run mode ?(text = Description) (s : Schema.spell) =
       missing = [];
       varies = false;
       no_power = false;
+      bare = false;
       in_sum = false;
       reads;
       mods;

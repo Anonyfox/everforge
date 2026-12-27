@@ -49,21 +49,23 @@ let proc_chance_rank_multiplier (a : Catalog.Ability.t)
   proc_chance_multiplier ~learned_at:r.learned_at ~caster_level
     ~is_highest:highest
 
-let effect_value (s : Schema.spell) (e : Schema.spell_effect) ~caster_level =
-  if Float.equal e.real_points_per_level 0. then e.base_points
-  else
-    (* anonyfox.com client_levels.rs: clamp to the base level, cap at the maximum level,
-       growth counted from the spell level. *)
-    let level = max s.levels.base caster_level in
-    let level = if s.levels.max > 0 then min level s.levels.max else level in
-    e.base_points
-    +. (e.real_points_per_level *. float_of_int (level - s.levels.spell))
+(* Levels count from the base level up to the maximum level, as measured (EV-0257) and as
+   [Mechanics.Effect.growth_levels] counts them. *)
+let growth (s : Schema.spell) (e : Schema.spell_effect) ~caster_level =
+  let level =
+    if s.levels.max > 0 then min caster_level s.levels.max else caster_level
+  in
+  e.real_points_per_level *. float_of_int (max 0 (level - s.levels.base))
+
+let effect_value s (e : Schema.spell_effect) ~caster_level =
+  e.base_points +. growth s e ~caster_level
 
 let effect_range s (e : Schema.spell_effect) ~caster_level =
-  let v = effect_value s e ~caster_level in
-  let half = e.variance /. 2. in
-  if Float.equal half 0. then (v, v)
-  else (Float.round (v *. (1. -. half)), Float.round (v *. (1. +. half)))
+  let up = growth s e ~caster_level and half = e.variance /. 2. in
+  if Float.equal half 0. then (e.base_points +. up, e.base_points +. up)
+  else
+    ( Float.round ((e.base_points *. (1. -. half)) +. up),
+      Float.round ((e.base_points *. (1. +. half)) +. up) )
 
 let downrank_source =
   Provenance.Measured

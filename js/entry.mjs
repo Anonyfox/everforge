@@ -139,7 +139,8 @@ export const rules = Object.freeze({
   spiritMana: ({ spirit }) => b.spirit_mana(spirit),
   spiritHealth: ({ class: c, spirit, level = 60 }) => b.spirit_health(c, spirit, level),
   rageFromHit: ({ speed, offHand = false, twoHand = false, crit = false }) => b.rage_from_hit(speed, offHand, twoHand, crit),
-  rageFromDamage: ({ damage, attackerLevel = 60, kind = 'white' }) => b.rage_from_damage(damage, attackerLevel, kind),
+  rageFromDamage: ({ damage, attackerLevel = 60, kind = 'white', attackerUsesRage = true }) =>
+    b.rage_from_damage(damage, attackerLevel, kind, attackerUsesRage),
   downrank: ({ maxLevel, casterLevel = 60, healing = true }) => b.downrank(healing, maxLevel, casterLevel),
   meleeTable: ({ attack = 'white', attackerLevel = 60, weaponSkill = 5 * attackerLevel, defenderLevel = attackerLevel, fromBehind = true, blocks = false, hit = 0, crit = 0 } = {}) =>
     b.melee_table(attack, attackerLevel, weaponSkill, defenderLevel, fromBehind, blocks, hit, crit),

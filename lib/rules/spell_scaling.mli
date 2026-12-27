@@ -55,8 +55,8 @@ val proc_chance_rank_multiplier :
 val effect_value :
   Schema.spell -> Schema.spell_effect -> caster_level:int -> float
 (** The effect's base value at a caster level: base points plus growth per level
-    above the spell level, capped at its maximum level. The midpoint of the
-    roll; see [effect_range]. *)
+    above the base level, capped at its maximum level. The midpoint of the roll;
+    see [effect_range]. *)
 
 val effect_range :
   Schema.spell -> Schema.spell_effect -> caster_level:int -> float * float

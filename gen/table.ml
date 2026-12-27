@@ -119,9 +119,20 @@ let int t c =
   let f = str t c in
   fun r -> match f r with "" -> 0 | s -> int_of_string s
 
+(* The client stores 32-bit floats and the export prints their noise (13.89999961853 for
+   13.9): take the shortest decimal that is the same 32-bit float. *)
+let float32 s =
+  let bits x = Int32.bits_of_float x and x = float_of_string s in
+  let rec shortest digits =
+    let y = float_of_string (Printf.sprintf "%.*g" digits x) in
+    if digits >= 9 || Int32.equal (bits x) (bits y) then y
+    else shortest (digits + 1)
+  in
+  shortest 1
+
 let float t c =
   let f = str t c in
-  fun r -> match f r with "" -> 0. | s -> float_of_string s
+  fun r -> match f r with "" -> 0. | s -> float32 s
 
 (* Rows keyed by an integer column; later rows win, matching how the client resolves duplicates. *)
 let index t c =

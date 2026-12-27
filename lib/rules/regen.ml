@@ -176,13 +176,17 @@ type damage_taken =
       (** Any other physical direct hit; [damage] after armor and block. *)
   | Spell_or_periodic  (** Any other school, or a periodic tick. *)
 
-(** Rage from damage taken. A full block, miss or avoid grants none (pass 0). *)
-let rage_from_damage_taken ~attacker_level ~damage ~kind =
+(** Rage from damage taken. A full block, miss or avoid grants none (pass 0). An
+    attacker whose power is mana or energy gives about half: 0.50 to 0.55
+    measured for warriors and bears (EV-0048, EV-0052). *)
+let rage_from_damage_taken ?(attacker_uses_rage = true) ~attacker_level ~damage
+    ~kind () =
   let base =
     2.5
     *. (1. -. assumed_armor_reduction ~attacker_level)
     *. Float.max 0. damage
     /. rage_conversion ~level:attacker_level
+    *. if attacker_uses_rage then 1. else 0.5
   in
   match kind with
   | White_melee -> base

@@ -22,6 +22,17 @@ let slug_overrides ctx =
     | _, generated :: slug :: _ -> (generated, slug)
     | where, _ -> failwith (where ^ ": expected generated_path, slug, note"))
 
+(* curation/learn-levels.tsv: spell -> learn level, where the client's level is not when a
+   player gets the spell (quest rewards). *)
+let learn_levels ctx =
+  rows ctx "learn-levels.tsv"
+  |> List.map (function
+    | where, [ spell; level; source ] when source <> "" -> (
+        match (int_of_string_opt spell, int_of_string_opt level) with
+        | Some s, Some l when l >= 1 && l <= 60 -> (where, s, l)
+        | _ -> failwith (where ^ ": expected a spell ID and a level 1 to 60"))
+    | where, _ -> failwith (where ^ ": expected spell, level, source"))
+
 type availability = {
   spell : int;
   status : string;

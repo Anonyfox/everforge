@@ -658,7 +658,19 @@ let () =
    built by scripts/port-corrections.mjs from curation/review/corrections/). *)
 let () =
   let all = Correction.all () in
-  eq_int "corrections" (List.length all) 244;
+  eq_int "corrections" (List.length all) 243;
+  (* Blizzard, 2026-10-15: Grace of Air stacks with Windfury and Flametongue Totem again; those
+     two still exclude each other. *)
+  let excludes id =
+    Correction.of_spell (Id.Spell.v id)
+    |> List.filter_map (fun (c : Correction.t) ->
+        match c.field with
+        | Correction.Rule "non_stacking_with" -> Some c.params
+        | _ -> None)
+  in
+  check "Windfury Totem excludes Flametongue only"
+    (List.equal String.equal (excludes 8512) [ {|{"spells":[8227]}|} ]);
+  check "Grace of Air excludes nothing" (List.is_empty (excludes 8835));
   List.iter
     (fun (c : Correction.t) ->
       let name =
@@ -719,5 +731,29 @@ let () =
      with
     | Some c -> contains c.params "[68,136,204]"
     | None -> false)
+
+(* The rules' level growth and the tooltips' are the same numbers, for every ability rank. *)
+let () =
+  List.iter
+    (fun (a : Ability.t) ->
+      Array.iter
+        (fun (r : Ability.rank) ->
+          let s = Spell.get r.spell in
+          Array.iter
+            (fun (e : Schema.spell_effect) ->
+              List.iter
+                (fun level ->
+                  let m = Effect.base_amount s e ~level ~combo_points:0 in
+                  let v =
+                    Rules.Spell_scaling.effect_value s e ~caster_level:level
+                  in
+                  check
+                    (Printf.sprintf "growth of spell %d effect %d at %d"
+                       (Id.Spell.to_int r.spell) e.index level)
+                    (Float.abs (v -. ((m.min +. m.max) /. 2.)) < 1e-6))
+                [ 1; 10; 33; 60 ])
+            s.effects)
+        a.family.ranks)
+    (Ability.all ())
 
 let () = finish ()

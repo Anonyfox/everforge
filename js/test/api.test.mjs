@@ -39,6 +39,9 @@ test('spells and abilities', () => {
   assert.ok(E.abilities({ race: 'orc' }).some((a) => a.slug === 'blood-fury'));
   assert.ok(E.searchSpells('healing wave').every((s) => s.name.toLowerCase().includes('healing wave')));
   assert.equal(E.spell(-1), null);
+  assert.equal(E.spell(3044).castTimeMs, 0); // Arcane Shot leaves with the ranged weapon
+  assert.equal(E.ability('stormstrike', { class: 'shaman' }).ranks[0].learnedAt, 25); // its talent's row
+  assert.equal(E.ability('holy-shock', { class: 'paladin' }).ranks.length, 4);
 });
 
 test('talents: trees and builds', () => {
@@ -156,6 +159,9 @@ test('rules: the measured formulas', () => {
   near(R.spiritMana({ spirit: 150 }), 125);
   near(R.rageFromHit({ speed: 2.6 }), 8.996);
   near(R.rageFromHit({ speed: 3.3, twoHand: true, crit: true }), 29.7);
+  const taken = R.rageFromDamage({ damage: 500 });
+  near(R.rageFromDamage({ damage: 500, attackerUsesRage: false }), taken / 2);
+  assert.equal(R.threat.perEnergy, 0.5);
   near(R.downrank({ maxLevel: 38 }), 0.5);
   assert.equal(R.downrank({ maxLevel: 6, healing: false }), 1);
   const t = R.meleeTable({ defenderLevel: 63, crit: 0.3 });

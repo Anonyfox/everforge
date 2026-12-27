@@ -27,7 +27,7 @@
       in
       let rank = Ability.highest_rank hw ~level:60 |> Option.get in
       Sheet.tooltip sheet (Ability.spell rank)
-    (* Ok "Heals a friendly target for 1508 to 1722." *)
+    (* Ok "Heals a friendly target for 1277 to 1455." *)
     ]}
 
     The same program runs as [examples/quickstart.ml].

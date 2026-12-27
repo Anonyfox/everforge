@@ -53,9 +53,9 @@ sheet(shaman).mana;                                        // 2485
 
 const wave = ability('healing-wave', { class: 'shaman' }).ranks.at(-1).spell;
 tooltip(wave, { character: shaman }).text;
-// "Heals a friendly target for 1508 to 1722."
+// "Heals a friendly target for 1277 to 1455."
 formula(wave);
-// "Heals a friendly target for 1615 + (min(character level, 65) − 60) × 5.5 + spell power × 0.857.
+// "Heals a friendly target for 1344 + (min(character level, 61) − 56) × 5.5 + spell power × 0.857.
 //  Actual amount varies."
 
 talentBuild('7...05', { level: 12 }).errors;               // ["5 talent points spent, 3 available at this level"]
@@ -95,7 +95,7 @@ No install, no bundler. This is a complete, working tooltip widget:
     <img src="${assetUrl(fireball.icon)}" width="36" height="36" alt="">
     <strong>${fireball.name}</strong> ${fireball.rank}
     <p>${tooltip(fireball.id, { spellPower: 300 }).text}</p>`;
-  // Hurls a fiery ball that causes 725 to 841 Fire damage and an additional 60 Fire damage over 8 sec.
+  // Hurls a fiery ball that causes 697 to 805 Fire damage and an additional 56 Fire damage over 8 sec.
 </script>
 ```
 
@@ -121,7 +121,7 @@ let () =
   let hw = Ability.by_slug ~class_:Class.shaman "healing-wave" |> Option.get in
   let rank = Ability.highest_rank hw ~level:60 |> Option.get in
   match Sheet.tooltip sheet (Ability.spell rank) with
-  | Ok text -> print_endline text            (* Heals a friendly target for 1508 to 1722. *)
+  | Ok text -> print_endline text            (* Heals a friendly target for 1277 to 1455. *)
   | Error missing -> ignore missing          (* inputs the template needs, by name *)
 ```
 
@@ -133,14 +133,14 @@ The facade [`lib/everforge.ml`](lib/everforge.ml) lists every module, layer by l
 | | |
 | --- | --- |
 | **Classes and races** | 9 classes and 10 races with colours, powers, the classes each race may play, portraits |
-| **Spells** | 4,665: every rank of every class, racial, pet and talent spell, with effects, costs, cooldowns, ranges and durations |
-| **Abilities** | 1,329 rank families ("Healing Wave", ranks 1 to 10), each with learn levels and evidence that Forever players can learn it |
+| **Spells** | 4,667: every rank of every class, racial, pet and talent spell, with effects, costs, cooldowns, ranges and durations |
+| **Abilities** | 1,329 rank families ("Healing Wave", ranks 1 to 9), each with learn levels and evidence that Forever players can learn it |
 | **Talents** | 467 nodes in 9 trees, per-rank values from the client's curves, build codes, legality per level |
-| **Items** | 69 curated items, 3 sets and 333 enchants with derived stats ([curation/scope](curation/scope)) |
+| **Items** | 71 curated items, 3 sets and 333 enchants with derived stats ([curation/scope](curation/scope)) |
 | **Rules** | Attributes and base stats, armor, attack tables, resistances, threat, regeneration and rage, spell scaling and downranking, item stats, weapon damage, movement: `rules` in JavaScript |
 | **Tooltips** | Every template rendered as the client prints it, with numbers for any inputs, for a character, or as formulas |
 | **Character sheets** | Health, mana, attributes, attack and spell power, crit, hit, haste, avoidance, resistances, regeneration, weapons |
-| **Server facts** | 244 rules and numbers the client lacks (threat, coefficients, proc chances), each with source, date and note: `corrections(id)`, in OCaml `Correction` |
+| **Server facts** | 243 rules and numbers the client lacks (threat, coefficients, proc chances), each with source, date and note: `corrections(id)`, in OCaml `Correction` |
 | **Presets** | 101 typical real characters per class, role and level band, ready to compute with |
 | **Images** | 1,090 images from the client: every icon the data uses, class and race portraits, faction emblems, talent backgrounds, role, school and resistance icons |
 | **Random numbers** | A seeded generator with the same stream in OCaml and JavaScript, so a sim gives equal results natively and in the browser |
