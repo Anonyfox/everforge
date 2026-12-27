@@ -116,13 +116,12 @@ let sheet_source =
 (* {1 Level and class bases} Fitted on Forever character profiles (Blizzard's Profile API,
    3,000 characters, 2026-12-13; scripts/profiles); see the .mli. *)
 
-let attack_power_from_level ~class_ ?(form = Humanoid) ~level () =
+let attack_power_from_level ~class_ ~level =
   let l = float_of_int level in
-  match (Id.Class.to_int class_, form) with
-  | (1 | 2), _ -> (3. *. l) -. 20.
-  | (3 | 4 | 7), _ -> (2. *. l) -. 20.
-  | 11, (Cat | Bear) -> (2. *. l) -. 20.
-  | 11, _ -> -20.
+  match Id.Class.to_int class_ with
+  | 1 | 2 -> (3. *. l) -. 20.
+  | 3 | 4 | 7 -> (2. *. l) -. 20.
+  | 11 -> -20.
   | _ -> -10.
 
 let ranged_attack_power_from_level ~class_ ~level =

@@ -5,6 +5,11 @@ is at least a minor version.
 
 ## Unreleased
 
+- Armor: the constant is 400 + 85 × attacker level at every level, so 5,500 at 60 (was 5,882.5) and
+  5,755 for a boss of level 63 (was 7,285). Combat logs read Faerie Fire's 505 armor as 506 with it.
+- Druid forms on the character sheet: attack power from the level and from Agility counted twice in
+  Cat, Bear and Dire Bear Form, and the bears' extra health was missing.
+  `Rules.Attributes.attack_power_from_level` lost its `?form`.
 - Cooldowns: `Spell.cooldown_ms` (new) and JavaScript's `cooldownMs` are the longer of a spell's own
   cooldown and its category's, so Vanish, the Shocks, the Hunter's traps and every other spell that
   keeps it on the category no longer show 0.

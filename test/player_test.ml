@@ -643,4 +643,28 @@ let () =
     (Float.abs (Sheet.crit_multiplier ~spell:ms sh `Melee -. 2.2) < 1e-9);
   check "melee base" (Float.equal (Sheet.crit_multiplier sh `Melee) 2.)
 
+(* {1 Druid forms} The level 60 values are what each form's tooltip says it adds: Cat Form 120
+   attack power plus Agility, Bear Form 120 attack power and 560 health, Dire Bear Form 180 and
+   1,240. *)
+let () =
+  let sheet form =
+    Sheet.of_character
+      (Character.make ~class_:Class.druid ~race:(Id.Race.v 4) ~level:60 ?form ())
+  in
+  let bare = sheet None in
+  let close name a b =
+    check (Printf.sprintf "%s: %g" name a) (Float.equal a b)
+  in
+  List.iter
+    (fun (name, form, ap, health) ->
+      let s = sheet (Some form) in
+      close (name ^ " attack power") (s.attack_power -. bare.attack_power) ap;
+      close (name ^ " health") (s.health -. bare.health) health)
+    [
+      ("Cat Form", 1, 120. +. bare.primary.(1), 0.);
+      ("Bear Form", 5, 120., 560.);
+      ("Dire Bear Form", 8, 180., 1240.);
+      ("Travel Form", 3, 0., 0.);
+    ]
+
 let () = finish ()

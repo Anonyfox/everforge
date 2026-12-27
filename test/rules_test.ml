@@ -127,10 +127,8 @@ let () =
     (Printf.sprintf "%.2f" (100. *. reduction ~attacker_level:20 ~armor:1208.))
     "36.52";
   close "armor cap" (reduction ~attacker_level:20 ~armor:10_000.) 0.75;
-  close "constant 60" (constant ~attacker_level:60) 5882.5;
-  close "constant 63 (boss)"
-    (constant ~attacker_level:63)
-    (400. +. (85. *. 63.) +. (4.5 *. 85. *. 4.));
+  close "constant 60" (constant ~attacker_level:60) 5500.;
+  close "constant 63 (boss)" (constant ~attacker_level:63) 5755.;
   close ~eps:1e-6 "armor_for inverts"
     (reduction ~attacker_level:60
        ~armor:(armor_for ~attacker_level:60 ~reduction:0.4))

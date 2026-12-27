@@ -414,7 +414,7 @@ let add_aura ?(weapon_only = false) ?(off_hand = false) ?(ranged = false) a
   | 47 -> a.parry <- a.parry +. v
   | 51 -> a.block <- a.block +. v
   | 30 -> if m0 = 95 then a.defense <- a.defense +. v
-  | 34 -> a.health <- a.health +. v
+  | 34 | 230 -> a.health <- a.health +. v
   | 133 -> a.health_pct <- a.health_pct *. pct
   | 35 -> if m0 = 0 then a.mana <- a.mana +. v
   | 132 -> if m0 = 0 then a.mana_pct <- a.mana_pct *. pct
@@ -720,17 +720,12 @@ let compute (c : Character.t) (g : gear) =
        +. A.armor_from_agility agi +. a.armor_flat)
       *. a.armor_total_pct)
   in
-  let form =
-    match c.form with
-    | Some 1 -> A.Cat
-    | Some (5 | 8) -> A.Bear
-    | Some _ -> A.Other_form
-    | None -> A.Humanoid
-  in
+  (* A form's attack power and health come from its passive spell above, so the rules are asked for
+     the druid outside any form. *)
   let attack_power =
     Float.floor
-      ((A.attack_power_from_level ~class_ ~form ~level ()
-       +. A.melee_attack_power ~class_ ~form ~strength:str ~agility:agi ()
+      ((A.attack_power_from_level ~class_ ~level
+       +. A.melee_attack_power ~class_ ~strength:str ~agility:agi ()
        +. a.ap)
       *. a.ap_pct)
   in
