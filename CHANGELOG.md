@@ -18,6 +18,8 @@ is at least a minor version.
   5,755 for a boss of level 63 (was 7,285). Combat logs read Faerie Fire's 505 armor as 506 with it.
 - Hit: the first 1% of hit from gear counts against enemies three levels above too, so special attacks
   cannot miss a raid boss from 8% (was 9%).
+- Spell hit: 17% makes every spell land on a raid boss; Classic's last 1% of misses is gone (none in 1,751
+  logged spells). Against players the 99% limit stays.
 - Druid forms on the character sheet: attack power from the level and from Agility counted twice in
   Cat, Bear and Dire Bear Form, and the bears' extra health was missing.
   `Rules.Attributes.attack_power_from_level` lost its `?form`.

@@ -83,8 +83,9 @@ val spell_hit :
   defender_is_player:bool ->
   hit_bonus:float ->
   float
-(** Chance to land a spell (at most 99%). Resistance partials are [Resistance].
-*)
+(** Chance to land a spell: up to 100% on creatures (counted in logs, 17% hit on
+    a raid boss), at most 99% on players (Classic's rule, not counted in
+    Forever). Resistance partials are [Resistance]. *)
 
 val expected_crit_multiplier :
   crit_chance:float -> crit_multiplier:float -> float

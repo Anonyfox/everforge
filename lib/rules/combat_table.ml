@@ -101,7 +101,11 @@ let spell_hit ~attacker_level ~defender_level ~defender_is_player ~hit_bonus =
       0.06
       +. ((if defender_is_player then 0.07 else 0.11) *. float_of_int (gap - 2))
   in
-  let miss = Float.max 0.01 (Float.max 0.01 miss -. hit_bonus) in
+  (* Classic always kept 1% of misses. Forever does not against creatures: mages with 17% hit or more
+     missed none of 1,751 spells on raid bosses (askmrrobot.com/forever/mechanics/spell-hit-cap,
+     15 December 2026). Against players nobody has counted, so Classic's rule stands. *)
+  let least = if defender_is_player then 0.01 else 0. in
+  let miss = Float.max least (Float.max 0.01 miss -. hit_bonus) in
   1. -. miss
 
 let expected_crit_multiplier ~crit_chance ~crit_multiplier =

@@ -193,9 +193,17 @@ let () =
     (spell_hit ~attacker_level:60 ~defender_level:60 ~defender_is_player:false
        ~hit_bonus:0.)
     0.96;
-  close ~eps:1e-12 "spell hit cap 99%"
-    (spell_hit ~attacker_level:60 ~defender_level:60 ~defender_is_player:false
+  close ~eps:1e-12 "spell hit cap 99% on players"
+    (spell_hit ~attacker_level:60 ~defender_level:60 ~defender_is_player:true
        ~hit_bonus:0.2)
+    0.99;
+  close ~eps:1e-12 "17% hit never misses a raid boss"
+    (spell_hit ~attacker_level:60 ~defender_level:63 ~defender_is_player:false
+       ~hit_bonus:0.17)
+    1.;
+  close ~eps:1e-12 "16% hit misses 1%"
+    (spell_hit ~attacker_level:60 ~defender_level:63 ~defender_is_player:false
+       ~hit_bonus:0.16)
     0.99;
   close ~eps:1e-12 "crit multiplier"
     (expected_crit_multiplier ~crit_chance:0.2 ~crit_multiplier:2.)
