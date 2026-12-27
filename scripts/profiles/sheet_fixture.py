@@ -81,7 +81,7 @@ def parse_static(text, t):
 # {Client data} Equip spells and set bonuses come from the client's own tables (with the hotfix
 # cache), not from texts: the API leaves some out (caster weapons' hidden spell power).
 import gzip, csv as _csv
-D = 'inputs/wowf-1.60.1.71346/'
+D = 'inputs/wowf-1.60.1.71619/'
 def table(name, key='ID'):
     rows = {}
     with gzip.open(D + name + '.csv.gz', 'rt') as f:

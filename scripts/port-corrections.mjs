@@ -11,7 +11,7 @@ import { gunzipSync } from 'node:zlib';
 
 const dir = 'curation/review/corrections';
 const spells = new Set(
-  gunzipSync(readFileSync('inputs/wowf-1.60.1.71346/SpellName.csv.gz')).toString().trim().split('\n').slice(1).map((l) => +l.split(',')[0]),
+  gunzipSync(readFileSync('inputs/wowf-1.60.1.71619/SpellName.csv.gz')).toString().trim().split('\n').slice(1).map((l) => +l.split(',')[0]),
 );
 const inputs = new Map();
 for (const f of readdirSync(dir).filter((f) => f.endsWith('.input.jsonl')))

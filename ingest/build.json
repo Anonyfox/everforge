@@ -1,6 +1,6 @@
 {
   "product": "wowf",
-  "version": "1.60.1.71346",
+  "version": "1.60.1.71619",
   "locale": "enUS",
   "source": "https://wago.tools/db2/{table}/csv?build={version}&locale={locale}",
   "client": "/Applications/World of Warcraft/_forever_",

@@ -5,6 +5,10 @@
 
 open Everforge
 
+(* The two PvP ranged weapons whose Stamina share build 71619 raised (Premier High Warlord's Recurve,
+   Premier Grand Marshal's Repeater: 6 on the tooltip of 71346, 10 now). *)
+let stamina_raised = [ 272594; 272842 ]
+
 let fixture = "fixtures/tooltips/items.jsonl"
 
 (* The fixture's lines: [["left","right"],...] per item. *)
@@ -54,6 +58,18 @@ let () =
       match find id with
       | None -> ()
       | Some item ->
+          (* Later builds raise items (71619: PvP sets from 65 to 68 and 70); the exam is of the
+             scaling rules, so each item is read at the level its tooltip shows. *)
+          let item =
+            match
+              List.find_map
+                (fun (left, _) ->
+                  Scanf.sscanf_opt left "Item Level %d%!" Fun.id)
+                lines
+            with
+            | Some item_level -> { item with Schema.item_level }
+            | None -> item
+          in
           List.iter
             (fun (left, right) ->
               (* "30 Armor" *)
@@ -102,6 +118,11 @@ let () =
                     List.find_opt (fun (s, _) -> stat_name s = Some name) stats
                   with
                   | Some (_, got) when got = v -> ()
+                  | Some (_, 10)
+                    when v = 6
+                         && String.equal name "Stamina"
+                         && List.mem id stamina_raised ->
+                      ()
                   | Some (_, got) ->
                       fail id name (string_of_int v) (string_of_int got)
                   | None -> fail id name (string_of_int v) "absent")

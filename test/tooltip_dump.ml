@@ -106,8 +106,9 @@ let () =
                      s))
       in
       Printf.printf
-        "{\"talent_node\":%d,\"class\":%s,\"name\":%s,\"row\":%d,\"column\":%d,\"ranks\":[%s]}\n"
+        "{\"talent_node\":%d,\"spell\":%d,\"class\":%s,\"name\":%s,\"row\":%d,\"column\":%d,\"ranks\":[%s]}\n"
         (Id.Talent_node.to_int n.id)
+        (Id.Spell.to_int n.spell)
         (esc (Class.get n.class_).slug)
         (esc n.name) n.row n.column (String.concat "," texts))
     (Talent.nodes ())

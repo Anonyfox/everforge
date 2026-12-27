@@ -1,7 +1,7 @@
 {
  "source": "https://github.com/wowdev/WoWDBDefs",
- "commit": "d6d39ad49a6974b93d0a87ef4981e8c85695c9fa",
- "version": "1.60.1.71346",
+ "commit": "f7071517cd5f0d04e0abe90cdd377ad08e9cf2e3",
+ "version": "1.60.1.71619",
  "tables": {
   "ChrClasses": {
    "hash": "F5889D8C",
@@ -8909,6 +8909,296 @@
      "count": 1,
      "noninline": false,
      "id": false,
+     "relation": false
+    }
+   ]
+  },
+  "TraitDefinitionEffectPoints": {
+   "hash": "16D47A01",
+   "fields": [
+    {
+     "name": "ID",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": true,
+     "relation": false
+    },
+    {
+     "name": "TraitDefinitionID",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": true
+    },
+    {
+     "name": "EffectIndex",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "OperationType",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "CurveID",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    }
+   ]
+  },
+  "UiTextureAtlas": {
+   "hash": "894D3B63",
+   "fields": [
+    {
+     "name": "ID",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": true,
+     "relation": false
+    },
+    {
+     "name": "FileDataID",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "UiTextureAtlasSetID",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "AtlasWidth",
+     "type": "int",
+     "bits": 16,
+     "unsigned": true,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "AtlasHeight",
+     "type": "int",
+     "bits": 16,
+     "unsigned": true,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "UiCanvasID",
+     "type": "int",
+     "bits": 8,
+     "unsigned": true,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    }
+   ]
+  },
+  "UiTextureAtlasMember": {
+   "hash": "B5307A56",
+   "fields": [
+    {
+     "name": "CommittedName",
+     "type": "string",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "ID",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": true,
+     "relation": false
+    },
+    {
+     "name": "UiTextureAtlasID",
+     "type": "int",
+     "bits": 16,
+     "unsigned": true,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "Width",
+     "type": "int",
+     "bits": 16,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "Height",
+     "type": "int",
+     "bits": 16,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "CommittedLeft",
+     "type": "int",
+     "bits": 16,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "CommittedRight",
+     "type": "int",
+     "bits": 16,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "CommittedTop",
+     "type": "int",
+     "bits": 16,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "CommittedBottom",
+     "type": "int",
+     "bits": 16,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "UiTextureAtlasElementID",
+     "type": "int",
+     "bits": 16,
+     "unsigned": true,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": true
+    },
+    {
+     "name": "OverrideWidth",
+     "type": "int",
+     "bits": 16,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "OverrideHeight",
+     "type": "int",
+     "bits": 16,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "CommittedFlags",
+     "type": "int",
+     "bits": 8,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "UiCanvasID",
+     "type": "int",
+     "bits": 8,
+     "unsigned": true,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    }
+   ]
+  },
+  "UiTextureAtlasElement": {
+   "hash": "306150EA",
+   "fields": [
+    {
+     "name": "Name",
+     "type": "string",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": false,
+     "relation": false
+    },
+    {
+     "name": "ID",
+     "type": "int",
+     "bits": 32,
+     "unsigned": false,
+     "count": 1,
+     "noninline": false,
+     "id": true,
      "relation": false
     }
    ]

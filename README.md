@@ -9,7 +9,7 @@ character sheet. Read from the official client, checked against thousands of rea
 and free for anyone to build on.
 
 [![npm](https://img.shields.io/npm/v/everforge?style=flat-square&color=f07a1a)](https://www.npmjs.com/package/everforge)
-[![client](https://img.shields.io/badge/client-wowf%201.60.1.71346-5b4fd6?style=flat-square)](#how-exact-it-is)
+[![client](https://img.shields.io/badge/client-wowf%201.60.1.71619-5b4fd6?style=flat-square)](#how-exact-it-is)
 [![OCaml](https://img.shields.io/badge/OCaml-5.3%2B-ec6813?style=flat-square&logo=ocaml&logoColor=white)](https://ocaml.org/)
 [![TypeScript types](https://img.shields.io/badge/types-included-3178c6?style=flat-square&logo=typescript&logoColor=white)](js/everforge.d.ts)
 [![License: MIT](https://img.shields.io/badge/license-MIT-2ea44f?style=flat-square)](LICENSE)
@@ -151,7 +151,7 @@ and every database site.
 ## How exact it is
 
 Nothing here is written from memory of Classic. Every value comes from the Forever client (build
-`wowf 1.60.1.71346`, with Blizzard's hotfixes) or from evidence with a named source, and the test
+`wowf 1.60.1.71619`, with Blizzard's hotfixes) or from evidence with a named source, and the test
 suite checks it against the game:
 
 - **Tooltips:** 1,315 spell and 1,208 talent-rank tooltips equal Forever's own, as

@@ -18,3 +18,7 @@ data, not for every rendering rule: it shows negative values inside expressions,
 and lacks this build's hotfixes. The differences files name each case.
 
 Fetched by hand, never in tests.
+
+everforge has moved on to build 71619. Texts whose data changed in between are listed as
+`changed-in-71619`; the talents among them are checked against Blizzard's own hotfix notes instead
+(`changed_in_71619` in `test/mechanics_test.ml`).

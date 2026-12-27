@@ -122,6 +122,10 @@ let proc_mask_changes =
     (12322, (4, 20));
   ]
 
+(* Proc chances that changed since: Enrage (15 December 2026) always triggers on critical strikes
+   taken; its 30% on other hits is effect 1's value. *)
+let proc_chance_changes = [ (12317, (30, 100)) ]
+
 (* 4.3 Procs: the Rust core's 46 proc records (test/fixtures/rust/procs.jsonl) come back from the client data: the same trigger mask, charges
    and chance. Differences must be client changes listed here. *)
 let () =
@@ -189,6 +193,15 @@ let () =
               match (kind, percent, p.chance) with
               | Some ("FixedPercent" | "ServerGated"), Some pc, Proc.Percent x
                 ->
+                  let pc =
+                    match List.assoc_opt id proc_chance_changes with
+                    | Some (rust, now) ->
+                        eq_int
+                          (Printf.sprintf "proc %d: Rust has the old chance" id)
+                          pc rust;
+                        now
+                    | None -> pc
+                  in
                   check
                     (Printf.sprintf "proc %d (%s) chance %d vs %g" id file pc x)
                     (Float.equal x (Float.of_int pc))
@@ -478,6 +491,36 @@ let curves_without_effect =
     ("warrior", "Dual Wield Specialization", 2);
   ]
 
+(* Talents changed after the 60.tools snapshot (build 71346): what Blizzard's hotfix notes of 15
+   December 2026 say, in their numbers
+   (https://us.forums.blizzard.com/en/wow/t/2403040). One text per rank. *)
+let changed_in_71619 =
+  let ranks n f = Array.init n (fun i -> f (i + 1)) in
+  [
+    ( ("warrior", "Enrage"),
+      ranks 5 (fun r ->
+          Printf.sprintf
+            "30%% chance for %d%% after any damaging attack, 100%% chance for \
+             %d%% after a critical strike"
+            (2 * r) (5 * r)) );
+    ( ("warrior", "Iron Will"),
+      ranks 3 (fun r ->
+          Printf.sprintf "Fear and Stun duration reduced by %d%%" (5 * r)) );
+    ( ("paladin", "Illumination"),
+      ranks 5 (fun r ->
+          Printf.sprintf "%d%% chance to refund 70%% of the base mana cost"
+            (20 * r)) );
+    ( ("shaman", "Tidal Focus"),
+      ranks 5 (fun r ->
+          Printf.sprintf "healing spells cost %d%% less, hit chance %d%%"
+            (2 * r) r) );
+    ( ("shaman", "Purification"),
+      ranks 5 (fun r ->
+          Printf.sprintf
+            "healing %d%%, Healing Wave and Chain Heal cast time 0.%d sec less"
+            (2 * r) r) );
+  ]
+
 (* 4.4 Per-rank talent values against Forever's own tooltips (test/fixtures/tooltips/talents.jsonl,
    fetched from 60.tools by scripts/fetch-talent-tooltips.mjs): every talent maps to a node of the
    same class, row, column and rank count, and every curve value of a rank appears in that rank's
@@ -534,7 +577,11 @@ let () =
       let row = int_of_string (str "\"row\":\\([0-9]+\\)" l) in
       let col = int_of_string (str "\"column\":\\([0-9]+\\)" l) in
       let ranks = int_of_string (str "\"max_ranks\":\\([0-9]+\\)" l) in
-      let texts = Array.of_list (descriptions l) in
+      let ranks, texts =
+        match List.assoc_opt (cls, name) changed_in_71619 with
+        | Some texts -> (Array.length texts, texts)
+        | None -> (ranks, Array.of_list (descriptions l))
+      in
       let c =
         match Class.by_slug cls with
         | Some c -> c

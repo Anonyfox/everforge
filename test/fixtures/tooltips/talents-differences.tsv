@@ -1,16 +1,44 @@
 class	talent	rank	category
+warrior	Spearing Strike	1	changed-in-71619
 warrior	Improved Slam	1	60tools-sign-in-expression
 warrior	Improved Slam	2	60tools-sign-in-expression
+warrior	Mortal Strike	1	changed-in-71619
+warrior	Enrage	1	changed-in-71619
+warrior	Enrage	2	changed-in-71619
+warrior	Enrage	3	changed-in-71619
+warrior	Enrage	4	changed-in-71619
+warrior	Enrage	5	changed-in-71619
 warrior	Improved Whirlwind	1	60tools-sign-in-expression
 warrior	Improved Whirlwind	2	60tools-sign-in-expression
+warrior	Iron Will	1	changed-in-71619
+warrior	Iron Will	2	changed-in-71619
+warrior	Iron Will	3	changed-in-71619
+warrior	Iron Will	4	changed-in-71619
+warrior	Iron Will	5	changed-in-71619
 warrior	Improved Shield Wall	1	60tools-sign-in-expression
 warrior	Improved Shield Wall	2	60tools-sign-in-expression
-paladin	Infusion of Light	1	60tools-sign-in-expression
-paladin	Infusion of Light	2	60tools-sign-in-expression
-paladin	Oath of Light	1	60tools-prints-zero
+warrior	Bastion	1	changed-in-71619
+warrior	Bastion	2	changed-in-71619
+warrior	Bastion	3	changed-in-71619
+warrior	Bastion	4	changed-in-71619
+warrior	Bastion	5	changed-in-71619
+paladin	Illumination	1	changed-in-71619
+paladin	Illumination	2	changed-in-71619
+paladin	Illumination	3	changed-in-71619
+paladin	Illumination	4	changed-in-71619
+paladin	Illumination	5	changed-in-71619
+paladin	Infusion of Light	1	changed-in-71619
+paladin	Infusion of Light	2	changed-in-71619
+paladin	Oath of Light	1	changed-in-71619
+paladin	Holy Shock	1	changed-in-71619
 paladin	Sacred Duty	1	60tools-sign-in-expression
 paladin	Sacred Duty	2	60tools-sign-in-expression
 paladin	Shieldsworn	1	60tools-sign-in-expression
+paladin	Vindication	1	60tools-growth-from-spell-level
+paladin	Vindication	2	60tools-growth-from-spell-level
+paladin	Vindication	3	60tools-growth-from-spell-level
+paladin	Turn Evil	1	60tools-sign-in-expression
+paladin	Turn Evil	2	60tools-sign-in-expression
 paladin	Champion of the Light	1	60tools-sign-in-expression
 paladin	Champion of the Light	2	60tools-sign-in-expression
 paladin	Champion of the Light	3	60tools-sign-in-expression
@@ -29,12 +57,14 @@ rogue	Flash of Steel	4	60tools-sign-in-expression
 rogue	Flash of Steel	5	60tools-sign-in-expression
 priest	Improved Mana Burn	1	60tools-sign-in-expression
 priest	Improved Mana Burn	2	60tools-sign-in-expression
-priest	Soul Warding	1	60tools-sign-in-expression
+priest	Soul Warding	1	changed-in-71619
+priest	Penance	1	changed-in-71619
 priest	Renewed Hope	1	60tools-sign-in-expression
 priest	Renewed Hope	2	60tools-sign-in-expression
 priest	Renewed Hope	3	60tools-sign-in-expression
 priest	Renewed Hope	4	60tools-sign-in-expression
 priest	Renewed Hope	5	60tools-sign-in-expression
+priest	Power Infusion	1	changed-in-71619
 shaman	Reverberation	1	60tools-sign-in-expression
 shaman	Reverberation	2	60tools-sign-in-expression
 shaman	Reverberation	3	60tools-sign-in-expression
@@ -55,8 +85,29 @@ shaman	Improved Healing Wave	2	60tools-sign-in-expression
 shaman	Improved Healing Wave	3	60tools-sign-in-expression
 shaman	Improved Healing Wave	4	60tools-sign-in-expression
 shaman	Improved Healing Wave	5	60tools-sign-in-expression
+shaman	Tidal Focus	1	changed-in-71619
+shaman	Tidal Focus	2	changed-in-71619
+shaman	Tidal Focus	3	changed-in-71619
+shaman	Tidal Focus	4	changed-in-71619
+shaman	Tidal Focus	5	changed-in-71619
 shaman	Improved Reincarnation	1	60tools-sign-in-expression
 shaman	Improved Reincarnation	2	60tools-sign-in-expression
+shaman	Purification	1	changed-in-71619
+shaman	Purification	2	changed-in-71619
+shaman	Purification	3	changed-in-71619
+shaman	Purification	4	changed-in-71619
+shaman	Purification	5	changed-in-71619
+shaman	Riptide	1	changed-in-71619
+mage	Arcane Blast	1	changed-in-71619
+mage	Arcane Wrath	1	changed-in-71619
+mage	Pyroblast	1	changed-in-71619
+mage	Improved Fire Blast	1	60tools-sign-in-expression
+mage	Improved Fire Blast	2	60tools-sign-in-expression
+mage	Winter's Chill	1	changed-in-71619
+mage	Winter's Chill	2	changed-in-71619
+mage	Winter's Chill	3	changed-in-71619
+mage	Winter's Chill	4	changed-in-71619
+mage	Winter's Chill	5	changed-in-71619
 warlock	Improved Felhunter	1	60tools-sign-in-expression
 warlock	Improved Felhunter	2	60tools-sign-in-expression
 warlock	Improved Felhunter	3	60tools-sign-in-expression
@@ -68,10 +119,3 @@ druid	Brutal Impact	2	60tools-sign-in-expression
 druid	Shredding Attacks	1	60tools-sign-in-expression
 druid	Shredding Attacks	2	60tools-sign-in-expression
 druid	Shredding Attacks	3	60tools-sign-in-expression
-paladin	Vindication	1	60tools-growth-from-spell-level
-paladin	Vindication	2	60tools-growth-from-spell-level
-paladin	Vindication	3	60tools-growth-from-spell-level
-paladin	Turn Evil	1	60tools-sign-in-expression
-paladin	Turn Evil	2	60tools-sign-in-expression
-mage	Improved Fire Blast	1	60tools-sign-in-expression
-mage	Improved Fire Blast	2	60tools-sign-in-expression

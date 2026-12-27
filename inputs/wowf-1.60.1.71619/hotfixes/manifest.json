@@ -1,0 +1,307 @@
+{
+ "product": "wowf",
+ "version": "1.60.1.71619",
+ "cache": {
+  "locale": "deDE",
+  "bytes": 14168793,
+  "sha256": "7df10a1650ce699c57ba36818e19cd2483143bb935474ce2ee273881329f47dc",
+  "modified": "2026-12-27T19:20:16.556Z",
+  "entries": 259854
+ },
+ "layouts": {
+  "source": "https://github.com/wowdev/WoWDBDefs",
+  "commit": "f7071517cd5f0d04e0abe90cdd377ad08e9cf2e3"
+ },
+ "tables": {
+  "ChrRaces": {
+   "rows": 19,
+   "undecodable": 0,
+   "sha256": "95e7e484220b0561b9bdc1aaa7be79bbab7bf6120c21180a0ac33968f356552a"
+  },
+  "CreatureFamily": {
+   "rows": 8,
+   "undecodable": 0,
+   "sha256": "3470d56939e70fc7ee4fc8828edadf74b746d2f6bc2d80eca833628e4534449c"
+  },
+  "Curve": {
+   "rows": 832,
+   "undecodable": 0,
+   "sha256": "b80ae2adf0cc36f351411bb7b121ec6d8f41d46acc9e423f8e6970cea728999a"
+  },
+  "CurvePoint": {
+   "rows": 1957,
+   "undecodable": 0,
+   "sha256": "46434fd7286e5fa5db90eeb6364cd89b1277bd1858a3a4d6c8d52103c99d6cb1"
+  },
+  "Item": {
+   "rows": 8817,
+   "undecodable": 0,
+   "sha256": "06720241a28514c3b735f1f8a65a18e95df2507d51ecb28b06d6bebade155a0b"
+  },
+  "ItemAppearance": {
+   "rows": 344,
+   "undecodable": 0,
+   "sha256": "327f75eddf454a78c89022057682fef2a32ca3fb30288bea3b7652f815ab32be"
+  },
+  "ItemBonus": {
+   "rows": 2,
+   "undecodable": 0,
+   "sha256": "0f3cf923c5a1e47b22f94ecec7ed61a2db7c367d96bfc66366f1a48426ba5c1f"
+  },
+  "ItemEffect": {
+   "rows": 76,
+   "undecodable": 0,
+   "sha256": "4d5869e2dc98a1322eb62b1fbb12fd840c10b81914dbfc5dcd63db9b422cb5a4"
+  },
+  "ItemModifiedAppearance": {
+   "rows": 284,
+   "undecodable": 0,
+   "sha256": "cbe7cdcbde8579416e8aa7ab5e867d04635f0ec1966ddc2d061eb84b16609293"
+  },
+  "ItemSet": {
+   "rows": 9,
+   "undecodable": 0,
+   "sha256": "ce9d4eabb20241ffada44962f8276d3cbbb90dcd8c532c0fb7c4d94cf8a64e80"
+  },
+  "ItemSetSpell": {
+   "rows": 60,
+   "undecodable": 0,
+   "sha256": "5f6cf99467d3a8bff6a95d757a38fb637dd368eabc7a4ab450bcd8d93aa718a3"
+  },
+  "ItemSparse": {
+   "rows": 9075,
+   "undecodable": 0,
+   "sha256": "230b43ecdd657eefeee29325c35f59af81371196703145db49536d6152bab801"
+  },
+  "ItemXItemEffect": {
+   "rows": 46,
+   "undecodable": 0,
+   "sha256": "b638143832e526588d6ef891805a5bb907857612102b01d51b6927f0be4d4731"
+  },
+  "Mount": {
+   "rows": 3,
+   "undecodable": 0,
+   "sha256": "3712e8765d06b9162ceafa37b38061efeb673c31df789fc2efb93b17a7940a93"
+  },
+  "MountCapability": {
+   "rows": 2,
+   "undecodable": 0,
+   "sha256": "92857b1c2a66450dff9dd077b8d6a3cf22a8f4ee815e651580128bc471cf6117"
+  },
+  "MountTypeXCapability": {
+   "rows": 2,
+   "undecodable": 0,
+   "sha256": "25d28dd93f87a0f98f9d75492818aef326a565e7b06034bbfd9c89977dd40cb7"
+  },
+  "PlayerCondition": {
+   "rows": 263,
+   "undecodable": 0,
+   "sha256": "6aa3e5bb0fe5a2fdfba5db9181d4cc55894c77cca7e6f8005d575e996640bcb4"
+  },
+  "SkillLine": {
+   "rows": 7,
+   "undecodable": 0,
+   "sha256": "62298d65f6e31f33fe6d96b67bb6f5153680c75536f6bdd2ae194939c3db8555"
+  },
+  "SkillLineAbility": {
+   "rows": 99,
+   "undecodable": 0,
+   "sha256": "6343425889ce36043ee7a7f214100649e57435d2106e160b15f25fe1615810c1"
+  },
+  "SkillRaceClassInfo": {
+   "rows": 1,
+   "undecodable": 0,
+   "sha256": "cdcce12ed0a112baf21f4e92cdce812d9a336e34fa7d4f83fb399ca484e3e51f"
+  },
+  "Spell": {
+   "rows": 2078,
+   "undecodable": 0,
+   "sha256": "9ce5d2e7a7907d7d65fe0c0f9e4fa461e0873a4ad55fa851cf4115b2dcf5f527"
+  },
+  "SpellAuraOptions": {
+   "rows": 293,
+   "undecodable": 0,
+   "sha256": "d7f7a17ff46e9b7efca5afa4444a01472f0d8cfe4fcbcd54dc4322ea434f3eef"
+  },
+  "SpellAuraRestrictions": {
+   "rows": 19,
+   "undecodable": 0,
+   "sha256": "33a524aa5aec289b9e0ae32fc0d347f41f4855b3cb38d0776c85b5f4fd61ec2c"
+  },
+  "SpellCastTimes": {
+   "rows": 1,
+   "undecodable": 0,
+   "sha256": "001b9a608f957740d533c4345a033eb7c5337ef6094ac294b7ae78df25856a28"
+  },
+  "SpellCastingRequirements": {
+   "rows": 163,
+   "undecodable": 0,
+   "sha256": "e47880215500774a94bacab0933bb30374e7706c22113d659b2becf94c0f7c82"
+  },
+  "SpellCategories": {
+   "rows": 233,
+   "undecodable": 0,
+   "sha256": "5408d65e6d6d939b194baef4dbe7749eeab7b19df77e66e31377d45e314dda0a"
+  },
+  "SpellCategory": {
+   "rows": 7,
+   "undecodable": 0,
+   "sha256": "43466f381139c1e0415b03a44026cbaae04de11077b26e5880bb3a6cf9273075"
+  },
+  "SpellClassOptions": {
+   "rows": 126,
+   "undecodable": 0,
+   "sha256": "33b8036df6ff32c4b845c6c27a5eca57b2f01f4068455823e575fa0af0b0253b"
+  },
+  "SpellCooldowns": {
+   "rows": 111,
+   "undecodable": 0,
+   "sha256": "2a6977afdb26c7cd402ac5c2c8f9ecf882908d48f0543f528ba74948c3014809"
+  },
+  "SpellDescriptionVariables": {
+   "rows": 3,
+   "undecodable": 0,
+   "sha256": "9941c9fdd3005bac01d11f7710f0ad79df1ad6c1f9d2c8a7c3ef8fec0311c5b8"
+  },
+  "SpellDuration": {
+   "rows": 4,
+   "undecodable": 0,
+   "sha256": "c60dd646afc969660e9559314b0da881fb6302b169fdf11c1a9a25555a7e7e9e"
+  },
+  "SpellEffect": {
+   "rows": 2026,
+   "undecodable": 0,
+   "sha256": "a9a05daea75806024ac1892293af5fdb683b120fc89c8b96b02bd981b12eb9c9"
+  },
+  "SpellEquippedItems": {
+   "rows": 142,
+   "undecodable": 0,
+   "sha256": "3916a5a04816ea2253da8e2e707388aaa0e943663873bf30b1ce072dcf0d7ff4"
+  },
+  "SpellInterrupts": {
+   "rows": 111,
+   "undecodable": 0,
+   "sha256": "1b80d025e3116350efe1be47c9cd97159bf74552968d814178384443f9b2c170"
+  },
+  "SpellItemEnchantment": {
+   "rows": 12,
+   "undecodable": 0,
+   "sha256": "932579982c9a3e9e98bf27f2c48a20603e13d93582d1583bd43e33a63c6654fd"
+  },
+  "SpellLabel": {
+   "rows": 69,
+   "undecodable": 0,
+   "sha256": "0ca92f847cdefa5747531399c5f60ce9c120da9f06b48b6f0e82d480ad7e1d1b"
+  },
+  "SpellLearnSpell": {
+   "rows": 15,
+   "undecodable": 0,
+   "sha256": "ddef69b787b5e411d9b561aaafe3893ab935010231ea5c1b0fbe45425ef104b4"
+  },
+  "SpellLevels": {
+   "rows": 129,
+   "undecodable": 0,
+   "sha256": "4e981665a60d411a3ced7f05d2fb6305fa494547ac8818f7b6d978c3039d6310"
+  },
+  "SpellMisc": {
+   "rows": 2420,
+   "undecodable": 0,
+   "sha256": "bcd33e19e36863a7d4d9930c555c69420a771b60b017aee0047984a9be21ef23"
+  },
+  "SpellName": {
+   "rows": 2078,
+   "undecodable": 0,
+   "sha256": "5204ed3b8812266db28c93e9a30486cb9b7cb314d407feed6c5c44477832f13d"
+  },
+  "SpellPower": {
+   "rows": 139,
+   "undecodable": 0,
+   "sha256": "f7aa013a4b3e0d57b6d7b4d859e3a62798e8e6e9d4d7b1ed366de1fcd3f24d52"
+  },
+  "SpellRadius": {
+   "rows": 1,
+   "undecodable": 0,
+   "sha256": "5bd9a298ef5d0838caf5e84706b4814dcb605f0dad3c423bac2bba2d1dcdf124"
+  },
+  "SpellReagents": {
+   "rows": 227,
+   "undecodable": 0,
+   "sha256": "dce692797c96352d74788c61e45bbf030e2e5619144ee96f37dbf7ee0d9e5038"
+  },
+  "SpellShapeshift": {
+   "rows": 44,
+   "undecodable": 0,
+   "sha256": "52d8b6b0791ff07a426105cdf7b0bd51900cad7ec85cbfee8d00bd1779e93164"
+  },
+  "SpellShapeshiftForm": {
+   "rows": 5,
+   "undecodable": 0,
+   "sha256": "69094476ac0af66baaca5554760ba76522968099d0373fefc07e5e1bf755a035"
+  },
+  "SpellTargetRestrictions": {
+   "rows": 345,
+   "undecodable": 0,
+   "sha256": "9c429f0aab7c50b88c25279c5d0e74dc970ec256602c4b459d00925915725a6f"
+  },
+  "SpellXDescriptionVariables": {
+   "rows": 12,
+   "undecodable": 0,
+   "sha256": "47015bd67873c148739231aa2b7062e858ba46993803b850a2c5d5aa8ba049b6"
+  },
+  "TraitCond": {
+   "rows": 1,
+   "undecodable": 0,
+   "sha256": "3985c0ed2eae697b66f238610a2173e56a237a3f836b916da5685ea98e87460b"
+  },
+  "TraitDefinition": {
+   "rows": 31,
+   "undecodable": 0,
+   "sha256": "6af4ceddc22827bfa497d4dd9556892e9968cdd55c92097c861d1c87b149ed3b"
+  },
+  "TraitDefinitionEffectPoints": {
+   "rows": 49,
+   "undecodable": 0,
+   "sha256": "88aa596eb5c902e8d61c4a1dadaa0535e18107096df77ff400b5363c35b618a0"
+  },
+  "TraitEdge": {
+   "rows": 24,
+   "undecodable": 0,
+   "sha256": "0c2ccae2d011f5f48f4d5682a8e99a37f31661e65dac3edd282ab088bbfcd56f"
+  },
+  "TraitNode": {
+   "rows": 88,
+   "undecodable": 0,
+   "sha256": "c2921cb010f2a355db6fe37cfd381c0b416ce9ebb9cc37c44ea2203b7be8dbb0"
+  },
+  "TraitNodeEntry": {
+   "rows": 35,
+   "undecodable": 0,
+   "sha256": "d568e0f13947016b3325bff864ec0deada9993fce583299e30f19d109a7fa9da"
+  },
+  "TraitNodeGroupXTraitNode": {
+   "rows": 301,
+   "undecodable": 0,
+   "sha256": "e0bd68b1dbe0a547a7ac5e2dd515013ee7d1d9a5d1e700d90b94bc43940dc1c6"
+  },
+  "TraitNodeXTraitNodeEntry": {
+   "rows": 15,
+   "undecodable": 0,
+   "sha256": "80668cd3683e1743775cfd91584b3a809451f1adceb542c9ca94588d41d49a2b"
+  },
+  "UiTextureAtlas": {
+   "rows": 1,
+   "undecodable": 0,
+   "sha256": "348b1aa16930d7549a47177b49c0bde3add51c1f44bf7ba46638b3e5de7a8fcd"
+  },
+  "UiTextureAtlasElement": {
+   "rows": 1,
+   "undecodable": 0,
+   "sha256": "07d9ea0e0b9cc88e68e1f43b5fe97d5cf625033fb099335dca3c25af5943348f"
+  },
+  "UiTextureAtlasMember": {
+   "rows": 25,
+   "undecodable": 0,
+   "sha256": "64651915e4b4f1e2d6bdcc1c76f2624bdb0610e3ae465cadae1575874fab2f21"
+  }
+ }
+}

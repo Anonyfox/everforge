@@ -250,7 +250,7 @@ let () =
     (lines "fixtures/tooltips/spells.jsonl");
   Printf.printf "60.tools spells: %d equal\n" !equal;
   show_counts "listed" counts;
-  check "most of Forever's spell tooltips equal" (!equal >= 1300)
+  check "most of Forever's spell tooltips equal" (!equal >= 1280)
 
 (* {1 Forever's talent tooltips} Every rank of every talent
    (test/fixtures/tooltips/talents.jsonl), rendered with only that talent at that
@@ -295,7 +295,8 @@ let () =
           List.iteri
             (fun i raw ->
               let text = decode raw and rank = i + 1 in
-              if not (unrendered text) then
+              (* Iron Will has three ranks since 71619, five in the snapshot. *)
+              if rank <= n.max_ranks && not (unrendered text) then
                 let s = Option.get (Talent.rank_spell n rank) in
                 let ctx =
                   {
@@ -329,7 +330,7 @@ let () =
     (lines "fixtures/tooltips/talents.jsonl");
   Printf.printf "60.tools talent ranks: %d equal\n" !equal;
   show_counts "listed" counts;
-  check "most talent ranks equal" (!equal >= 1190)
+  check "most talent ranks equal" (!equal >= 1150)
 
 (* {1 The Rust core's renderer} test/fixtures/rust/tooltips.jsonl holds its
    formula and values renders of every rank it knew (export_everforge --tooltips).
@@ -412,7 +413,7 @@ let () =
   show_counts "listed" counts;
   (* 11 of them through hotfixes alone (curation/text.tsv): Life Tap, Explosive
      Trap and Touch of the Grave. *)
-  eq_int "Rust ranks whose template changed in this build" !changed 372;
+  eq_int "Rust ranks whose template changed in this build" !changed 378;
   eq_int "Rust ranks whose spell is gone" !gone 22;
   (* The 16 spells behind them: 7 the client deleted (the Blessings of Light 19977-19979,
      Greater Blessing of Salvation 25895 and Light 25890, Blessing of Salvation 1038, the old
@@ -425,7 +426,7 @@ let () =
     |> List.sort compare |> List.map string_of_int |> String.concat " ")
     "1038 19977 19978 19979 20574 25890 25895 1238073 1238299 1238300 1240770 \
      1240771 1240772 1240773 1240774 1310707";
-  check "most Rust renders equal" (!equal >= 3200)
+  check "most Rust renders equal" (!equal >= 3190)
 
 (* {1 Rendering rules, one example each} *)
 let () =
@@ -499,7 +500,7 @@ let () =
   (* Formulas: midpoint, level growth, coefficient, and the variance note. *)
   eq_str "Fireball rank 1 formula"
     (R.formula (sp 133))
-    "Hurls a fiery ball that causes 18 + (min(character level, 5) − 1) × 0.2 + \
+    "Hurls a fiery ball that causes 20 + (min(character level, 5) − 1) × 0.2 + \
      spell power × 0.429 Fire damage and an additional 2 Fire damage over 4 \
      sec. Actual amount varies.";
   (* Spell power counts per tick of a periodic effect. *)

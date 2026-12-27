@@ -22,12 +22,16 @@ import { gunzipSync } from 'node:zlib';
 const root = new URL('..', import.meta.url).pathname;
 const jsonl = (p) => readFileSync(root + p, 'utf8').split('\n').filter(Boolean).map((l) => JSON.parse(l));
 const table = (p) => {
-  const [head, ...rows] = gunzipSync(readFileSync(root + p)).toString('utf8').split('\n').filter(Boolean);
-  const h = head.split(',');
-  return rows.map((r) => {
-    const v = r.split(',');
-    return Object.fromEntries(h.map((k, i) => [k, v[i]]));
-  });
+  const text = gunzipSync(readFileSync(root + p)).toString('utf8');
+  const rows = [[]];
+  // Quoted fields hold commas, doubled quotes and newlines (Spell.Description_lang).
+  for (const m of text.matchAll(/(?:"((?:[^"]|"")*)"|([^,\n]*))(,|\n|$)/g)) {
+    rows.at(-1).push(m[1] !== undefined ? m[1].replaceAll('""', '"') : m[2]);
+    if (m[3] === '\n') rows.push([]);
+    if (m[3] === '') break;
+  }
+  const h = rows.shift();
+  return rows.filter((v) => v.length === h.length).map((v) => Object.fromEntries(h.map((k, i) => [k, v[i]])));
 };
 
 const spells = new Map(jsonl('.cache/dump/spells.jsonl').map((s) => [s.id, s]));
@@ -82,18 +86,46 @@ const changedSince = (id) => {
 // {1 What hotfixes changed in this build}
 const hotfixed = new Set();
 {
-  const raw = new Map(table('inputs/wowf-1.60.1.71346/SpellEffect.csv.gz').map((r) => [r.ID, r]));
-  for (const r of table('inputs/wowf-1.60.1.71346/hotfixes/SpellEffect.csv.gz')) {
+  const raw = new Map(table('inputs/wowf-1.60.1.71619/SpellEffect.csv.gz').map((r) => [r.ID, r]));
+  for (const r of table('inputs/wowf-1.60.1.71619/hotfixes/SpellEffect.csv.gz')) {
     if (!r.SpellID) continue;
     const o = raw.get(r.ID);
     const cols = ['Effect', 'EffectAura', 'EffectBasePointsF', 'EffectRealPointsPerLevel', 'EffectAuraPeriod', 'EffectTriggerSpell', 'Variance'];
     if (!o || cols.some((c) => Math.abs(+o[c] - +r[c]) > 1e-6)) hotfixed.add(+r.SpellID);
   }
-  const rawMisc = new Map(table('inputs/wowf-1.60.1.71346/SpellMisc.csv.gz').map((r) => [r.ID, r]));
-  for (const r of table('inputs/wowf-1.60.1.71346/hotfixes/SpellMisc.csv.gz')) {
+  const rawMisc = new Map(table('inputs/wowf-1.60.1.71619/SpellMisc.csv.gz').map((r) => [r.ID, r]));
+  for (const r of table('inputs/wowf-1.60.1.71619/hotfixes/SpellMisc.csv.gz')) {
     const o = rawMisc.get(r.ID);
     if (r.SpellID && o && o.DurationIndex !== r.DurationIndex) hotfixed.add(+r.SpellID);
   }
+}
+
+// {1 What changed between the build 60.tools rendered (71346) and this one}
+const moved = new Set();
+{
+  const P = '.cache/reference/wowf-1.60.1.71346/', Q = 'inputs/wowf-1.60.1.71619/';
+  for (const [name, key, cols] of [
+    ['SpellEffect', 'SpellID', ['Effect', 'EffectAura', 'EffectBasePointsF', 'EffectRealPointsPerLevel', 'EffectAuraPeriod', 'EffectTriggerSpell', 'Variance']],
+    ['SpellMisc', 'SpellID', ['DurationIndex', 'RangeIndex']],
+    ['Spell', 'ID', ['Description_lang']],
+  ]) {
+    const old = new Map(table(`${P}${name}.csv.gz`).map((r) => [r.ID, r]));
+    for (const r of table(`${Q}${name}.csv.gz`)) {
+      const o = old.get(r.ID);
+      if (!o || cols.some((c) => o[c] !== r[c])) moved.add(+r[key]);
+    }
+  }
+  // Talents also change through their curves: definition -> effect curve -> points.
+  const curve = (dir) => {
+    const points = new Map();
+    for (const r of table(`${dir}CurvePoint.csv.gz`)) points.set(r.CurveID, `${points.get(r.CurveID) ?? ''}|${r.Pos_0},${r.Pos_1}`);
+    const by = new Map();
+    for (const r of table(`${dir}TraitDefinitionEffectPoints.csv.gz`))
+      by.set(r.TraitDefinitionID, `${by.get(r.TraitDefinitionID) ?? ''};${r.EffectIndex}:${points.get(r.CurveID)}`);
+    return by;
+  };
+  const before = curve(P), now = curve(Q);
+  for (const r of table(`${Q}TraitDefinition.csv.gz`)) if (before.get(r.ID) !== now.get(r.ID)) moved.add(+r.SpellID);
 }
 
 // {1 Conventions both sides may differ in} (test/tooltip_test.ml normalises the same way)
@@ -118,9 +150,13 @@ const weaponStrike = (s) => {
 const powerTerms = (t) => (t.match(/(spell|attack) power ×/g) ?? []).length;
 const levelTerms = (t) => (t.match(/character level/g) ?? []).length;
 
+// Effects that grow from the spell's own level where the references start at level 1; settled by
+// hand against Forever's sheets (the generator keeps the reasons in curation/).
+const growth = new Set([468766, 444681, 9452]);
+
 // {1 The Rust core}
 // Abilities whose Rust record carried a hand-written tooltip resolver.
-const resolvers = new Set(readFileSync(root + 'test/fixtures/rust/tooltip-resolvers.txt', 'utf8').split('\n').filter(Boolean));
+const resolvers = new Set(readFileSync(root + '.cache/tooltip-resolvers.txt', 'utf8').split('\n').filter(Boolean));
 const rustRows = [];
 const counts = {};
 const bump = (k) => (counts[k] = (counts[k] ?? 0) + 1);
@@ -152,6 +188,7 @@ for (const r of jsonl('test/fixtures/rust/tooltips.jsonl')) {
     else if (ev != null && mode === 'bare' && / to \d/.test(ev) && !/ to \d/.test(rv)) c = 'variance';
     else if (/÷ 1\b|\(1\+0 ÷ 100\)|if effect \d value|× \(\d+ ÷ 100\)/.test(rv)) c = 'rust-expression';
     else if (ev != null && mode === 'formula' && levelTerms(ev) > levelTerms(rv)) c = 'rust-drops-level-growth';
+    else if (growth.has(r.spell)) c = 'rust-growth-from-spell-level';
     else if (R.size > 1) c = 'helper-terms';
     else c = 'unexplained';
     bump(`${mode}: ${c}`);
@@ -175,11 +212,13 @@ for (const r of jsonl('test/fixtures/tooltips/spells.jsonl')) {
   const s = spells.get(r.spell), src = e.source;
   const R = refs(src, r.spell);
   let c;
-  if (/\$v\b/.test(src)) c = '60tools-v-as-zero';
+  if ([...R].some((x) => moved.has(x))) c = 'changed-in-71619';
+  else if (/\$v\b/.test(src)) c = '60tools-v-as-zero';
   else if (/\$z\b/.test(src)) c = 'hearthstone-destination';
   else if (/\$m\d\/-/.test(src)) c = '60tools-drops-m-sign';
   else if (weaponStrike(s)) c = 'weapon-percent';
   else if ([...R].some((x) => hotfixed.has(x))) c = 'hotfixed';
+  else if (growth.has(r.spell)) c = '60tools-growth-from-spell-level';
   else if (R.size > 1) c = '60tools-helper-at-own-level';
   else c = 'unexplained';
   bump(`60.tools: ${c}`);
@@ -201,9 +240,11 @@ for (const t of jsonl('test/fixtures/tooltips/talents.jsonl')) {
     const o = m.ranks[i];
     if (o?.ok != null && norm(o.ok) === norm(txt)) return;
     let c;
-    if (o?.ok != null && norm(o.ok) === norm(txt.replace(/ -(\d)/g, ' $1'))) c = '60tools-sign-in-expression';
+    if ([...refs(spells.get(m.spell)?.description ?? '', m.spell)].some((x) => moved.has(x))) c = 'changed-in-71619';
+    else if (o?.ok != null && norm(o.ok) === norm(txt.replace(/ -(\d)/g, ' $1'))) c = '60tools-sign-in-expression';
     else if (o?.err && /\$a\d: no radius/.test(o.err)) c = 'template-reads-removed-effect';
     else if (/by up to 0\b/.test(txt)) c = '60tools-prints-zero';
+    else if (growth.has(m.spell)) c = '60tools-growth-from-spell-level';
     else if (t.name === 'Blood Splatter') c = '60tools-older-data'; // client 4000/6000 ms, raw and hotfix alike
     else c = 'unexplained';
     bump(`talents: ${c}`);

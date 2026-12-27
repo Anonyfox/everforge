@@ -73,10 +73,10 @@ let mana_cost ~class_ ~level ~percent =
   int_of_float (Float.of_int (base_mana ~class_ ~level) *. percent /. 100.)
 
 let health_source =
-  Provenance.Client { build = "1.60.1.71346 gametables/basehp.txt" }
+  Provenance.Client { build = "1.60.1.71619 gametables/basehp.txt" }
 
 let mana_source =
-  Provenance.Client { build = "1.60.1.71346 gametables/basemp.txt" }
+  Provenance.Client { build = "1.60.1.71619 gametables/basemp.txt" }
 
 (** Where a level's attributes come from: measured from Forever's profiles at 10
     and above, Classic's class rows below. *)

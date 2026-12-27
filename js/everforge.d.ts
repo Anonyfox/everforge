@@ -1,4 +1,4 @@
-// everforge: World of Warcraft: Forever as a library (client build wowf 1.60.1.71346, English).
+// everforge: World of Warcraft: Forever as a library (client build wowf 1.60.1.71619, English).
 // The hand-written contract of dist/everforge.{js,cjs,global.js}. js/test checks every export.
 //
 // Conventions: every entity is a plain object under Blizzard's own IDs; lookups return null when
@@ -12,7 +12,7 @@
 export interface Build {
   /** Client product, "wowf". */
   readonly product: string;
-  /** Client build the data comes from, e.g. "1.60.1.71346". */
+  /** Client build the data comes from, e.g. "1.60.1.71619". */
   readonly version: string;
   readonly locale: string;
 }

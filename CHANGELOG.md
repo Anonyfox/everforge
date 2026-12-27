@@ -3,8 +3,17 @@
 Versions follow semver. Each release names the client build its data comes from; a new build
 is at least a minor version.
 
-## Unreleased
+## Unreleased: client build wowf 1.60.1.71619
 
+- Data: client build 71619 with Blizzard's hotfixes up to 22 December 2026 (0.1.0 had 71346 and 12
+  December). Mage: Fireball +13%, Pyroblast +11%, Fire Blast +9%, Scorch +12%, Arcane Missiles +13%,
+  Arcane Blast +14%, Arcane Wrath +19%. Paladin: Holy Shock heals twice as much, Oath of Light is free
+  and stronger, Light's Vigil costs 20% less, Illumination refunds 70%. Priest: Penance heals twice as
+  much, Soul Warding takes 60% off the cost, Power Infusion covers the Priest too. Shaman: Riptide,
+  Purification, Tidal Focus, Mana Tide Totem. Warrior: Mortal Strike at 150% weapon damage, Spearing
+  Strike generates 15 Rage, Enrage, Iron Will with three points. 296 items have a higher item level.
+- Auras: `Mod_melee_attack_power_versus` (102) and `Mod_spell_damage_versus` (180), which hunters' and
+  warlocks' pets now carry for their owner's bonuses against creature types.
 - Armor: the constant is 400 + 85 × attacker level at every level, so 5,500 at 60 (was 5,882.5) and
   5,755 for a boss of level 63 (was 7,285). Combat logs read Faerie Fire's 505 armor as 506 with it.
 - Hit: the first 1% of hit from gear counts against enemies three levels above too, so special attacks

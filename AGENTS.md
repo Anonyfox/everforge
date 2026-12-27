@@ -77,7 +77,7 @@ it carries (`curation/review/`, `test/fixtures/rust/`).
 ## Ground truth and how to check it
 
 1. **Pinned client tables.** `inputs/` holds the exact installed build, taken from wago.tools enUS exports. `npm run ingest:check` verifies the hashes.
-2. **The installed client.** `/Applications/World of Warcraft/_forever_` is product `wowf`, `.build.info` version `1.60.1.71346`, text locale deDE.
+2. **The installed client.** `/Applications/World of Warcraft/_forever_` is product `wowf`, `.build.info` version `1.60.1.71619`, text locale deDE.
    - Read numeric tables and icons from its CASC when an export is in doubt. Text is German locally, so English text comes from the enUS export.
    - Some payloads are TACT-encrypted (anonyfox.com README §"CASC").
 3. **In-game observation, combat logs and official Blizzard notes.** Record each as `Provenance.Measured` or `Official_notes`.

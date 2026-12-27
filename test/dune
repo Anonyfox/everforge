@@ -30,14 +30,14 @@
 (rule
  (targets test_items_data.ml)
  (deps
-  (glob_files %{project_root}/inputs/wowf-1.60.1.71346/*)
-  (glob_files %{project_root}/inputs/wowf-1.60.1.71346/hotfixes/*)
+  (glob_files %{project_root}/inputs/wowf-1.60.1.71619/*)
+  (glob_files %{project_root}/inputs/wowf-1.60.1.71619/hotfixes/*)
   (glob_files %{project_root}/curation/*.tsv)
   (glob_files %{project_root}/curation/scope/*.tsv))
  (action
   (run
    %{exe:../gen/everforge_gen.exe}
-   %{project_root}/inputs/wowf-1.60.1.71346
+   %{project_root}/inputs/wowf-1.60.1.71619
    %{targets})))
 
 (executable

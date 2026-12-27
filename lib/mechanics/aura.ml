@@ -133,6 +133,9 @@ type kind =
   | Mod_attack_power
       (** 99: MOD_ATTACK_POWER: Demoralizing Roar Rank 1 (99). *)
   | Mod_resistance_pct  (** 101: MOD_RESISTANCE_PCT: Tame Beast (1515). *)
+  | Mod_melee_attack_power_versus
+      (** 102: MOD_MELEE_ATTACK_POWER_VERSUS, misc a creature type mask: Hunter
+          Pet Scaling (415429). *)
   | Mod_total_threat  (** 103: MOD_TOTAL_THREAT: Fade Rank 1 (586). *)
   | Water_walk  (** 104: WATER_WALK: Water Walking (546). *)
   | Feather_fall  (** 105: FEATHER_FALL: Slow Fall (130). *)
@@ -207,6 +210,9 @@ type kind =
   | Mod_spell_healing_of_stat_percent
       (** 175: MOD_SPELL_HEALING_OF_STAT_PERCENT: Spiritual Guidance (14901). *)
   | Mod_max_power_pct  (** 178: MOD_MAX_POWER_PCT: Fel Vitality (18731). *)
+  | Mod_spell_damage_versus
+      (** 180: MOD_FLAT_SPELL_DAMAGE_VERSUS, misc a creature type mask: Warlock
+          Pet Scaling (1337545). *)
   | Mod_attacker_melee_hit_chance
       (** 184: MOD_ATTACKER_MELEE_HIT_CHANCE: Elune's Grace (2651). *)
   | Mod_attacker_ranged_hit_chance
@@ -408,6 +414,7 @@ let decode (e : Schema.spell_effect) : kind =
   | 98 -> Mod_skill_talent
   | 99 -> Mod_attack_power
   | 101 -> Mod_resistance_pct
+  | 102 -> Mod_melee_attack_power_versus
   | 103 -> Mod_total_threat
   | 104 -> Water_walk
   | 105 -> Feather_fall
@@ -452,6 +459,7 @@ let decode (e : Schema.spell_effect) : kind =
   | 174 -> Mod_spell_damage_of_stat_percent
   | 175 -> Mod_spell_healing_of_stat_percent
   | 178 -> Mod_max_power_pct
+  | 180 -> Mod_spell_damage_versus
   | 184 -> Mod_attacker_melee_hit_chance
   | 185 -> Mod_attacker_ranged_hit_chance
   | 186 -> Mod_attacker_spell_hit_chance
@@ -595,6 +603,7 @@ let code = function
   | Mod_skill_talent -> 98
   | Mod_attack_power -> 99
   | Mod_resistance_pct -> 101
+  | Mod_melee_attack_power_versus -> 102
   | Mod_total_threat -> 103
   | Water_walk -> 104
   | Feather_fall -> 105
@@ -639,6 +648,7 @@ let code = function
   | Mod_spell_damage_of_stat_percent -> 174
   | Mod_spell_healing_of_stat_percent -> 175
   | Mod_max_power_pct -> 178
+  | Mod_spell_damage_versus -> 180
   | Mod_attacker_melee_hit_chance -> 184
   | Mod_attacker_ranged_hit_chance -> 185
   | Mod_attacker_spell_hit_chance -> 186

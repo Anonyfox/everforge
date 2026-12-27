@@ -30,7 +30,7 @@ top of everforge, in examples and apps. The library gives them exact data and ru
 
 | Area | State and exam |
 | --- | --- |
-| Data pipeline | `inputs/` pins build `wowf 1.60.1.71346` (81 tables, hashed) plus the client's hotfixes; `gen/` generates the data offline and deterministically. |
+| Data pipeline | `inputs/` pins build `wowf 1.60.1.71619` (81 tables, hashed) plus the client's hotfixes; `gen/` generates the data offline and deterministically. |
 | Catalog | 4,665 spells, 1,333 ability families (learn levels; availability evidence), 467 talent nodes, 69 curated items, 3 sets, 333 enchants, 26 creature families, 7 demons, 21 Legacy perks. |
 | Mechanics | Every effect, aura and modifier op of the shipped data named; procs; talent ranks from the client's curves (1,760 per-rank values against Forever's tooltips); 245 server facts with their sources (`curation/corrections.tsv`). |
 | Rules | Attributes and base stats measured from 11,009 real characters (Blizzard's Profile API), armor, attack tables, resistances (8L + 19), threat, regeneration and rage, spell scaling and downranking, item stats, armor and weapon damage (458 tooltip values, 0 mismatches), movement. |
