@@ -274,7 +274,16 @@ let emit ctx ids tb =
       let mfl c = match misc with Some r -> mf c r | None -> 0. in
       let text c =
         match Hashtbl.find_opt tb.texts id with
-        | Some r -> Table.str txt c r
+        | Some r ->
+            let s = Table.str txt c r in
+            (* Not fatal: new hotfixes must build before anyone has their English text. *)
+            if Ctx.text_is_stale txt id c s then
+              eprintf
+                "Spell %d %s: a hotfix changed what the text reads; add the \
+                 English text to curation/text.tsv. Export: %S, hotfix: %S\n"
+                id c s
+                (Hashtbl.find txt.hotfix_text (id, c));
+            s
         | None -> ""
       in
       let name =

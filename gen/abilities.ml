@@ -16,7 +16,7 @@
    Left out of families (the spells stay in the spell catalog):
    - AcquireMethod 3 rows when a family has ordinary rows: alternate versions granted by
      another spell or a rune (Cat Swipe, triggered Holy Light heals, rune copies);
-   - passive spells of live talent nodes (Impact 1-5, Omen of Clarity): the talent catalog holds
+   - passive spells of live talent nodes (Impact 1-5): the talent catalog holds
      them;
    - client-internal helpers named "(DND)" or "(DNT)".
    Two spells claiming the same rank of one family resolve to the lower SkillLineAbility row,
@@ -215,7 +215,13 @@ let generate ctx b =
         if s > 0 then Hashtbl.replace node_spells s ()
       done)
     tal.rows;
-  let multi_rank_talent_passive s = Hashtbl.mem node_spells s && passive s in
+  (* The client keeps nodes of retired trees; a passive the ledger has seen learnable on its own
+     (Omen of Clarity, a trainer passive in Forever) stays an ability. *)
+  let verified = Curation.verified ctx in
+  let multi_rank_talent_passive s =
+    Hashtbl.mem node_spells s && passive s
+    && not (Hashtbl.mem verified s && not (Hashtbl.mem grants s))
+  in
   (* --- 2. candidate rows --------------------------------------------------------------- *)
   let resolve_class mask line =
     match classes_of_mask mask with

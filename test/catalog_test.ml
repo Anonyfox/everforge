@@ -191,5 +191,41 @@ let () =
   check "art: schools"
     (List.length (List.filter_map Art.school School.all) = 6
     && List.length (List.filter_map Art.resistance School.all) = 5);
-  Printf.printf "art: %d images, all present\n" (List.length all);
-  finish ()
+  Printf.printf "art: %d images, all present\n" (List.length all)
+
+(* Cooldowns: the longer of the spell's own and its category's (SpellCooldowns). *)
+let () =
+  let ms id = Spell.cooldown_ms (Spell.get (Id.Spell.v id)) in
+  eq_int "Vanish: category only" (ms 1856) 300_000;
+  eq_int "Earth Shock: category only" (ms 8042) 6_000;
+  eq_int "Freezing Trap: category only" (ms 1499) 30_000;
+  eq_int "Shield Wall: its own" (ms 871) 900_000;
+  eq_int "Recklessness: its own" (ms 1719) 1_800_000;
+  eq_int "Retaliation: its own" (ms 20230) 900_000;
+  eq_int "Riposte: 6 s of its own, 1 s on its category" (ms 14251) 6_000;
+  eq_int "Fireball" (ms 133) 0
+
+(* Provenance: every source's address and date, whatever its kind. *)
+let () =
+  let url s = Option.value ~default:"" (Provenance.url s) in
+  eq_str "an official note's address"
+    (url (Official_notes { url = "https://a.b/c"; date = "2026-10-01" }))
+    "https://a.b/c";
+  eq_str "an address inside a note"
+    (url
+       (Measured
+          { date = "2026-10-01"; note = "see (https://a.b/c.md): 3 of 3" }))
+    "https://a.b/c.md";
+  check "no address" (Option.is_none (Provenance.url (Assumption "guess")));
+  List.iter
+    (fun (c : Correction.t) ->
+      match c.source with
+      | Official_notes _ ->
+          check
+            ("official fact with its address: " ^ c.origin)
+            (Option.is_some (Provenance.url c.source)
+            && Option.is_some (Provenance.date c.source))
+      | _ -> ())
+    (Correction.all ())
+
+let () = finish ()

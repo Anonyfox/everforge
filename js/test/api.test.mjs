@@ -99,6 +99,76 @@ test('tooltips: with inputs, for a character, as formulas', () => {
   assert.equal(E.tooltip(-1), null);
 });
 
+test('cooldowns: the spell\'s own or its category\'s, whichever is longer', () => {
+  const ms = (id) => E.spell(id).cooldownMs;
+  assert.equal(ms(1856), 300_000); // Vanish: category only
+  assert.deepEqual([8042, 8050, 8056].map(ms), [6000, 6000, 6000]); // the Shocks share one
+  assert.equal(ms(871), 900_000); // Shield Wall: its own
+  assert.equal(ms(14251), 6000); // Riposte: 6 s of its own, 1 s on its category
+  assert.equal(ms(133), 0);
+});
+
+test('tooltips: values the caller passes', () => {
+  assert.deepEqual(E.tooltip(556).missing.map((m) => m.name), ['$z']);
+  assert.match(E.tooltip(556, { home: 'Orgrimmar' }).text, /back to Orgrimmar\./);
+  assert.match(E.tooltip(1322605, { baseMana: 1244 }).text, /convert 684 Mana into 40 Energy/);
+  assert.deepEqual(E.tooltip(1316709).missing.map((m) => m.name), ['$mcrit']);
+  assert.match(E.tooltip(1316709, { attackPower: 1000, overrides: { mcrit: 20 } }).text, /12% stored, 369 damage cap/);
+  // A sheet knows base mana, crit and stance; a weapon speed can stand in for a weapon.
+  assert.match(E.tooltip(1322605, { character: { class: 'druid', race: 'tauren' } }).text, /convert 684 Mana/);
+  const rogue = { class: 'rogue', race: 'human' };
+  assert.ok(E.tooltip(1316709, { character: rogue }).ok);
+  assert.notEqual(E.tooltip(1316709, { character: rogue, overrides: { mcrit: 50 } }).text, E.tooltip(1316709, { character: rogue }).text);
+  const warrior = { class: 'warrior', race: 'human' };
+  assert.notEqual(E.tooltip(6572, { character: { ...warrior, form: 18 } }).text, E.tooltip(6572, { character: warrior }).text);
+});
+
+test('server facts with their evidence', () => {
+  const [swipe] = E.corrections(779);
+  assert.equal(swipe.spell, 779);
+  assert.equal(swipe.rule, 'attack_power_coefficient');
+  assert.deepEqual(swipe.params, { effect: 0, coefficient: 0.03 });
+  assert.deepEqual(swipe.values, []);
+  assert.equal(swipe.provenance.kind, 'official');
+  assert.match(swipe.provenance.url, /^https:\/\/us\.forums\.blizzard\.com\//);
+  assert.equal(swipe.provenance.date, '2026-10-01');
+  assert.ok(swipe.note);
+  // A measurement's address is cut out of its note.
+  const measured = E.corrections(3627)[0].provenance;
+  assert.equal(measured.kind, 'measured');
+  assert.match(measured.url, /EV-0274-restoration-druid-heals\.md$/);
+  assert.match(measured.detail, /first tick 3\.00 s/);
+  // A plain number has values and no parameters.
+  const all = E.searchSpells('').flatMap((s) => E.corrections(s.id));
+  const chance = all.find((c) => c.rule === 'proc_chance');
+  assert.ok(chance.values.length > 0 && chance.params === null);
+  assert.ok(all.every((c) => c.values.length > 0 || c.params));
+  assert.deepEqual(E.corrections(-1), []);
+});
+
+test('rules: the measured formulas', () => {
+  const R = E.rules, near = (a, b, d = 1e-3) => assert.ok(Math.abs(a - b) < d, `${a} is not ${b}`);
+  near(R.armorReduction({ armor: 1208, attackerLevel: 20 }), 0.3652); // read off a level 20 Warrior's sheet
+  near(R.armorReduction({ armor: R.armorFor({ reduction: 0.5 }) }), 0.5);
+  near(R.resistance({ resistance: 499 }).average, 0.5);
+  near(R.resistance({ resistance: 200 }).partials.reduce((s, x) => s + x, 0), 1);
+  near(R.spiritMana({ spirit: 50 }), 62.5);
+  near(R.spiritMana({ spirit: 150 }), 125);
+  near(R.rageFromHit({ speed: 2.6 }), 8.996);
+  near(R.rageFromHit({ speed: 3.3, twoHand: true, crit: true }), 29.7);
+  near(R.downrank({ maxLevel: 38 }), 0.5);
+  assert.equal(R.downrank({ maxLevel: 6, healing: false }), 1);
+  const t = R.meleeTable({ defenderLevel: 63, crit: 0.3 });
+  near(t.miss, 0.08);
+  near(t.glancing, 0.4);
+  near(t.miss + t.dodge + t.parry + t.glancing + t.block + t.crit + t.hit, 1);
+  near(R.spellHit({ defenderLevel: 63 }), 0.83);
+  assert.equal(R.attributes({ class: 'warrior' }).manaPerIntellect, 0);
+  assert.equal(R.sources.armor.kind, 'measured');
+  assert.equal(R.sources.attackTable.kind, 'estimate');
+  assert.throws(() => R.rageFromDamage({ damage: 1, kind: 'x' }));
+});
+
 test('CommonJS build matches ESM', () => {
   const C = createRequire(import.meta.url)('../../dist/everforge.cjs');
   assert.deepEqual(C.classes(), E.classes());

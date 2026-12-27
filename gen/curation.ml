@@ -59,6 +59,14 @@ let removed ctx =
     (availability ctx);
   h
 
+(* Spells the ledger has seen learnable in Forever. *)
+let verified ctx =
+  let h = Hashtbl.create 512 in
+  List.iter
+    (fun a -> if a.status = "verified" then Hashtbl.replace h a.spell ())
+    (availability ctx);
+  h
+
 (* Ranks a family must not ship: removed, or quarantined (no learning path shown). *)
 let quarantined ctx =
   let h = Hashtbl.create 64 in

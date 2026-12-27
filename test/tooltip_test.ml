@@ -410,7 +410,9 @@ let () =
      since: %d, spells gone: %d\n"
     !equal !conventions !changed !gone;
   show_counts "listed" counts;
-  eq_int "Rust ranks whose template changed in this build" !changed 361;
+  (* 11 of them through hotfixes alone (curation/text.tsv): Life Tap, Explosive
+     Trap and Touch of the Grave. *)
+  eq_int "Rust ranks whose template changed in this build" !changed 372;
   eq_int "Rust ranks whose spell is gone" !gone 22;
   (* The 16 spells behind them: 7 the client deleted (the Blessings of Light 19977-19979,
      Greater Blessing of Salvation 25895 and Light 25890, Blessing of Salvation 1038, the old
@@ -544,6 +546,111 @@ let () =
   (match R.values (R.context ()) (sp 556) with
   | Error [ { var = "$z"; _ } ] -> ()
   | _ -> check "Astral Recall needs the hearthstone destination" false);
+  has "Astral Recall with a home"
+    (ok (R.values { (R.context ()) with home = Some "Orgrimmar" } (sp 556)))
+    "twisting nether back to Orgrimmar.";
+  let missing_vars ctx s =
+    match R.values ctx s with
+    | Ok _ -> ""
+    | Error ms -> String.concat " " (List.map (fun (m : R.missing) -> m.var) ms)
+  in
+  (* Expected texts below: Wowhead's Forever tooltips, read 2026-12-27. *)
+  (* A hotfix moved Explosive Trap's burn to a spell of its own and changed the
+     template with it (curation/text.tsv). *)
+  has "Explosive Trap rank 1"
+    (ok (R.values (R.context ()) (sp 13813)))
+    "causing 105 to 135 Fire damage and 150 additional Fire damage over 20 sec \
+     to all within 10 yards";
+  eq_str "the burn's own aura"
+    (ok (R.values ~text:R.Aura_description (R.context ()) (sp 1334727)))
+    "15 Fire damage every 2 seconds.";
+  has "Touch of the Grave"
+    (ok (R.values (R.context ()) (sp 1260189)))
+    "dealing up to 4% and restoring 5% of your maximum Health";
+  (* An untaken talent adds nothing to a sum; a taken one counts once. *)
+  let ilt = fst (Option.get (Talent.of_spell (Id.Spell.v 18182))) in
+  has "Life Tap rank 1"
+    (ok (R.values { (R.context ()) with spirit = 100. } (sp 1454)))
+    "Converts 130 Health into 130 Mana";
+  has "Life Tap rank 1 with Improved Life Tap 2/2"
+    (ok
+       (R.values
+          { (R.context ()) with spirit = 100.; talents = [ (ilt.id, 2) ] }
+          (sp 1454)))
+    "Converts 130 Health into 156 Mana";
+  eq_str "Improved Life Tap's own text needs its rank"
+    (missing_vars (R.context ()) (sp 18182))
+    "talent Improved Life Tap";
+  eq_str "a talent known without its rank is not guessed"
+    (missing_vars
+       { (R.context ()) with known_spells = [ Id.Spell.v 18182 ] }
+       (sp 1454))
+    "talent Improved Life Tap";
+  (* Frost Ward's template applies Frost Warding's third effect itself; the
+     second still raises the spell's chance to negate. *)
+  let fw = fst (Option.get (Talent.of_spell (Id.Spell.v 11189))) in
+  has "Frost Ward"
+    (ok (R.values { (R.context ()) with spell_power = 100. } (sp 6143)))
+    "Absorbs 221 Frost damage.";
+  has "Frost Ward with Frost Warding 2/2"
+    (ok
+       (R.values
+          { (R.context ()) with spell_power = 100.; talents = [ (fw.id, 2) ] }
+          (sp 6143)))
+    "Absorbs 223 Frost damage and grants a 20% chance to negate";
+  (* Variables whose names start with a digit: $1h=${0.0765*$SPH}. *)
+  has "Seal of Righteousness rank 1 with 100 spell power"
+    (ok (R.values { (R.context ()) with spell_power = 100. } (sp 20154)))
+    "an additional 10.13 to 20.64 Holy damage";
+  (* $apm is melee attack power; Defensive Stance (71) lowers the share. *)
+  let ap = { (R.context ()) with attack_power = 1000. } in
+  has "Revenge rank 1"
+    (ok (R.values ap (sp 6572)))
+    "for 270.31 to 273.69 damage";
+  has "Revenge rank 1 in Defensive Stance"
+    (ok (R.values { ap with active_auras = [ Id.Spell.v 71 ] } (sp 6572)))
+    "for 245.31 to 248.69 damage";
+  has "Revenge formula"
+    (R.formula (sp 6572))
+    "otherwise: 0.25) \u{00D7} (if Improved Revenge is active: 20/40/60 \
+     \u{00F7} 100 + 1; otherwise: 1) \u{00D7} attack power";
+  eq_str "Death Mark needs the crit chance"
+    (missing_vars ap (sp 1316709))
+    "$mcrit";
+  has "Death Mark with 20% crit"
+    (ok (R.values { ap with overrides = [ ("mcrit", 20.) ] } (sp 1316709)))
+    "1 point  : 12% stored, 369 damage cap";
+  (* An effect number the spell no longer has means its only effect... *)
+  has "Piercing Howl" (ok (R.values (R.context ()) (sp 12323))) "within 10 yds";
+  has "Contingency Plan rank 5"
+    (ok (R.values (R.context ()) (sp 1277640)))
+    "a shield absorbing 926 damage and begin healing for 670 Health over 15 sec";
+  (* ... unless the text reads that effect by its own number, or there are more. *)
+  eq_str "Savage Rend's second effect is gone"
+    (missing_vars (R.context ()) (sp 1265831))
+    "$1265065s2";
+  eq_str "Divine Steed's speed is not one of its two effects"
+    (missing_vars (R.context ()) (sp 461607))
+    "$s2";
+  (* A duration without an end. *)
+  has "Find Treasure"
+    (ok (R.values (R.context ()) (sp 2481)))
+    "Lasts until canceled.";
+  has "Find Treasure formula" (R.formula (sp 2481)) "Lasts until canceled.";
+  (* A cost in percent of base mana. *)
+  has "Shifting Power formula"
+    (R.formula (sp 1322605))
+    "Instantly convert 55% of base Mana into 40 Energy.";
+  eq_str "Shifting Power needs the base mana"
+    (missing_vars (R.context ()) (sp 1322605))
+    "$c";
+  has "Shifting Power with a level 60 Druid's base mana"
+    (ok (R.values { (R.context ()) with base_mana = Some 1244 } (sp 1322605)))
+    "Instantly convert 684 Mana into 40 Energy.";
+  (* Exact halves round up whatever their double: 128.75 + 83 x 0.025. *)
+  has "Mend Pet rank 4 with 83 spell power"
+    (ok (R.values { (R.context ()) with spell_power = 83. } (sp 3662)))
+    "Heals your pet 130.83 health";
   has "Astral Recall formula"
     (R.formula (sp 556))
     "back to hearthstone destination";

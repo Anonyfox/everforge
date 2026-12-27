@@ -23,17 +23,24 @@
     Talents in [context.talents] give a talent spell's value at its rank, count
     as known and active for conditions, and modify the spells they name, as the
     in-game tooltip shows (Improved Fire Ward raises Fire Ward's reflect
-    chance); a template that reads the talent's value itself applies it once.
+    chance); a template that reads one of the talent's effects itself applies
+    that effect once. A talent not taken adds nothing to a sum
+    ([1+$18182m1/100]); a text about the talent's own value needs its rank.
     Active auras modify spells the same way.
+
+    An effect number past the end of a spell with a single effect means that
+    effect ([$a2] on Piercing Howl), unless the text already reads the same
+    quantity by its own number.
 
     {2 How numbers print}
 
     A roll prints "lo to hi", each end rounded to the nearest, ties to even. A
     bare token prints its size, an expression keeps signs (Benediction's "$m1%"
     holds -2 and reads 2%). Values print at most two decimals; formulas keep
-    six. Durations get units ("30 sec", "5 min", "1 hour"). Rendering does no
-    I/O; every rule is checked in [test/tooltip_test.ml] against Forever's own
-    tooltips and the Rust core's renderer. *)
+    six. Durations get units ("30 sec", "5 min", "1 hour"); one without an end
+    reads "until canceled". Rendering does no I/O; every rule is checked in
+    [test/tooltip_test.ml] against Forever's own tooltips and the Rust core's
+    renderer. *)
 
 open Basics
 
@@ -44,6 +51,10 @@ type context = {
   attack_power : float;
   ranged_attack_power : float;
   spirit : float;
+  base_mana : int option;
+      (** The class's base mana, for costs in percent of it ([$c]);
+          [Curated.Base_stats.base_mana]. *)
+  home : string option;  (** Where the character's hearthstone is set ([$z]). *)
   combo_points : int;
   stacks : int;  (** [$N]. *)
   female : bool;  (** [$gmale:female;]. *)
@@ -54,7 +65,9 @@ type context = {
           conditions on talents read them. *)
   overrides : (string * float) list;
       (** Values the server computes, by name: description variables
-          ([frostdamage], [mult]) and globals ([mws], [apm], [mcrit]). *)
+          ([frostdamage], [mult]) and globals: [mws] the main-hand weapon's
+          speed in seconds, [mcrit] the melee crit chance in percent. A
+          [Player.Sheet] fills in both. *)
 }
 
 val context : ?level:int -> unit -> context

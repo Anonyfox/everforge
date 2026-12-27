@@ -103,7 +103,8 @@ val crit_multiplier :
 val tooltip_context : ?spell:Schema.spell -> t -> Tooltip.Render.context
 (** The tooltip inputs this sheet gives: level, spell power (the best of the
     spell's schools when [spell] is given), healing, attack powers, Spirit,
-    known spells, buffs as active auras, talent ranks. *)
+    known spells, buffs and the stance or form as active auras, talent ranks,
+    base mana, melee crit chance and the main-hand weapon's speed. *)
 
 val tooltip :
   ?text:Tooltip.Render.text ->

@@ -142,6 +142,15 @@ let global_at st k =
     Some (word, String.length word)
   else None
 
+(* A description variable's name: letters and digits in any order ([$mult2],
+   Seal of Righteousness' [$1h] and [$2h]). *)
+let variable_name_at st k =
+  let j = ref (st.i + k) in
+  while !j < len st && (is_alpha st.s.[!j] || is_digit st.s.[!j]) do
+    incr j
+  done;
+  String.sub st.s (st.i + k) (!j - (st.i + k))
+
 let var_of_letter c index =
   match c with
   | 's' -> Some (Effect_value index)
@@ -556,12 +565,8 @@ and nodes st mode =
 
 and definition_ahead st =
   (* [$name=] *)
-  let w = ident_at st 1 in
-  let wl = String.length w in
-  wl > 0
-  &&
-  let _, d = digits_at st (1 + wl) in
-  at_is st (1 + wl + d) '='
+  let n = String.length (variable_name_at st 1) in
+  n > 0 && at_is st (1 + n) '='
 
 (* A token at text level ('$' consumed). [None]: not a token, print '$'. *)
 and text_token st =
@@ -685,10 +690,8 @@ let variables s =
       let defs = ref [] in
       while st.i < len st do
         if at_is st 0 '$' && definition_ahead st then (
-          let w = ident_at st 1 in
-          let _, d = digits_at st (1 + String.length w) in
-          let name = String.sub st.s (st.i + 1) (String.length w + d) in
-          st.i <- st.i + 1 + String.length w + d + 1;
+          let name = variable_name_at st 1 in
+          st.i <- st.i + 1 + String.length name + 1;
           let value = nodes st `Def in
           let value =
             List.filter

@@ -63,6 +63,24 @@ presets('shaman').find((p) => p.role === 'Healer' && p.level === 60).character;
 // a typical real level 60 Restoration Shaman, ready for sheet() and tooltip()
 ```
 
+Every spell also brings what the client does not say: the server's own rules, each with its source.
+
+```js
+import { corrections } from 'everforge';
+
+const [fact] = corrections(779);      // Swipe rank 1; [] for a spell without any
+fact.rule;                            // "attack_power_coefficient"
+fact.params;                          // { effect: 0, coefficient: 0.03 }
+fact.values;                          // [] here; one number per rank for rules such as "proc_chance"
+fact.provenance.kind;                 // "official", "measured", "client", "estimate" or "assumption"
+fact.provenance.url;                  // Blizzard's note; fact.provenance.date: "2026-10-01"
+fact.note;                            // how it was settled
+```
+
+A tooltip that needs something you did not pass says so instead of guessing: `tooltip(id).missing`
+names each input. Pass it as `spirit`, `baseMana`, `home` and so on, or by name in
+`overrides: { mcrit: 20, mws: 2.6 }`. A `character` brings nearly all of them.
+
 ### Straight in the browser
 
 No install, no bundler. This is a complete, working tooltip widget:
@@ -116,12 +134,13 @@ The facade [`lib/everforge.ml`](lib/everforge.ml) lists every module, layer by l
 | --- | --- |
 | **Classes and races** | 9 classes and 10 races with colours, powers, the classes each race may play, portraits |
 | **Spells** | 4,665: every rank of every class, racial, pet and talent spell, with effects, costs, cooldowns, ranges and durations |
-| **Abilities** | 1,333 rank families ("Healing Wave", ranks 1 to 10), each with learn levels and evidence that Forever players can learn it |
+| **Abilities** | 1,329 rank families ("Healing Wave", ranks 1 to 10), each with learn levels and evidence that Forever players can learn it |
 | **Talents** | 467 nodes in 9 trees, per-rank values from the client's curves, build codes, legality per level |
 | **Items** | 69 curated items, 3 sets and 333 enchants with derived stats ([curation/scope](curation/scope)) |
-| **Rules** | Attributes and base stats, armor, attack tables, resistances, threat, regeneration and rage, spell scaling and downranking, item stats, weapon damage, movement |
+| **Rules** | Attributes and base stats, armor, attack tables, resistances, threat, regeneration and rage, spell scaling and downranking, item stats, weapon damage, movement: `rules` in JavaScript |
 | **Tooltips** | Every template rendered as the client prints it, with numbers for any inputs, for a character, or as formulas |
 | **Character sheets** | Health, mana, attributes, attack and spell power, crit, hit, haste, avoidance, resistances, regeneration, weapons |
+| **Server facts** | 244 rules and numbers the client lacks (threat, coefficients, proc chances), each with source, date and note: `corrections(id)`, in OCaml `Correction` |
 | **Presets** | 101 typical real characters per class, role and level band, ready to compute with |
 | **Images** | 1,090 images from the client: every icon the data uses, class and race portraits, faction emblems, talent backgrounds, role, school and resistance icons |
 | **Random numbers** | A seeded generator with the same stream in OCaml and JavaScript, so a sim gives equal results natively and in the browser |
@@ -135,7 +154,7 @@ Nothing here is written from memory of Classic. Every value comes from the Forev
 `wowf 1.60.1.71346`, with Blizzard's hotfixes) or from evidence with a named source, and the test
 suite checks it against the game:
 
-- **Tooltips:** 1,314 spell and 1,210 talent-rank tooltips equal Forever's own, as
+- **Tooltips:** 1,315 spell and 1,208 talent-rank tooltips equal Forever's own, as
   [60.tools](https://60.tools) renders them from the same client. Every difference has a named
   cause. Item tooltips: 458 values, 0 mismatches.
 - **Character sheets:** 2,513 real Forever characters from Blizzard's Profile API, with their

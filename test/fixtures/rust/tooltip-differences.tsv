@@ -353,7 +353,6 @@ spell	text	mode	category
 9894	aura_description	bare	data-changed
 9896	aura_description	formula	data-changed
 9896	aura_description	bare	data-changed
-1322605	description	formula	rust-resolver
 1322605	description	bare	rust-resolver
 740	description	formula	rust-resolver
 8918	description	formula	rust-resolver
@@ -501,9 +500,7 @@ spell	text	mode	category
 1260189	description	bare	data-changed
 2651	aura_description	formula	rust-about
 1277462	description	formula	rust-resolver
-1277462	description	bare	rust-resolver
 1277640	description	formula	rust-resolver
-1277640	description	bare	rust-resolver
 2652	description	formula	client-coefficient
 19261	description	formula	client-coefficient
 19262	description	formula	client-coefficient

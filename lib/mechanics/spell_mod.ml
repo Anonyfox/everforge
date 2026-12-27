@@ -171,8 +171,9 @@ let of_spell (s : Basics.Schema.spell) =
 
 (** The modifiers a talent carries at a rank: each 107/108 effect of the node's
     spell, valued by [Catalog.Talent.effect_value] (the rank's curve value, else
-    the base points). *)
-let of_talent (n : Basics.Schema.talent_node) ~rank =
+    the base points). [except] leaves out effects by index: a tooltip whose
+    template already applies one. *)
+let of_talent ?(except = fun _ -> false) (n : Basics.Schema.talent_node) ~rank =
   match Catalog.Spell.find n.spell with
   | None -> []
   | Some s ->
@@ -180,6 +181,7 @@ let of_talent (n : Basics.Schema.talent_node) ~rank =
       |> List.filter_map (fun (e : Basics.Schema.spell_effect) ->
           match of_effect ~set:(family_set s) ~source:s.id e with
           | None -> None
+          | Some _ when except e.index -> None
           | Some m -> (
               match
                 Catalog.Talent.effect_value n ~effect_index:e.index ~rank

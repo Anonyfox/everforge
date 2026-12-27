@@ -208,7 +208,7 @@ let spell_obj (s : Spell.t) =
       baseLevel = s.levels.base;
       maxLevel = s.levels.max;
       castTimeMs = s.cast_time_ms;
-      cooldownMs = s.cooldowns.recovery_ms;
+      cooldownMs = Spell.cooldown_ms s;
       gcdMs = s.cooldowns.gcd_ms;
       durationMs = nullable (Spell.duration_ms s ~level:s.levels.spell);
       rangeYards = s.range.max_yards;
@@ -239,6 +239,41 @@ let search_spells q =
     (List.filter_map
        (fun (s : Spell.t) -> Js.Null.toOption (spell (Id.Spell.to_int s.id)))
        (Spell.search q))
+
+(* {1 Server facts} *)
+
+let provenance_obj source =
+  [%mel.obj
+    {
+      kind = Provenance.kind source;
+      url = nullable (Provenance.url source);
+      date = nullable (Provenance.date source);
+      detail = Provenance.detail source;
+    }]
+
+(* One fact with its evidence; [params] stays JSON text, parsed in entry.mjs. *)
+let correction_obj (c : Correction.t) =
+  let rule, effect_index =
+    match c.field with
+    | Proc_chance -> ("proc_chance", None)
+    | Cooldown_ms -> ("cooldown_ms", None)
+    | Effect_value i -> ("effect_value", Some i)
+    | Coefficient i -> ("coefficient", Some i)
+    | Rule r -> (r, None)
+  in
+  [%mel.obj
+    {
+      spell = Id.Spell.to_int c.spell;
+      rule;
+      effectIndex = nullable effect_index;
+      values = c.values;
+      params = c.params;
+      provenance = provenance_obj c.source;
+      note = c.note;
+    }]
+
+let corrections id =
+  Array.of_list (List.map correction_obj (Correction.of_spell (Id.Spell.v id)))
 
 (* {1 Abilities} *)
 
@@ -775,7 +810,7 @@ let text_of aura =
   if aura then Tooltip.Render.Aura_description else Tooltip.Render.Description
 
 let tooltip id aura level spell_power healing ap rap spirit combo stacks female
-    =
+    base_mana home overrides =
   match Spell.find (Id.Spell.v id) with
   | None -> Js.Null.empty
   | Some s ->
@@ -787,27 +822,164 @@ let tooltip id aura level spell_power healing ap rap spirit combo stacks female
           attack_power = ap;
           ranged_attack_power = rap;
           spirit;
+          base_mana = Js.Null.toOption base_mana;
+          home = Js.Null.toOption home;
           combo_points = combo;
           stacks;
           female;
+          overrides = Array.to_list overrides;
         }
       in
       Js.Null.return
         (tooltip_result (Tooltip.Render.values ~text:(text_of aura) ctx s))
 
-let character_tooltip id aura ch =
+let character_tooltip id aura ch home overrides =
   match Spell.find (Id.Spell.v id) with
   | None -> Js.Null.empty
   | Some s ->
+      let ctx = Sheet.tooltip_context ~spell:s (Sheet.of_character ch) in
+      let ctx =
+        {
+          ctx with
+          home = Js.Null.toOption home;
+          (* The caller's values first: they win over the sheet's. *)
+          overrides = Array.to_list overrides @ ctx.overrides;
+        }
+      in
       Js.Null.return
-        (tooltip_result
-           (Sheet.tooltip ~text:(text_of aura) (Sheet.of_character ch) s))
+        (tooltip_result (Tooltip.Render.values ~text:(text_of aura) ctx s))
 
 let formula id aura =
   nullable
     (Option.map
        (Tooltip.Render.formula ~text:(text_of aura))
        (Spell.find (Id.Spell.v id)))
+
+(* {1 Rules} *)
+
+let armor_reduction armor attacker_level =
+  Rules.Armor.reduction ~attacker_level ~armor
+
+let armor_for reduction attacker_level =
+  Rules.Armor.armor_for ~attacker_level ~reduction
+
+let resistance resistance caster_level =
+  [%mel.obj
+    {
+      average = Rules.Resistance.average ~resistance ~caster_level;
+      partials = Rules.Resistance.partials ~resistance ~caster_level;
+      lost = Rules.Resistance.mean_resisted ~resistance ~caster_level;
+      binaryHit = Rules.Resistance.binary_hit_chance ~resistance ~caster_level;
+    }]
+
+let class_exn key =
+  match find_class key with
+  | Some c -> c.id
+  | None -> invalid_arg ("unknown class " ^ key)
+
+let spirit_mana spirit = Rules.Regen.spirit_mana_per_second ~spirit *. 5.
+
+let spirit_health class_key spirit level =
+  Rules.Regen.spirit_health_per_five ~class_:(class_exn class_key) ~level
+    ~spirit ()
+
+let rage_from_hit seconds off_hand two_hand crit =
+  Rules.Regen.rage_from_white_hit
+    ~swing_ms:(int_of_float (Float.round (seconds *. 1000.)))
+    ~hand:(if off_hand then Off_hand else Main_hand)
+    ~two_hand ~crit
+
+let rage_from_damage damage attacker_level kind =
+  Rules.Regen.rage_from_damage_taken ~attacker_level ~damage
+    ~kind:
+      (match kind with
+      | "white" -> White_melee
+      | "physical" -> Physical_other
+      | "spell" -> Spell_or_periodic
+      | k -> invalid_arg ("unknown damage kind " ^ k))
+
+let downrank healing max_level caster_level =
+  Rules.Spell_scaling.downrank_multiplier ~healing ~max_level ~caster_level
+
+let melee_table attack attacker_level weapon_skill defender_level from_behind
+    blocks hit_bonus crit_chance =
+  let d = Rules.Combat_table.creature ~from_behind ~blocks defender_level in
+  let kind : Rules.Combat_table.attack_kind =
+    match attack with
+    | "white" -> White_one_hand
+    | "dualWield" -> White_dual_wield
+    | "special" -> Yellow
+    | "ranged" -> Ranged
+    | k -> invalid_arg ("unknown attack " ^ k)
+  in
+  let m =
+    Rules.Combat_table.melee kind ~attacker_level ~weapon_skill ~hit_bonus
+      ~crit_chance d
+  in
+  [%mel.obj
+    {
+      miss = m.miss;
+      dodge = m.dodge;
+      parry = m.parry;
+      glancing = m.glancing;
+      block = m.block;
+      crit = m.crit;
+      hit = m.hit;
+      glancingDamage =
+        Rules.Combat_table.glancing_damage ~attacker_level ~weapon_skill d;
+    }]
+
+let spell_hit attacker_level defender_level defender_is_player hit_bonus =
+  Rules.Combat_table.spell_hit ~attacker_level ~defender_level
+    ~defender_is_player ~hit_bonus
+
+let attribute_worth class_key level =
+  let class_ = class_exn class_key in
+  [%mel.obj
+    {
+      agilityPerCrit = Rules.Attributes.agility_per_melee_crit ~class_ ~level;
+      agilityPerDodge = Rules.Attributes.agility_per_dodge ~class_ ~level;
+      intellectPerSpellCrit =
+        nullable (Rules.Attributes.intellect_per_spell_crit ~class_ ~level);
+      attackPowerPerStrength =
+        Rules.Attributes.melee_attack_power ~class_ ~strength:1. ~agility:0. ();
+      attackPowerPerAgility =
+        Rules.Attributes.melee_attack_power ~class_ ~strength:0. ~agility:1. ();
+      healthPerStamina = Rules.Attributes.health_per_stamina;
+      manaPerIntellect =
+        (if Rules.Attributes.uses_mana class_ then
+           Rules.Attributes.mana_per_intellect
+         else 0.);
+      armorPerAgility = Rules.Attributes.armor_per_agility;
+    }]
+
+let rule_sources =
+  [%mel.obj
+    {
+      armor = provenance_obj Rules.Armor.measured_source;
+      resistance = provenance_obj Rules.Resistance.source;
+      spiritMana = provenance_obj Rules.Regen.spirit_source;
+      spiritHealth = provenance_obj (Rules.Regen.spirit_health_source ~level:60);
+      rage = provenance_obj Rules.Regen.rage_source;
+      downrank = provenance_obj Rules.Spell_scaling.downrank_source;
+      attackTable = provenance_obj Rules.Combat_table.source;
+      threat = provenance_obj Rules.Threat.source;
+      healingAndRageThreat = provenance_obj Rules.Threat.measured_source;
+      attributes = provenance_obj Rules.Attributes.sheet_source;
+      critCurves = provenance_obj Rules.Attributes.crit_curve_source;
+      stamina = provenance_obj Rules.Attributes.stamina_source;
+    }]
+
+let threat_values =
+  [%mel.obj
+    {
+      pullMelee = Rules.Threat.pull_multiplier Melee;
+      pullRanged = Rules.Threat.pull_multiplier Ranged;
+      perHealing = Rules.Threat.healing_threat_per_point;
+      perMana = Rules.Threat.mana_gain_threat_per_point;
+      perRage = Rules.Threat.rage_gain_threat_per_point;
+      perEnergy = Rules.Threat.energy_gain_threat_per_point;
+    }]
 
 (* {1 Random numbers} *)
 

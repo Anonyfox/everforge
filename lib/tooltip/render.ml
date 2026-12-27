@@ -8,6 +8,8 @@ type context = {
   attack_power : float;
   ranged_attack_power : float;
   spirit : float;
+  base_mana : int option;
+  home : string option;
   combo_points : int;
   stacks : int;
   female : bool;
@@ -25,6 +27,8 @@ let context ?(level = 60) () =
     attack_power = 0.;
     ranged_attack_power = 0.;
     spirit = 0.;
+    base_mana = None;
+    home = None;
     combo_points = 0;
     stacks = 1;
     female = false;
@@ -66,7 +70,9 @@ let format_number v =
 (* Values mode prints at most two decimals, like Forever's tooltips on 60.tools
    (Flametongue Weapon "3.23 to 13.04", Mend Pet "47.5"). *)
 let display v =
-  let r = Float.round (v *. 100.) /. 100. in
+  (* Halves round away from zero as written: 130.75 + 0.075 is 130.825 and
+     prints 130.83, though its double lies just below the half. *)
+  let r = Float.round ((v *. 100.) +. Float.copy_sign 1e-7 v) /. 100. in
   let s = trim_zeros (Printf.sprintf "%.2f" r) in
   if String.equal s "-0" then "0" else s
 
@@ -155,11 +161,57 @@ type st = {
   mutable no_power : bool;
       (** The expression adds spell or attack power itself ([$m1+($bh*$bc)]), so
           its tokens leave theirs out. *)
+  mutable in_sum : bool;
+      (** The value being read is a term of a sum ([1+$18182m1/100]). *)
+  mutable reads : (Id.Spell.t * T.var) list;
+      (** Every value the text being rendered reads, with its spell. *)
 }
 
 let miss st var why =
   if not (List.exists (fun m -> String.equal m.var var) st.missing) then
     st.missing <- { var; why } :: st.missing
+
+let resolve (self : Schema.spell) (r : T.spell_ref) =
+  match r with
+  | Self -> Some self
+  | Other id -> (
+      match Catalog.Spell.find id with
+      | Some s -> Some s
+      | None -> Option.bind (Curated.Spell_alias.find id) Catalog.Spell.find)
+
+let definitions (s : Schema.spell) =
+  match T.variables s.description_variables with Ok d -> d | Error _ -> []
+
+(* Every value a template reads, those of its description variables
+   ([$mult=${$20224s1/100+1}]) included, not counting conditions. *)
+let values_read (self : Schema.spell) (nodes : T.t) =
+  let rec of_expr defs (e : T.expr) =
+    match e with
+    | Var (Self, x) -> [ (self.id, x) ]
+    | Var (Other id, x) -> [ (id, x) ]
+    | Neg a -> of_expr defs a
+    | Binop (_, a, b) | If (_, a, b) -> of_expr defs a @ of_expr defs b
+    | Call (_, xs) -> List.concat_map (of_expr defs) xs
+    | Named n -> (
+        (* A variable only reads others, never itself: drop it on the way in. *)
+        match Option.bind (List.assoc_opt n defs) T.expr_of with
+        | Some e ->
+            of_expr (List.filter (fun (m, _) -> not (String.equal m n)) defs) e
+        | None -> [])
+    | Num _ | Global _ -> []
+  in
+  let defs = lazy (definitions self) in
+  let rec of_nodes ns =
+    List.concat_map
+      (function
+        | T.Value { expr = Var (Self, x); _ } -> [ (self.id, x) ]
+        | T.Value { expr = Var (Other id, x); _ } -> [ (id, x) ]
+        | T.Value { expr; _ } -> of_expr (Lazy.force defs) expr
+        | Choice { yes; no; _ } -> of_nodes yes @ of_nodes no
+        | _ -> [])
+      ns
+  in
+  of_nodes nodes
 
 let spell_name id =
   match Catalog.Spell.find id with
@@ -309,6 +361,14 @@ let talent_values st (s : Schema.spell) (e : Schema.spell_effect) =
               c.talents
           with
           | Some (_, r) when r > 0 -> Option.map (fun v -> [ v ]) (at r)
+          | _
+            when st.in_sum
+                 && not
+                      (List.exists (Id.Spell.equal s.id)
+                         (c.known_spells @ c.active_auras)) ->
+              (* A talent not taken adds nothing to the sum it is a term of:
+                 Life Tap's [(1+$18182m1/100)] without Improved Life Tap. *)
+              Some [ 0. ]
           | _ ->
               miss st ("talent " ^ n.name) "its rank (pass it in talents)";
               Option.map (fun v -> [ v ]) (at 1)))
@@ -428,24 +488,57 @@ let duration_seconds (s : Schema.spell) =
   | Some d when d.base_ms > 0 -> Some (float_of_int d.base_ms /. 1000.)
   | _ -> None
 
+(* What a token asks of an effect: its amount, radius, period, ... *)
+let quantity (x : T.var) =
+  match x with
+  | Effect_value i
+  | Aura_amount i
+  | Effect_min i
+  | Effect_max i
+  | Periodic_total i ->
+      Some (0, i)
+  | Period i -> Some (1, i)
+  | Radius i -> Some (2, i)
+  | Misc_value i -> Some (3, i)
+  | Chain_targets i -> Some (4, i)
+  | Points_per_combo i -> Some (5, i)
+  | Amplitude i -> Some (6, i)
+  | Chain_amplitude i -> Some (7, i)
+  | Max_targets | Duration | Charges | Max_stacks | Power_cost | Proc_chance
+  | Range | Max_target_level | Current_stacks | Unknown _ ->
+      None
+
+(* The effect a token names. Some templates still count effects their spell no
+   longer has: Piercing Howl's one effect is read as [$s1] and [$a2], Contingency
+   Plan's shield as [$1277463s2]. Where the spell has a single effect, that is
+   the one meant, unless the text reads the same quantity of it by its own
+   number: Savage Rend's [$1265065o1] is its bleed, so [$1265065s2%] is an
+   effect that is gone. *)
+let effect_named st (s : Schema.spell) (x : T.var) i =
+  match Catalog.Spell.effect_at s (i - 1) with
+  | Some e -> Some e
+  | None when Array.length s.effects = 1 ->
+      let own (id, y) =
+        Id.Spell.equal id s.id
+        &&
+        match (quantity x, quantity y) with
+        | Some (q, _), Some (p, j) ->
+            Int.equal p q && Option.is_some (Catalog.Spell.effect_at s (j - 1))
+        | _ -> false
+      in
+      if List.exists own st.reads then None else Some s.effects.(0)
+  | None -> None
+
 let rec var st (self : Schema.spell) (r : T.spell_ref) (x : T.var) : v =
-  let spell =
-    match r with
-    | Self -> Some self
-    | Other id -> (
-        match Catalog.Spell.find id with
-        | Some s -> Some s
-        | None -> Option.bind (Curated.Spell_alias.find id) Catalog.Spell.find)
-  in
   let name = var_name r x in
-  match spell with
+  match resolve self r with
   | None ->
       (* Spells the client does not ship and no alias resolves
          (Curated.Spell_alias). *)
       miss st name "the spell is not in this build";
       F ((match st.mode with Formula -> "?" | Values _ -> name), Atom)
   | Some s -> (
-      let eff i = Catalog.Spell.effect_at s (i - 1) in
+      let eff i = effect_named st s x i in
       let need what = function
         | Some v -> v
         | None ->
@@ -545,14 +638,16 @@ let rec var st (self : Schema.spell) (r : T.spell_ref) (x : T.var) : v =
           | c :: _ when c.flat > 0 || Float.equal c.percent_of_base 0. ->
               num (float_of_int c.flat)
           | c :: _ -> (
-              (* A percent of base mana: the amount needs the character's base
-                 mana, which tooltips do not model; formula mode names it. *)
+              (* A percent of the class's base mana, cut to whole points. *)
               match st.mode with
               | Formula ->
                   F (format_number c.percent_of_base ^ "% of base mana", Atom)
+              | Values { base_mana = Some m; _ } ->
+                  num
+                    (Float.trunc (float_of_int m *. c.percent_of_base /. 100.))
               | Values _ ->
                   miss st name
-                    "a percent of base mana; pass the amount in overrides";
+                    "a percent of base mana; pass the class's in base_mana";
                   F (name, Atom))
           | [] -> need "no cost" None)
       | Proc_chance ->
@@ -579,15 +674,23 @@ let rec var st (self : Schema.spell) (r : T.spell_ref) (x : T.var) : v =
           match st.mode with
           | Formula -> F ("current stacks", Atom)
           | Values c -> num (float_of_int c.stacks))
-      | Unknown u ->
-          miss st name "a value the client fills in; pass it in overrides";
+      | Unknown u -> (
           let label =
             if String.equal u "z" then "hearthstone destination"
             else if String.length u > 0 && Char.equal u.[0] 'j' then
               "mount speed"
             else name
           in
-          F (label, Atom))
+          match (st.mode, u) with
+          | Values { home = Some place; _ }, "z" -> F (place, Atom)
+          | Values c, _ when List.mem_assoc u c.overrides ->
+              num (List.assoc u c.overrides)
+          | _ ->
+              miss st name
+                (if String.equal u "z" then
+                   "where the character's hearthstone is set; pass it in home"
+                 else "a value the client fills in; pass it in overrides");
+              F (label, Atom)))
 
 and var_name r x =
   let prefix =
@@ -620,17 +723,20 @@ and var_name r x =
   in
   "$" ^ prefix ^ tok
 
-(* Formula-mode names of server-side variables (the Rust core's wording). *)
+(* Formula-mode names of the multipliers that stack several talents (the Rust
+   core's wording); every other variable prints what it computes. *)
 let variable_label = function
-  | "mult" -> "effect multiplier"
-  | "frostdamage" -> "Frost damage multiplier"
-  | n -> n
+  | "mult" -> Some "effect multiplier"
+  | "frostdamage" -> Some "Frost damage multiplier"
+  | _ -> None
 
 let global_formula = function
   | "PL" | "pl" -> Some "character level"
   | "SP" | "SPS" | "SPFR" | "SPFI" | "SPH" | "SPN" | "SPA" | "sps" | "spfi" ->
       Some "spell power"
-  | "AP" -> Some "attack power"
+  | "AP" | "apm" -> Some "attack power"
+  | "mws" | "MWS" -> Some "main-hand weapon speed"
+  | "mcrit" -> Some "melee critical strike chance"
   | "RAP" | "rap" -> Some "ranged attack power"
   | "SPI" | "spi" -> Some "spirit"
   | "bh" -> Some "bonus healing"
@@ -647,7 +753,10 @@ let rec expr st (self : Schema.spell) (e : T.expr) : v =
       | N (l, h) -> N (-.h, -.l)
       | F (s, p) -> F (minus ^ paren_if Atom (s, p), Prod))
   | Binop (op, a, b) -> (
+      let outer = st.in_sum in
+      (match op with Add | Sub -> st.in_sum <- true | Mul | Div -> ());
       let a = expr st self a and b = expr st self b in
+      st.in_sum <- outer;
       try arith op a b
       with Divide_by_zero ->
         miss st "division" "division by zero";
@@ -695,7 +804,9 @@ and global st (self : Schema.spell) g =
       ("SP" | "SPS" | "SPFR" | "SPFI" | "SPH" | "SPN" | "SPA" | "sps" | "spfi")
     ) ->
       num c.spell_power
-  | _, Values c, "AP" -> num c.attack_power
+  (* [$apm] is melee attack power: Death Mark's cap is "increased by Attack
+     Power" through [0.04*$apm]; Wowhead's Forever tooltips read it so too. *)
+  | _, Values c, ("AP" | "apm") -> num c.attack_power
   | _, Values c, ("RAP" | "rap") -> num c.ranged_attack_power
   | _, Values c, ("SPI" | "spi") -> num c.spirit
   | _, Values c, "bh" -> num c.healing_power
@@ -712,18 +823,16 @@ and named st (self : Schema.spell) n =
   match override with
   | Some v -> num v
   | None -> (
-      let defs =
-        match T.variables self.description_variables with
-        | Ok d -> d
-        | Error _ -> []
-      in
-      match List.assoc_opt n defs with
+      match List.assoc_opt n (definitions self) with
       | Some nodes -> (
           match T.expr_of nodes with
           | Some e -> (
               match (st.mode, expr st self e) with
               | Formula, N (a, b) -> N (a, b)
-              | Formula, F _ -> F (variable_label n, Atom)
+              | Formula, F (s, p) -> (
+                  match variable_label n with
+                  | Some l -> F (l, Atom)
+                  | None -> F (s, p))
               | Values _, v -> v)
           | None ->
               miss st ("$<" ^ n ^ ">") "variable is not a number";
@@ -735,7 +844,7 @@ and named st (self : Schema.spell) n =
                 ("$<" ^ n ^ ">")
                 "a server-side value; pass it in overrides"
           | Formula -> ());
-          F (variable_label n, Atom))
+          F (Option.value (variable_label n) ~default:n, Atom))
 
 and call st _self f args =
   let bool b = num (if b then 1. else 0.) in
@@ -863,8 +972,9 @@ let is_effect_token = function
       true
   | _ -> false
 
-(* Does the expression add a power stat itself? *)
-let rec adds_power (e : T.expr) =
+(* Does the expression add a power stat itself, directly or through one of its
+   variables ([$1h=${0.0765*$SPH}])? *)
+let rec adds_power defs (e : T.expr) =
   match e with
   | Global
       ( "SP" | "SPS" | "SPFR" | "SPFI" | "SPH" | "SPN" | "SPA" | "sps" | "spfi"
@@ -873,15 +983,31 @@ let rec adds_power (e : T.expr) =
   | Named n -> (
       match String.lowercase_ascii n with
       | "maxap" | "aprratio" | "apratio" | "attackp" -> true
-      | _ -> false)
-  | Neg a -> adds_power a
-  | Binop (_, a, b) -> adds_power a || adds_power b
-  | Call (_, args) -> List.exists adds_power args
-  | If (_, a, b) -> adds_power a || adds_power b
+      | _ -> (
+          match Option.bind (List.assoc_opt n defs) T.expr_of with
+          | Some e ->
+              adds_power
+                (List.filter (fun (m, _) -> not (String.equal m n)) defs)
+                e
+          | None -> false))
+  | Neg a -> adds_power defs a
+  | Binop (_, a, b) -> adds_power defs a || adds_power defs b
+  | Call (_, args) -> List.exists (adds_power defs) args
+  | If (_, a, b) -> adds_power defs a || adds_power defs b
   | Num _ | Var _ | Global _ -> false
+
+(* The client's word for a duration without an end ("Lasts $d."). *)
+let until_canceled (self : Schema.spell) (e : T.expr) =
+  match e with
+  | Var (r, Duration) -> (
+      match resolve self r with
+      | Some { duration = Some d; _ } -> d.base_ms < 0
+      | _ -> false)
+  | _ -> false
 
 let rec render_nodes st (self : Schema.spell) depth (nodes : T.t) : segment list
     =
+  let defs = lazy (definitions self) in
   let out = ref [] in
   let emit s = out := s :: !out in
   let last = ref None in
@@ -900,9 +1026,12 @@ let rec render_nodes st (self : Schema.spell) depth (nodes : T.t) : segment list
         (match node with
         | T.Text t -> emit (Plain t)
         | Color _ | Color_end -> ()
+        | Value { expr = e; bare = true; _ } when until_canceled self e ->
+            last := None;
+            emit (Plain "until canceled")
         | Value { expr = e; precision; bare } -> (
             let v =
-              if adds_power e then (
+              if (not bare) && adds_power (Lazy.force defs) e then (
                 st.no_power <- true;
                 let v = expr st self e in
                 st.no_power <- false;
@@ -944,6 +1073,15 @@ let rec render_nodes st (self : Schema.spell) depth (nodes : T.t) : segment list
             in
             match v with
             | F (s, _) ->
+                (* "$c Mana": the label already ends with the word. *)
+                let s =
+                  match e with
+                  | Var (_, Power_cost)
+                    when starts_with ~prefix:" Mana" next_text
+                         && String.ends_with ~suffix:" mana" s ->
+                      String.sub s 0 (String.length s - 5)
+                  | _ -> s
+                in
                 last := None;
                 emit (Plain s)
             | N (lo, hi) -> (
@@ -1068,7 +1206,11 @@ let rec render_nodes st (self : Schema.spell) depth (nodes : T.t) : segment list
                     if depth < 4 then
                       match T.parse src with
                       | Ok nodes ->
-                          List.iter emit (render_nodes st s (depth + 1) nodes)
+                          let outer = st.reads in
+                          st.reads <- values_read s nodes;
+                          let segs = render_nodes st s (depth + 1) nodes in
+                          st.reads <- outer;
+                          List.iter emit segs
                       | Error _ ->
                           miss st
                             ("$@" ^ string_of_int (Id.Spell.to_int spell))
@@ -1100,27 +1242,22 @@ let source (s : Schema.spell) = function
   | Description -> s.description
   | Aura_description -> s.aura_description
 
-(* Spells whose values a template reads ([$14748s1]), not counting conditions. *)
-let rec read_spells (nodes : T.t) =
-  let rec of_expr (e : T.expr) =
-    match e with
-    | Var (Other id, _) -> [ id ]
-    | Neg a -> of_expr a
-    | Binop (_, a, b) -> of_expr a @ of_expr b
-    | Call (_, xs) -> List.concat_map of_expr xs
-    | If (_, a, b) -> of_expr a @ of_expr b
-    | Num _ | Var (Self, _) | Global _ | Named _ -> []
-  in
-  List.concat_map
-    (function
-      | T.Value { expr; _ } -> of_expr expr
-      | Choice { yes; no; _ } -> read_spells yes @ read_spells no
-      | _ -> [])
-    nodes
-
 let run mode ?(text = Description) (s : Schema.spell) =
-  let reads =
-    match T.parse (source s text) with Ok n -> read_spells n | Error _ -> []
+  let template = T.parse (source s text) in
+  let reads = match template with Ok n -> values_read s n | Error _ -> [] in
+  (* A template that reads a talent's effect applies it itself: Power Word:
+     Shield's [${$s1*(1+$14748s1/100)}]. The talent's other effects still modify
+     the spell: Frost Ward reads Frost Warding's third effect, and gets its
+     chance to negate damage from the second. *)
+  let applied_by_text spell index =
+    List.exists
+      (fun (id, x) ->
+        Id.Spell.equal id spell
+        &&
+        match quantity x with
+        | Some (0, i) -> Int.equal i (index + 1)
+        | _ -> false)
+      reads
   in
   let mods =
     match mode with
@@ -1130,12 +1267,9 @@ let run mode ?(text = Description) (s : Schema.spell) =
           List.concat_map
             (fun (id, rank) ->
               match Catalog.Talent.find id with
-              | Some n
-                when rank > 0
-                     && not (List.exists (Id.Spell.equal n.spell) reads) ->
-                  (* A template that reads the talent's value applies it itself:
-                     Power Word: Shield's [${$s1*(1+$14748s1/100)}]. *)
+              | Some n when rank > 0 ->
                   Mechanics.Spell_mod.of_talent n ~rank
+                    ~except:(applied_by_text n.spell)
               | _ -> [])
             c.talents
         in
@@ -1149,9 +1283,19 @@ let run mode ?(text = Description) (s : Schema.spell) =
         in
         Mechanics.Spell_mod.Table.of_list (talent_mods @ aura_mods)
   in
-  let st = { mode; missing = []; varies = false; no_power = false; mods } in
+  let st =
+    {
+      mode;
+      missing = [];
+      varies = false;
+      no_power = false;
+      in_sum = false;
+      reads;
+      mods;
+    }
+  in
   let segs =
-    match T.parse (source s text) with
+    match template with
     | Ok nodes -> render_nodes st s 0 nodes
     | Error e ->
         miss st "template" e;

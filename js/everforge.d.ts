@@ -173,9 +173,10 @@ export interface Spell {
   readonly baseLevel: number;
   readonly maxLevel: number;
   readonly castTimeMs: number;
+  /** Until it can be used again, before talents: its own cooldown or its category's, whichever is longer. */
   readonly cooldownMs: number;
   readonly gcdMs: number;
-  /** At the spell's own level; null for spells without a duration. */
+  /** At the spell's own level; null for spells without a duration, -1 for "until canceled". */
   readonly durationMs: number | null;
   readonly rangeYards: number;
   readonly costs: readonly SpellCost[];
@@ -188,6 +189,45 @@ export declare function spell(id: number): Spell | null;
 export declare function spellCount(): number;
 /** Spells whose name contains the text, case-insensitive. */
 export declare function searchSpells(text: string): readonly Spell[];
+
+// {1 Server facts}
+
+/** What a fact the client lacks rests on. */
+export interface Provenance {
+  /**
+   * `official`: Blizzard's notes. `measured`: observed in Forever, such as combat logs. `client`: read from
+   * the client's tables. `estimate`: Classic-era behaviour, not confirmed for Forever. `assumption`: a
+   * modelling choice.
+   */
+  readonly kind: 'official' | 'measured' | 'client' | 'estimate' | 'assumption';
+  /** The source's web address, where it has one. */
+  readonly url: string | null;
+  /** The day it was published or observed, YYYY-MM-DD. */
+  readonly date: string | null;
+  /** The source in its own words, address included; empty for official notes. */
+  readonly detail: string;
+}
+
+/** How the server treats a spell where the client's tables are silent or wrong. */
+export interface Correction {
+  readonly spell: number;
+  /**
+   * What it is about: `proc_chance` (percent), `cooldown_ms`, `effect_value`, `coefficient`, or a named mechanic
+   * such as `attack_power_coefficient` or `threat_bonus`.
+   */
+  readonly rule: string;
+  /** For `effect_value` and `coefficient`: the effect's index. */
+  readonly effectIndex: number | null;
+  /** The numbers, one per rank or talent point; empty for a named mechanic. */
+  readonly values: readonly number[];
+  /** A named mechanic's parameters, such as `{ effect: 0, coefficient: 0.03 }`. */
+  readonly params: Readonly<Record<string, unknown>> | null;
+  readonly provenance: Provenance;
+  readonly note: string;
+}
+
+/** The server facts recorded for exactly this spell ID (each rank has its own); empty where there are none. */
+export declare function corrections(spellId: number): readonly Correction[];
 
 // {1 Abilities}
 
@@ -490,12 +530,105 @@ export interface TooltipOptions {
   readonly comboPoints?: number;
   readonly stacks?: number;
   readonly female?: boolean;
+  /** The class's base mana, for costs in percent of it. */
+  readonly baseMana?: number;
+  /** With or without a character: where the hearthstone is set (Astral Recall). */
+  readonly home?: string;
+  /**
+   * With or without a character: values by the name `missing` reports, without the `$`:
+   * `mws` (main-hand weapon speed in seconds), `mcrit` (melee crit chance in percent), ...
+   * A character's sheet fills in both; a value given here wins.
+   */
+  readonly overrides?: Readonly<Record<string, number>>;
 }
 
 /** A spell's tooltip with its numbers, as the game prints it; null for an unknown spell. */
 export declare function tooltip(spellId: number, opts?: TooltipOptions): TooltipResult | null;
 /** The tooltip with formulas instead of numbers ("18 + spell power × 0.429"); never fails. */
 export declare function formula(spellId: number, opts?: { text?: 'spell' | 'aura' }): string | null;
+
+// {1 Rules}
+
+/** The combat rules the client does not carry, as measured in Forever or estimated from Classic. */
+export interface Rules {
+  /** Share of physical damage armor takes away, at most 0.75. */
+  armorReduction(o: { armor: number; attackerLevel?: number }): number;
+  /** Armor needed for a reduction. */
+  armorFor(o: { reduction: number; attackerLevel?: number }): number;
+  /**
+   * What resistance does to spells: the average, the chance of losing 0%, 10%, ... 100% of a hit,
+   * the share a landed hit loses on average, and the chance an all-or-nothing spell lands.
+   */
+  resistance(o: { resistance: number; casterLevel?: number }): {
+    readonly average: number;
+    readonly partials: readonly number[];
+    readonly lost: number;
+    readonly binaryHit: number;
+  };
+  /** Mana every five seconds from Spirit while not casting; the same for every class with mana. */
+  spiritMana(o: { spirit: number }): number;
+  /** Health every five seconds out of combat from Spirit. */
+  spiritHealth(o: { class: string; spirit: number; level?: number }): number;
+  /** Rage from a landed white hit; `speed` is the weapon's in seconds. Damage plays no part. */
+  rageFromHit(o: { speed: number; offHand?: boolean; twoHand?: boolean; crit?: boolean }): number;
+  /** Rage from damage taken: white hits before armor, other physical hits after it, spells and ticks. */
+  rageFromDamage(o: { damage: number; attackerLevel?: number; kind?: 'white' | 'physical' | 'spell' }): number;
+  /** Share of its spell power coefficient a rank keeps; `maxLevel` is where the rank stops growing. */
+  downrank(o: { maxLevel: number; casterLevel?: number; healing?: boolean }): number;
+  /** How a swing at a creature resolves; the outcomes sum to 1. Skill defaults to 5 per level. */
+  meleeTable(o?: {
+    attack?: 'white' | 'dualWield' | 'special' | 'ranged';
+    attackerLevel?: number;
+    weaponSkill?: number;
+    defenderLevel?: number;
+    fromBehind?: boolean;
+    blocks?: boolean;
+    hit?: number;
+    crit?: number;
+  }): {
+    readonly miss: number;
+    readonly dodge: number;
+    readonly parry: number;
+    readonly glancing: number;
+    readonly block: number;
+    readonly crit: number;
+    readonly hit: number;
+    /** Average damage multiplier of a glancing blow. */
+    readonly glancingDamage: number;
+  };
+  /** Chance a spell lands, before resistance. */
+  spellHit(o?: { attackerLevel?: number; defenderLevel?: number; defenderIsPlayer?: boolean; hit?: number }): number;
+  /** What one point of an attribute is worth to a class at a level. */
+  attributes(o: { class: string; level?: number }): {
+    readonly agilityPerCrit: number;
+    readonly agilityPerDodge: number;
+    /** Null where no source has a curve. */
+    readonly intellectPerSpellCrit: number | null;
+    readonly attackPowerPerStrength: number;
+    readonly attackPowerPerAgility: number;
+    readonly healthPerStamina: number;
+    readonly manaPerIntellect: number;
+    readonly armorPerAgility: number;
+  };
+  /** Threat needed to pull (times the victim's), and threat per point healed or gained. */
+  readonly threat: {
+    readonly pullMelee: number;
+    readonly pullRanged: number;
+    readonly perHealing: number;
+    readonly perMana: number;
+    readonly perRage: number;
+    readonly perEnergy: number;
+  };
+  /** Where each rule comes from. */
+  readonly sources: Readonly<
+    Record<
+      | 'armor' | 'resistance' | 'spiritMana' | 'spiritHealth' | 'rage' | 'downrank' | 'attackTable'
+      | 'threat' | 'healingAndRageThreat' | 'attributes' | 'critCurves' | 'stamina',
+      Provenance
+    >
+  >;
+}
+export declare const rules: Rules;
 
 // {1 Random numbers}
 

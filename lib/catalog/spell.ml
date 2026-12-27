@@ -74,6 +74,9 @@ let triggered (s : t) =
   Array.to_list s.effects
   |> List.filter_map (fun (e : effect_row) -> e.trigger_spell)
 
+let cooldown_ms (s : t) =
+  max s.cooldowns.recovery_ms s.cooldowns.category_recovery_ms
+
 let duration_ms (s : t) ~level =
   match s.duration with
   | None -> None

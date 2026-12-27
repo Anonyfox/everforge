@@ -3,6 +3,30 @@
 Versions follow semver. Each release names the client build its data comes from; a new build
 is at least a minor version.
 
+## Unreleased
+
+- Cooldowns: `Spell.cooldown_ms` (new) and JavaScript's `cooldownMs` are the longer of a spell's own
+  cooldown and its category's, so Vanish, the Shocks, the Hunter's traps and every other spell that
+  keeps it on the category no longer show 0.
+- Texts changed by hotfixes: the generator notices when a hotfix changes the values a tooltip reads and
+  takes the English text from `curation/text.tsv`. Fixes Explosive Trap (its burn is a spell of its own
+  now), Life Tap (Improved Life Tap raises only the Mana) and Touch of the Grave.
+- Tooltips that failed or were wrong: description variables named `$1h` (Seal of Righteousness), `$apm`
+  as attack power (Revenge, Victory Rush, Death Mark), effect numbers a spell no longer has (Piercing
+  Howl, Contingency Plan, Shifting Power), "until canceled" (Find Treasure), talents not taken
+  (Frost Ward, Ice Barrier, Life Tap), and Frost Warding's chance to negate, which was dropped.
+  Exact halves now always round up.
+- Tooltip inputs: `base_mana` and `home` in the context (`baseMana`, `home` in JavaScript), and
+  JavaScript's `overrides`. A character's tooltip knows its stance, melee crit and weapon speed.
+- Formulas print what a spell's own variables compute instead of their names ("APRatio").
+- JavaScript: `corrections(spellId)`, the server facts the client lacks with source, date and note.
+- JavaScript: `rules`, the combat formulas (armor, resistance, regeneration, rage, downranking, attack
+  tables, attributes, threat) with their sources.
+- Availability: an audit of every class, racial, pet and demon ability against the live build. 573
+  abilities are verified now. Gone from the game: Berserk, Tiger's Fury, Voice of Truth, Improved Seal
+  of Fury, Lava Burst, Lightwell, Research. Omen of Clarity, a trainer passive in Forever, is an ability
+  again; the client's retired talent nodes had hidden it.
+
 ## 0.1.0 (2026-12-23): client build wowf 1.60.1.71346
 
 The first release of everforge, World of Warcraft: Forever as a library, on npm and opam.

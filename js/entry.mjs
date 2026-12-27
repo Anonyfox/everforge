@@ -45,6 +45,12 @@ export function abilities(opts = {}) {
 }
 export const abilityOfSpell = b.ability_of_spell;
 
+// {1 Server facts}
+
+export function corrections(spellId) {
+  return b.corrections(spellId).map((c) => ({ ...c, params: c.params ? JSON.parse(c.params) : null }));
+}
+
 // {1 Talents}
 
 export const talentTree = b.talent_tree;
@@ -101,7 +107,8 @@ export const presets = b.presets;
 
 export function tooltip(spellId, opts = {}) {
   const aura = opts.text === 'aura';
-  if (opts.character) return b.character_tooltip(spellId, aura, character(opts.character));
+  const overrides = Object.entries(opts.overrides ?? {});
+  if (opts.character) return b.character_tooltip(spellId, aura, character(opts.character), opt(opts.home), overrides);
   return b.tooltip(
     spellId,
     aura,
@@ -114,11 +121,34 @@ export function tooltip(spellId, opts = {}) {
     opts.comboPoints ?? 0,
     opts.stacks ?? 1,
     opts.female ?? false,
+    opt(opts.baseMana),
+    opt(opts.home),
+    overrides,
   );
 }
 export function formula(spellId, opts = {}) {
   return b.formula(spellId, opts.text === 'aura');
 }
+
+// {1 Rules}
+
+export const rules = Object.freeze({
+  armorReduction: ({ armor, attackerLevel = 60 }) => b.armor_reduction(armor, attackerLevel),
+  armorFor: ({ reduction, attackerLevel = 60 }) => b.armor_for(reduction, attackerLevel),
+  resistance: ({ resistance, casterLevel = 60 }) => b.resistance(resistance, casterLevel),
+  spiritMana: ({ spirit }) => b.spirit_mana(spirit),
+  spiritHealth: ({ class: c, spirit, level = 60 }) => b.spirit_health(c, spirit, level),
+  rageFromHit: ({ speed, offHand = false, twoHand = false, crit = false }) => b.rage_from_hit(speed, offHand, twoHand, crit),
+  rageFromDamage: ({ damage, attackerLevel = 60, kind = 'white' }) => b.rage_from_damage(damage, attackerLevel, kind),
+  downrank: ({ maxLevel, casterLevel = 60, healing = true }) => b.downrank(healing, maxLevel, casterLevel),
+  meleeTable: ({ attack = 'white', attackerLevel = 60, weaponSkill = 5 * attackerLevel, defenderLevel = attackerLevel, fromBehind = true, blocks = false, hit = 0, crit = 0 } = {}) =>
+    b.melee_table(attack, attackerLevel, weaponSkill, defenderLevel, fromBehind, blocks, hit, crit),
+  spellHit: ({ attackerLevel = 60, defenderLevel = attackerLevel, defenderIsPlayer = false, hit = 0 } = {}) =>
+    b.spell_hit(attackerLevel, defenderLevel, defenderIsPlayer, hit),
+  attributes: ({ class: c, level = 60 }) => b.attribute_worth(c, level),
+  threat: b.threat_values,
+  sources: b.rule_sources,
+});
 
 // {1 Random numbers}
 

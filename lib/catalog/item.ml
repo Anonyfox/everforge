@@ -132,5 +132,5 @@ let effect_cooldown_ms (e : item_effect) =
   if e.cooldown_ms >= 0 && e.category_cooldown_ms >= 0 then own
   else
     match Spell.find e.spell with
-    | Some s -> max s.cooldowns.recovery_ms s.cooldowns.category_recovery_ms
+    | Some s -> Spell.cooldown_ms s
     | None -> max 0 own

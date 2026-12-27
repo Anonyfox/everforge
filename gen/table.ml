@@ -5,6 +5,10 @@ type t = {
   name : string;
   columns : (string, int) Hashtbl.t;
   rows : string array array;
+  hotfix_text : (int * string, string) Hashtbl.t;
+      (** Text a valid hotfix carries for a row and [*_lang] column, in the
+          client's locale. Never shipped: [Ctx.table] uses it to notice that a
+          hotfix changed what a template reads. *)
 }
 
 let read_gz path =
@@ -23,7 +27,7 @@ let read_gz path =
    Every applied hotfix is counted in [hotfix_log] for the generator's report. *)
 let hotfix_log : (string * int * string) list ref = ref []
 
-let overlay ~dir name header rows =
+let overlay ~dir ~hotfix_text name header rows =
   let path =
     Filename.concat (Filename.concat dir "hotfixes") (name ^ ".csv.gz")
   in
@@ -52,6 +56,13 @@ let overlay ~dir name header rows =
                 let id = h.(col "ID") and status = h.(col "HotfixStatus") in
                 match status with
                 | "1" -> (
+                    Array.iter
+                      (fun c ->
+                        if localized c then
+                          Hashtbl.replace hotfix_text
+                            (int_of_string id, c)
+                            h.(col c))
+                      header;
                     let take r =
                       Array.iteri
                         (fun i c ->
@@ -89,7 +100,9 @@ let load ~dir name =
   | header :: rows ->
       let columns = Hashtbl.create (Array.length header) in
       Array.iteri (fun i c -> Hashtbl.replace columns c i) header;
-      { name; columns; rows = overlay ~dir name header (Array.of_list rows) }
+      let hotfix_text = Hashtbl.create 64 in
+      let rows = overlay ~dir ~hotfix_text name header (Array.of_list rows) in
+      { name; columns; rows; hotfix_text }
 
 let col t c =
   match Hashtbl.find_opt t.columns c with

@@ -51,6 +51,14 @@ val has_attribute : t -> word:int -> bit:int -> bool
 val triggered : t -> Id.Spell.t list
 (** Spells this one triggers through its effects, in effect order. *)
 
+val cooldown_ms : t -> int
+(** Until this spell can be used again, before talents: the longer of its own
+    cooldown and the one it puts on its category. Most of Forever's cooldowns
+    sit on the category alone (Vanish 300,000 ms, the Shocks 6,000, the Hunter's
+    traps 30,000), some on the spell (Shield Wall 900,000), a few on both
+    (Riposte 6,000 and 1,000). An item can set its own instead:
+    {!Item.effect_cooldown_ms}. *)
+
 val duration_ms : t -> level:int -> int option
 (** [None] for no timed aura; [Some (-1)] for "until cancelled". Applies
     per-level growth. *)

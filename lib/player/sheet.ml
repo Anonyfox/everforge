@@ -893,6 +893,24 @@ let tooltip_context ?spell (s : t) =
     if Float.equal !best 0. then Array.fold_left Float.max 0. s.spell_power
     else !best
   in
+  let known = Character.known_spells c in
+  (* The stance or form a character is in is an aura on it (Revenge reads
+     Defensive Stance: [$?a71]). *)
+  let stance =
+    match c.form with
+    | None -> []
+    | Some f ->
+        List.filter
+          (fun id ->
+            match Catalog.Spell.find id with
+            | Some sp ->
+                Array.exists
+                  (fun (e : Schema.spell_effect) ->
+                    e.opcode = 6 && e.aura = 36 && Int.equal (fst e.misc) f)
+                  sp.effects
+            | None -> false)
+          known
+  in
   {
     (Tooltip.Render.context ~level:c.level ()) with
     spell_power;
@@ -900,8 +918,16 @@ let tooltip_context ?spell (s : t) =
     attack_power = s.attack_power;
     ranged_attack_power = s.ranged_attack_power;
     spirit = s.primary.(4);
-    known_spells = Character.known_spells c;
-    active_auras = List.map fst c.buffs;
+    base_mana =
+      Some (Curated.Base_stats.base_mana ~class_:c.class_ ~level:c.level);
+    known_spells = known;
+    active_auras = List.map fst c.buffs @ stance;
+    overrides =
+      ("mcrit", s.melee_crit *. 100.)
+      ::
+      (match s.weapon_main with
+      | Some (_, _, ms) -> [ ("mws", float_of_int ms /. 1000.) ]
+      | None -> []);
     talents =
       List.map
         (fun ((n : Catalog.Talent.node), r) -> (n.id, r))

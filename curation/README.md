@@ -15,7 +15,7 @@ resolve. Blizzard's own later changes need no file here: the client's hotfix tab
 | `sheet-curves.tsv` | Per class and level: dodge and crit per Agility, spell crit per Intellect, bases | `scripts/profiles/curves/` |
 | `presets.tsv` | Typical real characters per class, role and level band | `scripts/profiles/presets.py` |
 | `slugs.tsv` | Public slugs that differ from the generated ones | Hand |
-| `text.tsv` | English text for rows the exports carry only in German | Hand |
+| `text.tsv` | English text the exports lack: rows and changed templates that only hotfixes carry, in German | Hand |
 | `review/` | The evidence behind availability and corrections | Hand (closed reviews) |
 
 ## scope/
@@ -75,8 +75,13 @@ table	id	column	text	source
 ItemSparse	280931	Display_lang	Justice Gloves	https://www.60.tools/items/280931-justice-gloves
 ```
 
-The generator fails when a line targets a missing row, or a cell that already has text (an export
-started carrying it: delete the line). Every scoped item must end up with an English name;
+A hotfix can also change what the template of an exported row reads (Explosive Trap's burn moved to
+a spell of its own), and then the English export names values the spell no longer has. The generator
+compares the values both texts read, prints every shipped spell whose English text is out of date,
+and takes the corrected text from a line here.
+
+The generator fails when a line targets a missing row, a cell that already has text no hotfix
+changed (an export started carrying it: delete the line), or reads other values than the hotfix. Every scoped item must end up with an English name;
 `test/catalog_test.ml` checks it.
 
 ## base-attributes.tsv, sheet-curves.tsv, presets.tsv
