@@ -184,8 +184,8 @@ let generate ctx b =
   let curated_levels = Hashtbl.create 8 in
   List.iter
     (fun (where, s, l) ->
-      if learn_level s = 0 then
-        failwith (sprintf "%s: spell %d has no level in the client" where s);
+      if Spells.one misc s = None then
+        failwith (sprintf "%s: spell %d is not in the client" where s);
       Hashtbl.replace curated_levels s l)
     (Curation.learn_levels ctx);
   let learn_level s =
