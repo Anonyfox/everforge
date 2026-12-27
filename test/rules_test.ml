@@ -141,11 +141,11 @@ let () =
   close ~eps:1e-12 "boss miss 8%"
     (miss White_one_hand ~weapon_skill:300 ~hit_bonus:0. boss)
     0.08;
-  close ~eps:1e-12 "boss miss with 9% hit is 0"
-    (miss White_one_hand ~weapon_skill:300 ~hit_bonus:0.09 boss)
-    0.;
-  close ~eps:1e-12 "boss miss with 8% hit is 1%"
+  close ~eps:1e-12 "boss miss with 8% hit is 0"
     (miss White_one_hand ~weapon_skill:300 ~hit_bonus:0.08 boss)
+    0.;
+  close ~eps:1e-12 "boss miss with 7% hit is 1%"
+    (miss White_one_hand ~weapon_skill:300 ~hit_bonus:0.07 boss)
     0.01;
   close ~eps:1e-12 "dual wield boss miss 27%"
     (miss White_dual_wield ~weapon_skill:300 ~hit_bonus:0. boss)

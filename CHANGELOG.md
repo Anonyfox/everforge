@@ -7,6 +7,8 @@ is at least a minor version.
 
 - Armor: the constant is 400 + 85 × attacker level at every level, so 5,500 at 60 (was 5,882.5) and
   5,755 for a boss of level 63 (was 7,285). Combat logs read Faerie Fire's 505 armor as 506 with it.
+- Hit: the first 1% of hit from gear counts against enemies three levels above too, so special attacks
+  cannot miss a raid boss from 8% (was 9%).
 - Druid forms on the character sheet: attack power from the level and from Agility counted twice in
   Cat, Bear and Dire Bear Form, and the bears' extra health was missing.
   `Rules.Attributes.attack_power_from_level` lost its `?form`.

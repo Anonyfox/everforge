@@ -34,11 +34,10 @@ let skill_gap ~weapon_skill d = d.defense - weapon_skill
 
 let miss kind ~weapon_skill ~hit_bonus d =
   let gap = float_of_int (skill_gap ~weapon_skill d) in
-  let base, hit_bonus =
-    if d.is_player then (0.05 +. (0.0004 *. gap), hit_bonus)
-    else if gap > 10. then
-      (0.05 +. (0.002 *. gap), Float.max 0. (hit_bonus -. 0.01))
-    else (0.05 +. (0.001 *. gap), hit_bonus)
+  let base =
+    if d.is_player then 0.05 +. (0.0004 *. gap)
+    else if gap > 10. then 0.05 +. (0.002 *. gap)
+    else 0.05 +. (0.001 *. gap)
   in
   let base = match kind with White_dual_wield -> base +. 0.19 | _ -> base in
   clamp01 (base -. hit_bonus)

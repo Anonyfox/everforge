@@ -6,10 +6,12 @@
     mechanics compendium), a historical estimate:
     - Skill gap [d] = defender defense − attacker weapon skill (a creature's
       defense is 5 × level).
-    - Miss: 5% + 0.1% × d up to d = 10; beyond that 5% + 0.2% × d, and the first
-      1% of hit from gear is ignored. Against a level-63 boss with 300 skill
-      that is 8% miss and a 9% hit cap. Dual-wield white swings add 19%.
-      Players: 5% + 0.04% × d either way.
+    - Miss: 5% + 0.1% × d up to d = 10; beyond that 5% + 0.2% × d. Against a
+      level-63 boss with 300 skill that is 8% miss and an 8% hit cap: Classic
+      ignored the first 1% of hit from gear there, Forever does not. Warriors at
+      8 to 8.9% hit missed 0 of 7,589 special attacks on raid bosses
+      (askmrrobot.com/forever/mechanics/hit-cap). Dual-wield white swings add
+      19%. Players: 5% + 0.04% × d either way.
     - Dodge and parry (creatures, front only for parry): 5% + 0.1% × d; level-63
       bosses parry 14%.
     - Glancing (white swings against creatures): 10% + 2% × (5 × defender level
