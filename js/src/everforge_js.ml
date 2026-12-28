@@ -903,7 +903,7 @@ let downrank healing max_level caster_level =
   Rules.Spell_scaling.downrank_multiplier ~healing ~max_level ~caster_level
 
 let melee_table attack attacker_level weapon_skill defender_level from_behind
-    blocks hit_bonus crit_chance =
+    blocks hit_bonus crit_chance aura_crit =
   let d = Rules.Combat_table.creature ~from_behind ~blocks defender_level in
   let kind : Rules.Combat_table.attack_kind =
     match attack with
@@ -915,7 +915,7 @@ let melee_table attack attacker_level weapon_skill defender_level from_behind
   in
   let m =
     Rules.Combat_table.melee kind ~attacker_level ~weapon_skill ~hit_bonus
-      ~crit_chance d
+      ~crit_chance ~aura_crit d
   in
   [%mel.obj
     {
@@ -968,6 +968,10 @@ let rule_sources =
       healingAndRageThreat = provenance_obj Rules.Threat.measured_source;
       attributes = provenance_obj Rules.Attributes.sheet_source;
       critCurves = provenance_obj Rules.Attributes.crit_curve_source;
+      dodgeCurve =
+        provenance_obj (Rules.Attributes.dodge_curve_source ~level:60);
+      dodgeCurveBelow10 =
+        provenance_obj (Rules.Attributes.dodge_curve_source ~level:1);
       stamina = provenance_obj Rules.Attributes.stamina_source;
     }]
 

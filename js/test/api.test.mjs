@@ -168,10 +168,17 @@ test('rules: the measured formulas', () => {
   near(t.miss, 0.08);
   near(t.glancing, 0.4);
   near(t.miss + t.dodge + t.parry + t.glancing + t.block + t.crit + t.hit, 1);
+  near(t.crit, 0.27);
+  near(R.meleeTable({ defenderLevel: 62, crit: 0.3, auraCrit: 0.2 }).crit, 0.28);
+  near(R.meleeTable({ defenderLevel: 63, crit: 0.3, auraCrit: 0.2 }).crit, 0.252);
   near(R.spellHit({ defenderLevel: 63 }), 0.83);
   assert.equal(R.attributes({ class: 'warrior' }).manaPerIntellect, 0);
   assert.equal(R.sources.armor.kind, 'measured');
   assert.equal(R.sources.attackTable.kind, 'estimate');
+  assert.equal(R.sources.critCurves.kind, 'client');
+  assert.equal(R.sources.dodgeCurve.kind, 'measured');
+  assert.equal(R.sources.dodgeCurve.date, '2026-12-13');
+  assert.equal(R.sources.dodgeCurveBelow10.kind, 'assumption');
   assert.throws(() => R.rageFromDamage({ damage: 1, kind: 'x' }));
 });
 

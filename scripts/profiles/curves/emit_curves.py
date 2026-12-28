@@ -1,13 +1,20 @@
 import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 # Writes everforge curation/sheet-curves.tsv: per class and level, percent of dodge and melee crit
-# per Agility and spell crit per Intellect, with the class bases, from Forever profiles.
+# per Agility and spell crit per Intellect, with the class bases.
+#   crit    the client's own rates (client_rates.mjs), every level
+#   dodge   measured on Forever profiles, levels 10-60; below (the API lists no such character) the
+#           client's crit rate times the class ratio, which every measured level confirms
+#   bases   measured on Forever profiles (tables.py)
+# The profiles measure spell crit too: every level where they and the client differ is printed.
 import json, collections, statistics as st
+from decimal import Decimal, ROUND_HALF_UP
 from curves import data, obs
-import curves2
 T=json.load(open('.cache/profiles/tables.json'))
-RATIO={1:1,2:1,3:0.5,4:0.5,5:1,7:1,8:1,9:1,11:1}
-CLASSIC_L1={  # agility per 1% at level 1 (everforge's previous curve, CMaNGOS), for levels 1-9
-  1:(3.9,3.9),2:(4.6,4.6),3:(3.5,1.8),4:(2.2,1.1),5:(11.0,11.0),7:(4.6,4.6),8:(12.9,12.9),9:(8.4,8.4),11:(4.6,4.6)}
+DODGE_PER_CRIT={1:1,2:1,3:2,4:2,5:1,7:1,8:1,9:1,11:1}
+CLIENT={}
+for l in open('.cache/profiles/client_rates.tsv'):
+    if l.startswith('#'): continue
+    c,L,crit,spell=l.split('\t'); CLIENT[(int(c),int(L))]=(float(crit),float(spell))
 def precise(kind, c, b):
     per=collections.defaultdict(list)
     for r in data:
@@ -19,42 +26,25 @@ def precise(kind, c, b):
     for L,vals in per.items():
         mode=collections.Counter(round(v,4) for v in vals).most_common(1)[0][0]
         inl=[v for v in vals if abs(v-mode)<=0.00015]
-        if len(inl)>=3: out[L]=(st.median(inl),len(inl),len(vals))
+        if len(inl)>=3: out[L]=st.median(inl)
     return out
+# The client's rates carry four decimals (Rogue crit 0.0345 a point); so do the measured ones.
+q=lambda v: float(Decimal(repr(v)).quantize(Decimal('0.0001'), rounding=ROUND_HALF_UP))
 rows=['class\tlevel\tdodge_per_agility\tcrit_per_agility\tspell_crit_per_intellect\tbase_dodge\tbase_crit\tbase_spell_crit\tsource']
+compared=0
 for c in [1,2,3,4,5,7,8,9,11]:
     bd=T[f'dodge|{c}'][0]; bs=T[f'spell|{c}'][0]
     d=precise('dodge',c,bd); s=precise('spell',c,bs) if c not in (1,4) else {}
-    def interp(tab, L):
-        if L in tab: return tab[L][0], 'measured'
-        lo=max((l for l in tab if l<L), default=None); hi=min((l for l in tab if l>L), default=None)
-        if lo and hi:  # linear in points per 1% (the client tables' shape)
-            k=1/tab[lo][0]+(1/tab[hi][0]-1/tab[lo][0])*(L-lo)/(hi-lo); return 1/k, 'interpolated'
-        return None, None
     for L in range(1,61):
-        R1={}
-        for l in open('.cache/profiles/sheet_rules.tsv'):
-            f=l.rstrip('\n').split('\t')
-            if f[1]=='1': R1[int(f[0])]=(float(f[8]), float(f[9]) if f[9] else None)  # dodge k, spell k at level 1
-        def extrap(tab, L, which):
-            # Below the first measured level (the API lists no character under 10): points per 1%
-            # run linearly from Classic's level 1 value (CMaNGOS, everforge's earlier curve) to the
-            # first measured level.
-            first=min(tab); kf=1/tab[first][0]; k1=R1[c][which]
-            if k1 is None: return tab[first][0]
-            return 1/(k1+(kf-k1)*(L-1)/(first-1))
-        dv,src=interp(d,L)
-        if dv is None: dv,src=extrap(d,L,0),'historical-interpolated'
-        sv,ssrc=(interp(s,L) if s else (0.0,'measured'))
-        if sv is None: sv,ssrc=extrap(s,L,1),'historical-interpolated'
-        # Measured rates are the client tables' own values, which carry four decimals (Rogue crit
-        # 0.0345 a point, dodge 0.0690); melee crit is dodge times the class ratio, rounded alike.
-        from decimal import Decimal, ROUND_HALF_UP
-        q=lambda v: float(Decimal(repr(v)).quantize(Decimal('0.0001'), rounding=ROUND_HALF_UP))
-        if src=='measured': dv=q(dv)
-        cv=q(dv*RATIO[c]) if src=='measured' else dv*RATIO[c]
-        if ssrc=='measured': sv=q(sv)
-        rows.append('\t'.join([str(c),str(L),f'{dv:.6f}',f'{cv:.6f}',f'{sv:.6f}',str(bd),str(bd),str(bs),
-            f'dodge {src}, spell crit {ssrc}']))
+        crit,spell=CLIENT[(c,L)]; by_ratio=q(crit*DODGE_PER_CRIT[c])
+        if L in d: dv,src=q(d[L]),'dodge measured'
+        elif L<10: dv,src=by_ratio,'dodge from crit by the class ratio'
+        else: raise SystemExit(f'class {c} level {L}: no measured dodge')
+        # Two roundings can part a measured rate from the ratio by one in the last place.
+        for what,ours,theirs in ([('dodge',dv,by_ratio)] if L in d else [])+([('spell crit',q(s[L]),spell)] if L in s else []):
+            compared+=1
+            if abs(ours-theirs)>0.00011: print(f'class {c} level {L} {what}: profiles {ours}, client {theirs}')
+        rows.append('\t'.join([str(c),str(L),f'{dv:.4f}',f'{crit:.4f}',f'{spell:.4f}',str(bd),str(bd),str(bs),
+            f'crit client, {src}']))
 open('curation/sheet-curves.tsv','w').write('\n'.join(rows)+'\n')
-print(len(rows)-1)
+print(len(rows)-1,'rows;',compared,'rates compared with the client')

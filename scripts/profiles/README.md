@@ -24,11 +24,15 @@ racial 5%, which the base values do not. Credentials: `bn.py` reads `BLIZZARD_CL
 - `talents.py`, `sheets.py`, `stats_talents.py` fetch talent builds, full sheets with equipment,
   and statistics with talents (no names kept) into `.cache/profiles/`.
 - `sheet_fixture.py` writes `test/fixtures/profiles/sheets.tsv`, the sheet exam's input.
-- `curves/` fits the per-level rates: run `python3 scripts/profiles/curves/tables.py`, then
-  `curves/emit_curves.py`, after `dune exec tools/talent_auras.exe > .cache/profiles/talent_auras.tsv`
-  and `dune exec tools/sheet_rules.exe > .cache/profiles/sheet_rules.tsv`. Dodge per Agility and
-  spell crit per Intellect are read per class and level (10-60) from the characters that agree;
-  melee crit is dodge times the class ratio (1, or 0.5 for Rogues and Hunters), which the level 60
-  readings confirm; levels 1-9 run from Classic's level 1 value to the first measured level.
+- `curves/` makes the per-level rates (2026-12-28): after `dune exec tools/talent_auras.exe >
+  .cache/profiles/talent_auras.tsv` and `dune exec tools/sheet_rules.exe >
+  .cache/profiles/sheet_rules.tsv`, run `python3 scripts/profiles/curves/tables.py` (class bases),
+  `node scripts/profiles/curves/client_rates.mjs` (the installed client's `PlayerExpectedStat`: melee
+  crit per Agility and spell crit per Intellect, every level) and `curves/emit_curves.py`. Dodge per
+  Agility is read per class and level (10-60) from the characters that agree; it is the client's crit
+  rate, or twice it for Hunters and Rogues, at every one of those levels, so the ratio gives levels
+  1-9. The profiles' own spell crit rates equal the client's at every level measured. Standing racials
+  (Night Elves' Quickness, +1% dodge; Humans' Ruthless, +1% crit) come off before a rate is read, or
+  the most common race of a level decides it.
 - `presets.py` writes `curation/presets.tsv` after `dune exec tools/talent_tabs.exe >
   .cache/profiles/talent_tabs.tsv`.

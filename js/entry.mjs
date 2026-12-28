@@ -142,8 +142,8 @@ export const rules = Object.freeze({
   rageFromDamage: ({ damage, attackerLevel = 60, kind = 'white', attackerUsesRage = true }) =>
     b.rage_from_damage(damage, attackerLevel, kind, attackerUsesRage),
   downrank: ({ maxLevel, casterLevel = 60, healing = true }) => b.downrank(healing, maxLevel, casterLevel),
-  meleeTable: ({ attack = 'white', attackerLevel = 60, weaponSkill = 5 * attackerLevel, defenderLevel = attackerLevel, fromBehind = true, blocks = false, hit = 0, crit = 0 } = {}) =>
-    b.melee_table(attack, attackerLevel, weaponSkill, defenderLevel, fromBehind, blocks, hit, crit),
+  meleeTable: ({ attack = 'white', attackerLevel = 60, weaponSkill = 5 * attackerLevel, defenderLevel = attackerLevel, fromBehind = true, blocks = false, hit = 0, crit = 0, auraCrit = 0 } = {}) =>
+    b.melee_table(attack, attackerLevel, weaponSkill, defenderLevel, fromBehind, blocks, hit, crit, auraCrit),
   spellHit: ({ attackerLevel = 60, defenderLevel = attackerLevel, defenderIsPlayer = false, hit = 0 } = {}) =>
     b.spell_hit(attackerLevel, defenderLevel, defenderIsPlayer, hit),
   attributes: ({ class: c, level = 60 }) => b.attribute_worth(c, level),

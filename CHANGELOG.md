@@ -20,6 +20,22 @@ is at least a minor version.
   at 1.
 - Hit: the first 1% of hit from gear counts against enemies three levels above too, so special attacks
   cannot miss a raid boss from 8% (was 9%).
+- Crit per Agility and spell crit per Intellect are the client's own at every level. Below level 10 they
+  had been guessed from Classic (a level 1 Priest's Intellect gives twice as much spell crit). Spell crit
+  of Paladins at 18 (0.0441% a point, was 0.0764) and Warlocks at 45 (0.0229%, was 0.0296) no longer
+  includes the Humans' racial 1%; Warlocks at 31, 38, 58 and 59 (interpolated before) move by 0.0003 at
+  most, and the crit of some Hunter and Rogue levels by 0.0001. Dodge below level 10 follows from the
+  same table.
+- Crit against higher levels: creatures one and two levels above take 1 and 2 points off (was 0.2 and
+  0.4): Classic Era logs show 2 at two levels, and one level follows the same rate. Three
+  levels above it stays 3, plus up to 1.8 of the crit from gear, talents and buffs when you pass that
+  part: `?aura_crit` in `Rules.Combat_table.melee`, `auraCrit` in JavaScript's `meleeTable`. Nobody has measured this in Forever yet.
+- Presets (`Player.presets`, `presets()`): gear totals recomputed. Many sheets had been read before spells
+  and effects on items were known, so healing was far too low (a Restoration Shaman at 60 has 543 bonus
+  healing, was 286). Characters who share race and talents count once, and attack power, spell damage and
+  healing now meet the median of the totals instead of adding up medians. Talents are unchanged.
+- Sources: `Rules.Attributes.crit_curve_source` names the client; `dodge_curve_source ~level` (new) is
+  measured from level 10. JavaScript's `rules.sources` gains `dodgeCurve` and `dodgeCurveBelow10`.
 - Spell hit: 17% makes every spell land on a raid boss; Classic's last 1% of misses is gone (none in 1,751
   logged spells). Against players the 99% limit stays.
 - Druid forms on the character sheet: attack power from the level and from Agility counted twice in

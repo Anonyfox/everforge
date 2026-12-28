@@ -550,8 +550,8 @@ let () =
       ("armor", 2466);
       ("ap", 2479);
       ("rap", 2506);
-      ("melee_crit", 2407);
-      ("spell_crit", 2447);
+      ("melee_crit", 2442);
+      ("spell_crit", 2457);
       ("dodge", 2386);
       ("parry", 2454);
       ("block", 2511);

@@ -55,8 +55,8 @@ let () =
     (ranged_attack_power ~class_:warrior ~agility:36.)
     72.;
   close "defense 5 points" (5. *. defense_per_point) 0.20;
-  (* Level 60 rates, measured on Forever profiles (curation/sheet-curves.tsv): the client
-     tables' four-decimal values, which wowsims/forever's CritPerAgiMaxLevel also has. *)
+  (* Level 60 rates (curation/sheet-curves.tsv): the client's four-decimal values,
+     which wowsims/forever's CritPerAgiMaxLevel also has. *)
   close "rogue 29 agi crit"
     (melee_crit_from_agility ~class_:rogue ~level:60 29.)
     (29. *. 0.0345);
@@ -78,6 +78,55 @@ let () =
   close "shaman int 60"
     (Option.get (spell_crit_from_intellect ~class_:shaman ~level:60 100.))
     1.69;
+  (* Humans' +1% crit (Ruthless) once passed for Intellect where most characters of a level were
+     Human; the client's table (PlayerExpectedStat) and the other races' sheets agree on these. *)
+  close "paladin 18, spell crit per intellect"
+    (Option.get (spell_crit_from_intellect ~class_:Class.paladin ~level:18 1.))
+    0.0441;
+  close "warlock 45, spell crit per intellect"
+    (Option.get (spell_crit_from_intellect ~class_:Class.warlock ~level:45 1.))
+    0.0229;
+  (* A point is never worth more at a higher level. *)
+  List.iter
+    (fun (c : Everforge_basics.Schema.class_) ->
+      for level = 2 to 60 do
+        List.iter
+          (fun (what, rate) ->
+            check
+              (Printf.sprintf "class %d %s does not rise at level %d"
+                 (Id.Class.to_int c.id) what level)
+              (rate ~class_:c.id ~level <= rate ~class_:c.id ~level:(level - 1)))
+          [
+            ( "dodge per agility",
+              fun ~class_ ~level -> dodge_from_agility ~class_ ~level 1. );
+            ( "crit per agility",
+              fun ~class_ ~level -> melee_crit_from_agility ~class_ ~level 1. );
+            ( "spell crit per intellect",
+              fun ~class_ ~level ->
+                Option.value ~default:0.
+                  (spell_crit_from_intellect ~class_ ~level 1.) );
+          ]
+      done)
+    Class.all;
+  (* Below level 10 the client's table is the only source; Classic's level 1 values were off by up to
+     half (a Priest's 0.0922). *)
+  close "priest 1, spell crit per intellect"
+    (Option.get (spell_crit_from_intellect ~class_:Class.priest ~level:1 1.))
+    0.1909;
+  close "hunter 1, crit per agility"
+    (melee_crit_from_agility ~class_:hunter ~level:1 1.)
+    0.2174;
+  close "hunter 1, dodge per agility"
+    (dodge_from_agility ~class_:hunter ~level:1 1.)
+    0.4348;
+  List.iter
+    (fun (level, kind) ->
+      check
+        (Printf.sprintf "dodge source at level %d" level)
+        (String.equal
+           (Everforge_basics.Provenance.kind (dodge_curve_source ~level))
+           kind))
+    [ (9, "assumption"); (10, "measured"); (60, "measured") ];
   close "mage base spell crit"
     (base_spell_crit ~class_:Class.mage ~level:60)
     0.2;
@@ -170,6 +219,43 @@ let () =
   close ~eps:1e-12 "boss crit suppression 3%"
     (crit_suppression ~weapon_skill:300 boss)
     0.03;
+  (* Classic Era logs, wowsims/forever EV-0090: 1.94 +- 0.48 points lost against level 62, 4.26 +-
+     0.35 against level 63 by hunters, whose gear and talents fill the aura part. *)
+  List.iter
+    (fun (level, skill_part, aura_part) ->
+      let d = creature level in
+      close ~eps:1e-12
+        (Printf.sprintf "crit lost to level %d" level)
+        (crit_suppression ~weapon_skill:300 d)
+        skill_part;
+      close ~eps:1e-12
+        (Printf.sprintf "aura crit lost to level %d" level)
+        (aura_crit_suppression ~attacker_level:60 ~aura_crit:0.2 d)
+        aura_part;
+      let crit ?aura_crit () =
+        (melee Ranged ~attacker_level:60 ~weapon_skill:300 ~hit_bonus:1.
+           ~crit_chance:0.3 ?aura_crit
+           { d with block_chance = 0. })
+          .crit
+        /. (1. -. dodge ~weapon_skill:300 d)
+      in
+      close ~eps:1e-12
+        (Printf.sprintf "ranged crit against level %d" level)
+        (crit ~aura_crit:0.2 ())
+        (0.3 -. skill_part -. aura_part);
+      close ~eps:1e-12
+        (Printf.sprintf "no aura crit given, level %d" level)
+        (crit ()) (0.3 -. skill_part))
+    [
+      (58, 0., 0.);
+      (60, 0., 0.);
+      (61, 0.01, 0.);
+      (62, 0.02, 0.);
+      (63, 0.03, 0.018);
+    ];
+  close ~eps:1e-12 "aura part takes no more than there is"
+    (aura_crit_suppression ~attacker_level:60 ~aura_crit:0.01 boss)
+    0.01;
   let t =
     melee White_one_hand ~attacker_level:60 ~weapon_skill:300 ~hit_bonus:0.0
       ~crit_chance:0.30

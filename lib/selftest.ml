@@ -50,6 +50,11 @@ let rules_vector () =
                ~weapon_skill:skill d))
         [ 290; 300; 305; 310 ];
       add
+        (Rules.Combat_table.melee Yellow ~attacker_level:60 ~weapon_skill:300
+           ~hit_bonus:0.03 ~crit_chance:0.25 ~aura_crit:0.11
+           (Rules.Combat_table.creature lvl))
+          .crit;
+      add
         (Rules.Combat_table.spell_hit ~attacker_level:60 ~defender_level:lvl
            ~defender_is_player:false ~hit_bonus:0.02);
       add (Rules.Resistance.average ~resistance:75. ~caster_level:lvl);

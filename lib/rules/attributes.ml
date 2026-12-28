@@ -44,8 +44,8 @@ let armor_from_agility a = a *. armor_per_agility
 let block_value_from_strength s =
   Float.floor (Float.max 0. s /. block_value_per_strength)
 
-(* Per class and level, from curation/sheet-curves.tsv (Forever profiles, 2026-12-13): percent of
-   dodge and melee crit per Agility, of spell crit per Intellect, and the class bases. *)
+(* Per class and level, from curation/sheet-curves.tsv: percent of dodge and melee crit per
+   Agility, of spell crit per Intellect, and the class bases (sources below). *)
 (* Rows are sorted by class and level (the generator checks): binary search. *)
 let curve_row ~class_ ~level =
   let rows = Data.Sheet_curves_data.rows in
@@ -93,8 +93,27 @@ let basic_attack_crit_rage_multiplier c =
   if class_is c [ 1; 11 ] then 2. else 1.
 
 let crit_curve_source =
-  Provenance.Historical_estimate
-    { source = "CMaNGOS Classic Player.cpp crit and dodge curves" }
+  Provenance.Client
+    {
+      build =
+        "1.60.1.71619 PlayerExpectedStat: melee crit per Agility and spell \
+         crit per Intellect, per class and level";
+    }
+
+let dodge_curve_source ~level =
+  if level < 10 then
+    Provenance.Assumption
+      "the client's melee crit per Agility times the class ratio (2 for \
+       Hunters and Rogues, else 1) that every measured level from 10 to 60 \
+       shows; Blizzard lists no character below level 10"
+  else
+    Provenance.Measured
+      {
+        date = "2026-12-13";
+        note =
+          "14,006 Forever character sheets of level 10 to 60 (Blizzard's \
+           Profile API): dodge per Agility per class and level";
+      }
 
 let stamina_source =
   Provenance.Official_notes
@@ -114,7 +133,7 @@ let sheet_source =
     }
 
 (* {1 Level and class bases} Fitted on Forever character profiles (Blizzard's Profile API,
-   3,000 characters, 2026-12-13; scripts/profiles); see the .mli. *)
+   2026-12-13; scripts/profiles); see the .mli. *)
 
 let attack_power_from_level ~class_ ~level =
   let l = float_of_int level in

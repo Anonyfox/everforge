@@ -17,9 +17,15 @@
     - Glancing (white swings against creatures): 10% + 2% × (5 × defender level
       − min(attacker skill, 5 × attacker level)); 40% against a boss. Damage:
       between [1.3 − 0.05 d] (at most 0.91) and [1.2 − 0.03 d] (0.2 to 0.99).
-    - Crit suppression against creatures: 0.2% × d when d > 10, else 0.04% × d.
-      Classic Era logs (not Forever) show the extra suppression of aura crit
-      only against targets 3 or more levels above (wowsims/forever EV-0090).
+    - Crit suppression against creatures: 0.2% × d, so 1, 2 and 3 points one,
+      two and three levels up. Against targets 3 or more levels above, crit from
+      auras (all but the class base and Agility) loses up to 1.8 points more.
+      Classic Era logs, not Forever: 1.94 ± 0.48 points against level 62 and
+      4.26 ± 0.35 against level 63, where the two parts make 4.8
+      (wowsims/forever EV-0090, whose 1.8 is a community test's; its own logs
+      read about 1.3). One level up is the same 0.2% a point, not measured.
+      Weapon skill above 5 × attacker level lowers the loss here; wowsims counts
+      it only up to that. Nobody has measured any of this in Forever.
     - The white table is one roll in that order; crit only fills what remains.
       Special (yellow) attacks have no glancing and roll crit on hits.
     - Spells: 4% miss against equal levels, +1% per level up to +2, then +11%
@@ -63,6 +69,12 @@ val glancing :
   attack_kind -> attacker_level:int -> weapon_skill:int -> defender -> float
 
 val crit_suppression : weapon_skill:int -> defender -> float
+(** Crit lost to a creature's level, whatever the crit comes from. *)
+
+val aura_crit_suppression :
+  attacker_level:int -> aura_crit:float -> defender -> float
+(** Crit lost on top against creatures 3 or more levels above: [aura_crit], at
+    most 1.8%. *)
 
 val melee :
   attack_kind ->
@@ -70,8 +82,12 @@ val melee :
   weapon_skill:int ->
   hit_bonus:float ->
   crit_chance:float ->
+  ?aura_crit:float ->
   defender ->
   melee
+(** [crit_chance] is the whole crit chance; [aura_crit] the part of it from
+    gear, talents and buffs, not from the class base or Agility. Left out, it
+    counts as 0 and nothing of {!aura_crit_suppression} applies. *)
 
 val glancing_damage :
   attacker_level:int -> weapon_skill:int -> defender -> float

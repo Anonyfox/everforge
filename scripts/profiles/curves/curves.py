@@ -7,17 +7,22 @@ import itertools, statistics as stt
 E2='.cache/profiles/stats_talents.jsonl'
 data=rows+[json.loads(l) for l in open(E2)]
 NE_QUICK=1.0  # Night Elf Quickness, +1% dodge (racial passive)
+# Human Ruthless (racial passive), +1% to every crit. Left out, the Humans of a level agree with each
+# other on a rate that is too high, and where they are the majority they win the vote (Paladin 18,
+# Warlock 45).
+HUMAN_RUTHLESS=1.0
+def human_crit(r): return HUMAN_RUTHLESS if r['race']==1 else 0
 def obs(kind, r):
     st=r['stats']; c,L=r['class'],r['level']
     if kind=='crit':
-        m=st['melee_crit']; x=eff(r,'agility'); y=m['value']-m['rating_bonus']-talent_sum(r,52)-talent_sum(r,290)
+        m=st['melee_crit']; x=eff(r,'agility'); y=m['value']-m['rating_bonus']-talent_sum(r,52)-talent_sum(r,290)-human_crit(r)
     elif kind=='dodge':
         m=st['dodge']; x=eff(r,'agility'); d=st.get('defense')
         if not isinstance(d,dict): return None, None
         dd=(d['effective']-5*L)*0.04
         y=m['value']-m['rating_bonus']-talent_sum(r,49)-dd-(NE_QUICK if r['race']==4 else 0)
     else:
-        m=st['spell_crit']; x=eff(r,'intellect'); y=m['value']-m['rating_bonus']-talent_sum(r,57)-talent_sum(r,290)
+        m=st['spell_crit']; x=eff(r,'intellect'); y=m['value']-m['rating_bonus']-talent_sum(r,57)-talent_sum(r,290)-human_crit(r)
     return x,y
 def fit(kind, classes):
     out={}

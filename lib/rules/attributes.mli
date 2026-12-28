@@ -9,10 +9,14 @@
       value per Strength, Defense at 0.04% per point: measured on Forever
       character sheets (anonyfox.com attributes.rs: a level-13 Shaman, a
       level-16 Druid and a level-20 Warrior).
-    - Crit and dodge per Agility, spell crit per Intellect: Classic class curves
-      (CMaNGOS Player.cpp), a historical estimate; the level-13 Shaman reading
-      matches to one decimal, the level-16 Druid and level-20 Warrior read about
-      one point higher in absolute terms. *)
+    - Melee crit per Agility and spell crit per Intellect: the client
+      ([PlayerExpectedStat]), per class and level.
+    - Dodge per Agility: measured per class and level on 14,006 Forever
+      character sheets of level 10 to 60. It is the crit rate, or twice it for
+      Hunters and Rogues; below level 10, where Blizzard lists no character,
+      that ratio gives it.
+    - Class bases of dodge and spell crit: measured on the same sheets. The base
+      of melee crit is dodge's. *)
 
 open Basics
 
@@ -60,7 +64,7 @@ val melee_crit_from_agility : class_:Id.Class.t -> level:int -> float -> float
 val dodge_from_agility : class_:Id.Class.t -> level:int -> float -> float
 
 val intellect_per_spell_crit : class_:Id.Class.t -> level:int -> float option
-(** [None] where no source has a curve (Warrior, Rogue, Hunter). *)
+(** [None] for classes whose Intellect gives none (Warrior, Rogue). *)
 
 val spell_crit_from_intellect :
   class_:Id.Class.t -> level:int -> float -> float option
@@ -81,5 +85,11 @@ val base_melee_crit : class_:Id.Class.t -> level:int -> float
 
 val base_spell_crit : class_:Id.Class.t -> level:int -> float
 val base_dodge : class_:Id.Class.t -> level:int -> float
+
 val crit_curve_source : Provenance.t
+(** Melee crit per Agility and spell crit per Intellect, every level. *)
+
+val dodge_curve_source : level:int -> Provenance.t
+(** Dodge per Agility: measured from level 10, derived from crit below. *)
+
 val sheet_source : Provenance.t

@@ -592,7 +592,16 @@ export interface Rules {
     fromBehind?: boolean;
     blocks?: boolean;
     hit?: number;
+    /**
+     * The whole crit chance, as a fraction. A creature takes 0.002 off it per point of its Defense (5 per
+     * level) above `weaponSkill`: 1% per level above an attacker with full skill.
+     */
     crit?: number;
+    /**
+     * The part of `crit` from gear, talents and buffs, not from the class base or Agility: creatures
+     * three or more levels above take that part off too, at most 0.018. Default 0.
+     */
+    auraCrit?: number;
   }): {
     readonly miss: number;
     readonly dodge: number;
@@ -610,7 +619,7 @@ export interface Rules {
   attributes(o: { class: string; level?: number }): {
     readonly agilityPerCrit: number;
     readonly agilityPerDodge: number;
-    /** Null where no source has a curve. */
+    /** Null for classes whose Intellect gives none. */
     readonly intellectPerSpellCrit: number | null;
     readonly attackPowerPerStrength: number;
     readonly attackPowerPerAgility: number;
@@ -630,11 +639,15 @@ export interface Rules {
     readonly perRage: number;
     readonly perEnergy: number;
   };
-  /** Where each rule comes from. */
+  /**
+   * Where each rule comes from. `critCurves` is melee crit per Agility and spell crit per Intellect,
+   * `dodgeCurve` dodge per Agility from level 10, `dodgeCurveBelow10` below it.
+   */
   readonly sources: Readonly<
     Record<
       | 'armor' | 'resistance' | 'spiritMana' | 'spiritHealth' | 'rage' | 'downrank' | 'attackTable'
-      | 'threat' | 'healingAndRageThreat' | 'attributes' | 'critCurves' | 'stamina',
+      | 'threat' | 'healingAndRageThreat' | 'attributes' | 'critCurves' | 'dodgeCurve'
+      | 'dodgeCurveBelow10' | 'stamina',
       Provenance
     >
   >;

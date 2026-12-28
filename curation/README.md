@@ -88,8 +88,10 @@ changed (an export started carrying it: delete the line), or reads other values 
 ## base-attributes.tsv, sheet-curves.tsv, presets.tsv
 
 Measured from real Forever characters through Blizzard's Profile API; how is in
-[`scripts/profiles/README.md`](../scripts/profiles/README.md). Rows below level 10 are Classic's
-values (the API lists no lower character) and say so in their `source` column.
+[`scripts/profiles/README.md`](../scripts/profiles/README.md). The API lists
+no character below level 10: base attributes there are Classic's values, dodge follows from crit, and
+the `source` column says so. Crit per Agility and spell crit per Intellect are the client's own
+(`PlayerExpectedStat`) at every level.
 
 ## learn-levels.tsv
 

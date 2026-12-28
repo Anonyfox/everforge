@@ -65,11 +65,14 @@ let glancing_damage ~attacker_level:_ ~weapon_skill d =
 
 let crit_suppression ~weapon_skill d =
   if d.is_player then 0.
-  else
-    let gap = float_of_int (skill_gap ~weapon_skill d) in
-    if gap > 10. then 0.002 *. gap else Float.max 0. (0.0004 *. gap)
+  else 0.002 *. Float.max 0. (float_of_int (skill_gap ~weapon_skill d))
 
-let melee kind ~attacker_level ~weapon_skill ~hit_bonus ~crit_chance d =
+let aura_crit_suppression ~attacker_level ~aura_crit d =
+  if d.is_player || d.level - attacker_level < 3 then 0.
+  else Float.max 0. (Float.min 0.018 aura_crit)
+
+let melee kind ~attacker_level ~weapon_skill ~hit_bonus ~crit_chance
+    ?(aura_crit = 0.) d =
   let room = ref 1. in
   let take x =
     let x = Float.min !room (Float.max 0. x) in
@@ -84,7 +87,10 @@ let melee kind ~attacker_level ~weapon_skill ~hit_bonus ~crit_chance d =
   let glancing = take (glancing kind ~attacker_level ~weapon_skill d) in
   let block = if d.can_block then take d.block_chance else 0. in
   let crit_chance =
-    Float.max 0. (crit_chance -. crit_suppression ~weapon_skill d)
+    Float.max 0.
+      (crit_chance
+      -. crit_suppression ~weapon_skill d
+      -. aura_crit_suppression ~attacker_level ~aura_crit d)
   in
   let crit =
     match kind with
@@ -114,5 +120,8 @@ let expected_crit_multiplier ~crit_chance ~crit_multiplier =
 let source =
   Basics.Provenance.Historical_estimate
     {
-      source = "Classic 1.12 rules: CMaNGOS Unit.cpp and community measurements";
+      source =
+        "Classic 1.12 rules: CMaNGOS Unit.cpp and community measurements; crit \
+         lost to a creature's level: Classic Era logs (wowsims/forever \
+         EV-0090)";
     }

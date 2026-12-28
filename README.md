@@ -165,7 +165,7 @@ suite checks it against the game:
 - **Server facts the client lacks** (threat, coefficients, Forever's own changes) come from
   Forever combat logs and Blizzard's notes, each with its source
   ([curation/corrections.tsv](curation/corrections.tsv)).
-- **OCaml and JavaScript agree bit for bit** on 1,039 formula values, 2,227 tooltips and every
+- **OCaml and JavaScript agree bit for bit** on 1,055 formula values, 2,227 tooltips and every
   preset's sheet.
 
 What is still an estimate, and what would settle it:
