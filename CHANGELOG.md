@@ -18,6 +18,9 @@ is at least a minor version.
   5,755 for a boss of level 63 (was 7,285). Combat logs read Faerie Fire's 505 armor as 506 with it.
 - Learn levels: Sense Undead at 20, the level of its quest. The client has no level for it, so it stood
   at 1.
+- Ranks: Deadly Poison V and the second ranks of Greater Blessing of Might and Wisdom are left out, as
+  their books come from the Ruins of Ahn'Qiraj, a raid that is not open. Eviscerate rank 9 and Ferocious
+  Bite rank 6 stay: their books drop in Upper Blackrock Spire.
 - Hit: the first 1% of hit from gear counts against enemies three levels above too, so special attacks
   cannot miss a raid boss from 8% (was 9%).
 - Crit per Agility and spell crit per Intellect are the client's own at every level. Below level 10 they
