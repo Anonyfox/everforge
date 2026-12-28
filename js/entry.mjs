@@ -92,6 +92,7 @@ function character(spec) {
     Object.entries(spec.skills ?? {}).map(([k, v]) => [Number(k), v]),
     Object.entries(spec.legacy ?? {}),
     Object.entries(spec.extra ?? {}),
+    spec.worn ?? [],
   );
 }
 

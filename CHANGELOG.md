@@ -33,7 +33,14 @@ is at least a minor version.
 - Presets (`Player.presets`, `presets()`): gear totals recomputed. Many sheets had been read before spells
   and effects on items were known, so healing was far too low (a Restoration Shaman at 60 has 543 bonus
   healing, was 286). Characters who share race and talents count once, and attack power, spell damage and
-  healing now meet the median of the totals instead of adding up medians. Talents are unchanged.
+  healing now meet the median of the totals instead of adding up medians.
+- Presets stand for everyone counted: items are known for a quarter of the characters, so the gear moves by
+  the distance between their median sheet and everybody's. A Holy Paladin at 60 has 525 bonus healing (was
+  363 from five characters; the real median is 531). Characters found in two lists counted twice: build
+  counts are the real ones now, some builds changed, and the level 10 Restoration Shaman, seen once, is gone.
+- `Character.worn` (new, `worn` in JavaScript): kinds of weapon and shield for a character whose items you do
+  not know. Presets carry them, so talents that need a weapon count: Fury Warriors, Paladins and tanks had
+  4 to 5% too little crit on their sheets.
 - Sources: `Rules.Attributes.crit_curve_source` names the client; `dodge_curve_source ~level` (new) is
   measured from level 10. JavaScript's `rules.sources` gains `dodgeCurve` and `dodgeCurveBelow10`.
 - Spell hit: 17% makes every spell land on a raid boss; Classic's last 1% of misses is gone (none in 1,751

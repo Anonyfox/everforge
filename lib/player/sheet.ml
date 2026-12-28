@@ -849,7 +849,16 @@ let compute (c : Character.t) (g : gear) =
     mods = Mechanics.Spell_mod.Table.of_list a.mods;
   }
 
-let of_character (c : Character.t) = compute c (gear_of c.gear)
+let of_character (c : Character.t) =
+  let g = gear_of c.gear in
+  compute c
+    {
+      g with
+      worn = c.worn @ g.worn;
+      shield =
+        g.shield
+        || List.exists (fun (k, s) -> Int.equal k 4 && Int.equal s 6) c.worn;
+    }
 
 let with_extra (s : t) extra =
   of_character { s.character with extra = s.character.extra @ extra }

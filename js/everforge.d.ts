@@ -425,7 +425,14 @@ export interface CharacterSpec {
   readonly legacy?: Readonly<Record<string, number>>;
   /** Flat stats on top, for what-ifs and stat weights. */
   readonly extra?: Readonly<Partial<Record<StatKey, number>>>;
+  /** Kinds of weapon worn beside `gear`, when you do not know the items: talents that need one count. */
+  readonly worn?: readonly WornKind[];
 }
+
+export type WornKind =
+  | 'axe' | 'twoHandAxe' | 'bow' | 'gun' | 'mace' | 'twoHandMace'
+  | 'polearm' | 'sword' | 'twoHandSword' | 'staff' | 'fistWeapon' | 'dagger'
+  | 'thrown' | 'crossbow' | 'wand' | 'shield';
 
 export interface BySchool {
   readonly holy: number;

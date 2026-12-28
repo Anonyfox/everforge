@@ -29,7 +29,18 @@ type t = {
           ...), where it is below the level's maximum. A skill not listed is at
           the maximum, 5 × level: what a character has once it has used the
           weapon or been hit for a while. *)
+  worn : (int * int) list;
+      (** Kinds of weapon and shield worn beside [gear], as client item class
+          and subclass (a dagger is 2, 15; a shield 4, 6). For a character whose
+          items you do not know: talents that need a weapon or a shield count
+          with them. {!kind_of_key} names them. *)
 }
+
+val kinds : (string * (int * int)) list
+(** Every weapon kind and the shield by key: "dagger", "twoHandSword", ... *)
+
+val kind_of_key : string -> (int * int) option
+val kind_key : int * int -> string option
 
 val make :
   class_:Id.Class.t ->
@@ -42,6 +53,7 @@ val make :
   ?form:int ->
   ?extra:(Stat.item * float) list ->
   ?skills:(int * int) list ->
+  ?worn:(int * int) list ->
   unit ->
   t
 

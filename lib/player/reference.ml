@@ -7,8 +7,9 @@
     level band (curation/presets.tsv, from Blizzard's Profile API, 2026-12-13;
     scripts/profiles): the most common talent build of the characters at or up
     to two levels below the band (five where few are listed), and the median of
-    their gear totals, as flat stats. A preset is still a modelling choice, so
-    its source is an [Assumption] that says how it was made. *)
+    their gear totals, as flat stats, moved to meet the median sheet of all of
+    them, with the most common kinds of weapon. A preset is still a modelling
+    choice, so its source is an [Assumption] that says how it was made. *)
 
 open Basics
 
@@ -92,7 +93,7 @@ let default_race class_ =
   | 11 -> Id.Race.v 4
   | _ -> Id.Race.v 1
 
-let of_row (c, role, level, builds, gears, talents, gear, armor) =
+let of_row (c, role, level, builds, gears, talents, gear, armor, worn) =
   match role_of_string role with
   | None -> None
   | Some role ->
@@ -122,7 +123,15 @@ let of_row (c, role, level, builds, gears, talents, gear, armor) =
       in
       let character =
         Character.make ~class_ ~race:(default_race class_) ~level ~talents:t
-          ~extra ()
+          ~extra
+          ~worn:
+            (List.filter_map
+               (fun x ->
+                 match split '/' x with
+                 | [ k; s ] -> Some (int_of_string k, int_of_string s)
+                 | _ -> None)
+               (split ';' worn))
+          ()
       in
       Some
         {
@@ -134,8 +143,8 @@ let of_row (c, role, level, builds, gears, talents, gear, armor) =
             Provenance.Assumption
               (Printf.sprintf
                  "typical Forever character: most common build of %d \
-                  characters, median gear of %d (Blizzard Profile API, \
-                  2026-12-13; curation/presets.tsv)"
+                  characters, median gear of %d, moved to the median sheet of \
+                  all (Blizzard Profile API, 2026-12-13; curation/presets.tsv)"
                  builds gears);
         }
 

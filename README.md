@@ -141,7 +141,7 @@ The facade [`lib/everforge.ml`](lib/everforge.ml) lists every module, layer by l
 | **Tooltips** | Every template rendered as the client prints it, with numbers for any inputs, for a character, or as formulas |
 | **Character sheets** | Health, mana, attributes, attack and spell power, crit, hit, haste, avoidance, resistances, regeneration, weapons |
 | **Server facts** | 243 rules and numbers the client lacks (threat, coefficients, proc chances), each with source, date and note: `corrections(id)`, in OCaml `Correction` |
-| **Presets** | 101 typical real characters per class, role and level band, ready to compute with |
+| **Presets** | 100 typical real characters per class, role and level band, ready to compute with |
 | **Images** | 1,090 images from the client: every icon the data uses, class and race portraits, faction emblems, talent backgrounds, role, school and resistance icons |
 | **Random numbers** | A seeded generator with the same stream in OCaml and JavaScript, so a sim gives equal results natively and in the browser |
 

@@ -634,7 +634,7 @@ let or_fail = function Ok x -> x | Error m -> fail m
 (* The spec arrives flattened by entry.mjs: gear as [slot, item, enchant, temporary] rows (0 for
    none), skills and Legacy perks as pairs, extra stats as [key, value]. *)
 let character class_key race_key level talents gear buffs form skills legacy
-    extra =
+    extra worn =
   let c =
     match find_class class_key with
     | Some c -> c
@@ -686,7 +686,15 @@ let character class_key race_key level talents gear buffs form skills legacy
     ~buffs:(List.map Id.Spell.v (Array.to_list buffs))
     ~legacy
     ?form:(Js.Nullable.toOption form)
-    ~skills:(Array.to_list skills) ~extra ()
+    ~skills:(Array.to_list skills) ~extra
+    ~worn:
+      (List.map
+         (fun k ->
+           match Character.kind_of_key k with
+           | Some w -> w
+           | None -> fail ("unknown weapon kind " ^ k))
+         (Array.to_list worn))
+    ()
 
 let by_school (a : float array) =
   [%mel.obj
@@ -784,6 +792,9 @@ let presets class_key =
                        level = ch.level;
                        talents = Talents.to_string ch.talents;
                        extra = stats_obj ch.extra;
+                       worn =
+                         Array.of_list
+                           (List.filter_map Character.kind_key ch.worn);
                      }];
                }])
            (Reference.presets ~class_:c.id))

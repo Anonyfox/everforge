@@ -11,10 +11,40 @@ type t = {
   form : int option;
   extra : (Stat.item * float) list;
   skills : (int * int) list;
+  worn : (int * int) list;
 }
 
+let kinds =
+  [
+    ("axe", (2, 0));
+    ("twoHandAxe", (2, 1));
+    ("bow", (2, 2));
+    ("gun", (2, 3));
+    ("mace", (2, 4));
+    ("twoHandMace", (2, 5));
+    ("polearm", (2, 6));
+    ("sword", (2, 7));
+    ("twoHandSword", (2, 8));
+    ("staff", (2, 10));
+    ("fistWeapon", (2, 13));
+    ("dagger", (2, 15));
+    ("thrown", (2, 16));
+    ("crossbow", (2, 18));
+    ("wand", (2, 19));
+    ("shield", (4, 6));
+  ]
+
+let kind_of_key k =
+  List.find_map (fun (n, v) -> if String.equal n k then Some v else None) kinds
+
+let kind_key (c, s) =
+  List.find_map
+    (fun (n, (c', s')) ->
+      if Int.equal c c' && Int.equal s s' then Some n else None)
+    kinds
+
 let make ~class_ ~race ~level ?talents ?(gear = Loadout.empty) ?(buffs = [])
-    ?(legacy = []) ?form ?(extra = []) ?(skills = []) () =
+    ?(legacy = []) ?form ?(extra = []) ?(skills = []) ?(worn = []) () =
   {
     class_;
     race;
@@ -26,6 +56,7 @@ let make ~class_ ~race ~level ?talents ?(gear = Loadout.empty) ?(buffs = [])
     form;
     extra;
     skills;
+    worn;
   }
 
 let max_skill t = 5 * t.level

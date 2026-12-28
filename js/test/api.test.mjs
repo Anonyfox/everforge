@@ -81,6 +81,12 @@ test('characters: sheet, presets, validation', () => {
   const s = E.sheet(healer.character);
   assert.ok(s.healing > naked.healing);
   assert.deepEqual(E.validate(healer.character), []);
+  // Cruelty and Conviction need a weapon: a preset says what kind it wears.
+  const fury = E.presets('warrior').find((p) => p.role === 'Melee' && p.level === 60).character;
+  assert.ok(fury.worn.length > 0);
+  assert.ok(E.sheet(fury).meleeCrit > E.sheet({ ...fury, worn: [] }).meleeCrit + 0.03);
+  assert.equal(E.sheet({ class: 'warrior', race: 'human', worn: ['shield'] }).shield, true);
+  assert.throws(() => E.sheet({ class: 'warrior', race: 'human', worn: ['spoon'] }), /unknown weapon kind/);
   const more = E.sheet({ ...healer.character, extra: { ...healer.character.extra, intellect: (healer.character.extra.intellect ?? 0) + 10 } });
   assert.ok(more.mana > s.mana);
   const defense = E.sheet({ class: 'warrior', race: 'human', skills: { 95: 250 } });

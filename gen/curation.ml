@@ -260,19 +260,21 @@ let presets ctx b =
   Printf.bprintf b
     "(* class, role, level, characters behind the build, characters behind the \
      gear, talents (TraitDefinition:rank), gear totals (stat=value), item \
-     armor *)\n\
-     let rows : (int * string * int * int * int * string * string * int) array \
-     = [|\n";
+     armor, weapon and shield kinds worn (class/subclass) *)\n\
+     let rows : (int * string * int * int * int * string * string * int * \
+     string) array = [|\n";
   List.iter
     (function
-      | where, c :: role :: l :: nb :: ng :: talents :: gear :: armor :: _ ->
+      | ( where,
+          c :: role :: l :: nb :: ng :: talents :: gear :: armor :: worn :: _ )
+        ->
           let n x =
             match int_of_string_opt x with
             | Some v -> v
             | None -> failwith (where ^ ": not a number")
           in
-          Printf.bprintf b "  (%d, %S, %d, %d, %d, %S, %S, %d);\n" (n c) role
-            (n l) (n nb) (n ng) talents gear (n armor)
-      | where, _ -> failwith (where ^ ": expected 8 columns"))
+          Printf.bprintf b "  (%d, %S, %d, %d, %d, %S, %S, %d, %S);\n" (n c)
+            role (n l) (n nb) (n ng) talents gear (n armor) worn
+      | where, _ -> failwith (where ^ ": expected 9 columns"))
     (rows ctx "presets.tsv");
   Printf.bprintf b "|]\n"
